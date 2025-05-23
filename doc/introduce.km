@@ -1,0 +1,22 @@
+{
+    "root": {
+        "data": {
+            "id": "da09ysxcwqg0",
+            "created": 1747671851687,
+            "text": "MainTopic"
+        },
+        "children": [
+            {
+                "data": {
+                    "id": "da09yuq21g00",
+                    "created": 1747671855599,
+                    "text": "topic"
+                },
+                "children": []
+            }
+        ]
+    },
+    "template": "default",
+    "theme": "fresh-blue",
+    "version": "1.4.43"
+}

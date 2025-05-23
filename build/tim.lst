@@ -1,0 +1,1214 @@
+ARM GAS  /tmp/cc8V7qdX.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"tim.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/Src/tim.c"
+  20              		.section	.text.HAL_TIM_Base_MspInit,"ax",%progbits
+  21              		.align	1
+  22              		.global	HAL_TIM_Base_MspInit
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	HAL_TIM_Base_MspInit:
+  28              	.LVL0:
+  29              	.LFB136:
+   1:Core/Src/tim.c **** /* USER CODE BEGIN Header */
+   2:Core/Src/tim.c **** /**
+   3:Core/Src/tim.c ****   ******************************************************************************
+   4:Core/Src/tim.c ****   * @file    tim.c
+   5:Core/Src/tim.c ****   * @brief   This file provides code for the configuration
+   6:Core/Src/tim.c ****   *          of the TIM instances.
+   7:Core/Src/tim.c ****   ******************************************************************************
+   8:Core/Src/tim.c ****   * @attention
+   9:Core/Src/tim.c ****   *
+  10:Core/Src/tim.c ****   * Copyright (c) 2025 STMicroelectronics.
+  11:Core/Src/tim.c ****   * All rights reserved.
+  12:Core/Src/tim.c ****   *
+  13:Core/Src/tim.c ****   * This software is licensed under terms that can be found in the LICENSE file
+  14:Core/Src/tim.c ****   * in the root directory of this software component.
+  15:Core/Src/tim.c ****   * If no LICENSE file comes with this software, it is provided AS-IS.
+  16:Core/Src/tim.c ****   *
+  17:Core/Src/tim.c ****   ******************************************************************************
+  18:Core/Src/tim.c ****   */
+  19:Core/Src/tim.c **** /* USER CODE END Header */
+  20:Core/Src/tim.c **** /* Includes ------------------------------------------------------------------*/
+  21:Core/Src/tim.c **** #include "tim.h"
+  22:Core/Src/tim.c **** 
+  23:Core/Src/tim.c **** /* USER CODE BEGIN 0 */
+  24:Core/Src/tim.c **** 
+  25:Core/Src/tim.c **** /* USER CODE END 0 */
+  26:Core/Src/tim.c **** 
+  27:Core/Src/tim.c **** TIM_HandleTypeDef htim4;
+  28:Core/Src/tim.c **** TIM_HandleTypeDef htim5;
+  29:Core/Src/tim.c **** 
+ARM GAS  /tmp/cc8V7qdX.s 			page 2
+
+
+  30:Core/Src/tim.c **** /* TIM4 init function */
+  31:Core/Src/tim.c **** void MX_TIM4_Init(void)
+  32:Core/Src/tim.c **** {
+  33:Core/Src/tim.c **** 
+  34:Core/Src/tim.c ****   /* USER CODE BEGIN TIM4_Init 0 */
+  35:Core/Src/tim.c **** 
+  36:Core/Src/tim.c ****   /* USER CODE END TIM4_Init 0 */
+  37:Core/Src/tim.c **** 
+  38:Core/Src/tim.c ****   TIM_ClockConfigTypeDef sClockSourceConfig = {0};
+  39:Core/Src/tim.c ****   TIM_MasterConfigTypeDef sMasterConfig = {0};
+  40:Core/Src/tim.c ****   TIM_OC_InitTypeDef sConfigOC = {0};
+  41:Core/Src/tim.c **** 
+  42:Core/Src/tim.c ****   /* USER CODE BEGIN TIM4_Init 1 */
+  43:Core/Src/tim.c **** 
+  44:Core/Src/tim.c ****   /* USER CODE END TIM4_Init 1 */
+  45:Core/Src/tim.c ****   htim4.Instance = TIM4;
+  46:Core/Src/tim.c ****   htim4.Init.Prescaler = 0;
+  47:Core/Src/tim.c ****   htim4.Init.CounterMode = TIM_COUNTERMODE_UP;
+  48:Core/Src/tim.c ****   htim4.Init.Period = 20999;
+  49:Core/Src/tim.c ****   htim4.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+  50:Core/Src/tim.c ****   htim4.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+  51:Core/Src/tim.c ****   if (HAL_TIM_Base_Init(&htim4) != HAL_OK)
+  52:Core/Src/tim.c ****   {
+  53:Core/Src/tim.c ****     Error_Handler();
+  54:Core/Src/tim.c ****   }
+  55:Core/Src/tim.c ****   sClockSourceConfig.ClockSource = TIM_CLOCKSOURCE_INTERNAL;
+  56:Core/Src/tim.c ****   if (HAL_TIM_ConfigClockSource(&htim4, &sClockSourceConfig) != HAL_OK)
+  57:Core/Src/tim.c ****   {
+  58:Core/Src/tim.c ****     Error_Handler();
+  59:Core/Src/tim.c ****   }
+  60:Core/Src/tim.c ****   if (HAL_TIM_PWM_Init(&htim4) != HAL_OK)
+  61:Core/Src/tim.c ****   {
+  62:Core/Src/tim.c ****     Error_Handler();
+  63:Core/Src/tim.c ****   }
+  64:Core/Src/tim.c ****   sMasterConfig.MasterOutputTrigger = TIM_TRGO_RESET;
+  65:Core/Src/tim.c ****   sMasterConfig.MasterSlaveMode = TIM_MASTERSLAVEMODE_DISABLE;
+  66:Core/Src/tim.c ****   if (HAL_TIMEx_MasterConfigSynchronization(&htim4, &sMasterConfig) != HAL_OK)
+  67:Core/Src/tim.c ****   {
+  68:Core/Src/tim.c ****     Error_Handler();
+  69:Core/Src/tim.c ****   }
+  70:Core/Src/tim.c ****   sConfigOC.OCMode = TIM_OCMODE_PWM1;
+  71:Core/Src/tim.c ****   sConfigOC.Pulse = 0;
+  72:Core/Src/tim.c ****   sConfigOC.OCPolarity = TIM_OCPOLARITY_HIGH;
+  73:Core/Src/tim.c ****   sConfigOC.OCFastMode = TIM_OCFAST_DISABLE;
+  74:Core/Src/tim.c ****   if (HAL_TIM_PWM_ConfigChannel(&htim4, &sConfigOC, TIM_CHANNEL_3) != HAL_OK)
+  75:Core/Src/tim.c ****   {
+  76:Core/Src/tim.c ****     Error_Handler();
+  77:Core/Src/tim.c ****   }
+  78:Core/Src/tim.c ****   /* USER CODE BEGIN TIM4_Init 2 */
+  79:Core/Src/tim.c **** 
+  80:Core/Src/tim.c ****   /* USER CODE END TIM4_Init 2 */
+  81:Core/Src/tim.c ****   HAL_TIM_MspPostInit(&htim4);
+  82:Core/Src/tim.c **** 
+  83:Core/Src/tim.c **** }
+  84:Core/Src/tim.c **** /* TIM5 init function */
+  85:Core/Src/tim.c **** void MX_TIM5_Init(void)
+  86:Core/Src/tim.c **** {
+ARM GAS  /tmp/cc8V7qdX.s 			page 3
+
+
+  87:Core/Src/tim.c **** 
+  88:Core/Src/tim.c ****   /* USER CODE BEGIN TIM5_Init 0 */
+  89:Core/Src/tim.c **** 
+  90:Core/Src/tim.c ****   /* USER CODE END TIM5_Init 0 */
+  91:Core/Src/tim.c **** 
+  92:Core/Src/tim.c ****   TIM_MasterConfigTypeDef sMasterConfig = {0};
+  93:Core/Src/tim.c ****   TIM_OC_InitTypeDef sConfigOC = {0};
+  94:Core/Src/tim.c **** 
+  95:Core/Src/tim.c ****   /* USER CODE BEGIN TIM5_Init 1 */
+  96:Core/Src/tim.c **** 
+  97:Core/Src/tim.c ****   /* USER CODE END TIM5_Init 1 */
+  98:Core/Src/tim.c ****   htim5.Instance = TIM5;
+  99:Core/Src/tim.c ****   htim5.Init.Prescaler = 0;
+ 100:Core/Src/tim.c ****   htim5.Init.CounterMode = TIM_COUNTERMODE_UP;
+ 101:Core/Src/tim.c ****   htim5.Init.Period = 65535;
+ 102:Core/Src/tim.c ****   htim5.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+ 103:Core/Src/tim.c ****   htim5.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+ 104:Core/Src/tim.c ****   if (HAL_TIM_PWM_Init(&htim5) != HAL_OK)
+ 105:Core/Src/tim.c ****   {
+ 106:Core/Src/tim.c ****     Error_Handler();
+ 107:Core/Src/tim.c ****   }
+ 108:Core/Src/tim.c ****   sMasterConfig.MasterOutputTrigger = TIM_TRGO_RESET;
+ 109:Core/Src/tim.c ****   sMasterConfig.MasterSlaveMode = TIM_MASTERSLAVEMODE_DISABLE;
+ 110:Core/Src/tim.c ****   if (HAL_TIMEx_MasterConfigSynchronization(&htim5, &sMasterConfig) != HAL_OK)
+ 111:Core/Src/tim.c ****   {
+ 112:Core/Src/tim.c ****     Error_Handler();
+ 113:Core/Src/tim.c ****   }
+ 114:Core/Src/tim.c ****   sConfigOC.OCMode = TIM_OCMODE_PWM1;
+ 115:Core/Src/tim.c ****   sConfigOC.Pulse = 0;
+ 116:Core/Src/tim.c ****   sConfigOC.OCPolarity = TIM_OCPOLARITY_HIGH;
+ 117:Core/Src/tim.c ****   sConfigOC.OCFastMode = TIM_OCFAST_DISABLE;
+ 118:Core/Src/tim.c ****   if (HAL_TIM_PWM_ConfigChannel(&htim5, &sConfigOC, TIM_CHANNEL_1) != HAL_OK)
+ 119:Core/Src/tim.c ****   {
+ 120:Core/Src/tim.c ****     Error_Handler();
+ 121:Core/Src/tim.c ****   }
+ 122:Core/Src/tim.c ****   if (HAL_TIM_PWM_ConfigChannel(&htim5, &sConfigOC, TIM_CHANNEL_2) != HAL_OK)
+ 123:Core/Src/tim.c ****   {
+ 124:Core/Src/tim.c ****     Error_Handler();
+ 125:Core/Src/tim.c ****   }
+ 126:Core/Src/tim.c ****   if (HAL_TIM_PWM_ConfigChannel(&htim5, &sConfigOC, TIM_CHANNEL_3) != HAL_OK)
+ 127:Core/Src/tim.c ****   {
+ 128:Core/Src/tim.c ****     Error_Handler();
+ 129:Core/Src/tim.c ****   }
+ 130:Core/Src/tim.c ****   /* USER CODE BEGIN TIM5_Init 2 */
+ 131:Core/Src/tim.c **** 
+ 132:Core/Src/tim.c ****   /* USER CODE END TIM5_Init 2 */
+ 133:Core/Src/tim.c ****   HAL_TIM_MspPostInit(&htim5);
+ 134:Core/Src/tim.c **** 
+ 135:Core/Src/tim.c **** }
+ 136:Core/Src/tim.c **** 
+ 137:Core/Src/tim.c **** void HAL_TIM_Base_MspInit(TIM_HandleTypeDef* tim_baseHandle)
+ 138:Core/Src/tim.c **** {
+  30              		.loc 1 138 1 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 8
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		@ link register save eliminated.
+ARM GAS  /tmp/cc8V7qdX.s 			page 4
+
+
+ 139:Core/Src/tim.c **** 
+ 140:Core/Src/tim.c ****   if(tim_baseHandle->Instance==TIM4)
+  35              		.loc 1 140 3 view .LVU1
+  36              		.loc 1 140 20 is_stmt 0 view .LVU2
+  37 0000 0268     		ldr	r2, [r0]
+  38              		.loc 1 140 5 view .LVU3
+  39 0002 094B     		ldr	r3, .L8
+  40 0004 9A42     		cmp	r2, r3
+  41 0006 00D0     		beq	.L7
+  42 0008 7047     		bx	lr
+  43              	.L7:
+ 138:Core/Src/tim.c **** 
+  44              		.loc 1 138 1 view .LVU4
+  45 000a 82B0     		sub	sp, sp, #8
+  46              	.LCFI0:
+  47              		.cfi_def_cfa_offset 8
+ 141:Core/Src/tim.c ****   {
+ 142:Core/Src/tim.c ****   /* USER CODE BEGIN TIM4_MspInit 0 */
+ 143:Core/Src/tim.c **** 
+ 144:Core/Src/tim.c ****   /* USER CODE END TIM4_MspInit 0 */
+ 145:Core/Src/tim.c ****     /* TIM4 clock enable */
+ 146:Core/Src/tim.c ****     __HAL_RCC_TIM4_CLK_ENABLE();
+  48              		.loc 1 146 5 is_stmt 1 view .LVU5
+  49              	.LBB2:
+  50              		.loc 1 146 5 view .LVU6
+  51 000c 0023     		movs	r3, #0
+  52 000e 0193     		str	r3, [sp, #4]
+  53              		.loc 1 146 5 view .LVU7
+  54 0010 064B     		ldr	r3, .L8+4
+  55 0012 1A6C     		ldr	r2, [r3, #64]
+  56 0014 42F00402 		orr	r2, r2, #4
+  57 0018 1A64     		str	r2, [r3, #64]
+  58              		.loc 1 146 5 view .LVU8
+  59 001a 1B6C     		ldr	r3, [r3, #64]
+  60 001c 03F00403 		and	r3, r3, #4
+  61 0020 0193     		str	r3, [sp, #4]
+  62              		.loc 1 146 5 view .LVU9
+  63 0022 019B     		ldr	r3, [sp, #4]
+  64              	.LBE2:
+  65              		.loc 1 146 5 discriminator 1 view .LVU10
+ 147:Core/Src/tim.c ****   /* USER CODE BEGIN TIM4_MspInit 1 */
+ 148:Core/Src/tim.c **** 
+ 149:Core/Src/tim.c ****   /* USER CODE END TIM4_MspInit 1 */
+ 150:Core/Src/tim.c ****   }
+ 151:Core/Src/tim.c **** }
+  66              		.loc 1 151 1 is_stmt 0 view .LVU11
+  67 0024 02B0     		add	sp, sp, #8
+  68              	.LCFI1:
+  69              		.cfi_def_cfa_offset 0
+  70              		@ sp needed
+  71 0026 7047     		bx	lr
+  72              	.L9:
+  73              		.align	2
+  74              	.L8:
+  75 0028 00080040 		.word	1073743872
+  76 002c 00380240 		.word	1073887232
+  77              		.cfi_endproc
+ARM GAS  /tmp/cc8V7qdX.s 			page 5
+
+
+  78              	.LFE136:
+  80              		.section	.text.HAL_TIM_PWM_MspInit,"ax",%progbits
+  81              		.align	1
+  82              		.global	HAL_TIM_PWM_MspInit
+  83              		.syntax unified
+  84              		.thumb
+  85              		.thumb_func
+  87              	HAL_TIM_PWM_MspInit:
+  88              	.LVL1:
+  89              	.LFB137:
+ 152:Core/Src/tim.c **** 
+ 153:Core/Src/tim.c **** void HAL_TIM_PWM_MspInit(TIM_HandleTypeDef* tim_pwmHandle)
+ 154:Core/Src/tim.c **** {
+  90              		.loc 1 154 1 is_stmt 1 view -0
+  91              		.cfi_startproc
+  92              		@ args = 0, pretend = 0, frame = 8
+  93              		@ frame_needed = 0, uses_anonymous_args = 0
+  94              		@ link register save eliminated.
+ 155:Core/Src/tim.c **** 
+ 156:Core/Src/tim.c ****   if(tim_pwmHandle->Instance==TIM5)
+  95              		.loc 1 156 3 view .LVU13
+  96              		.loc 1 156 19 is_stmt 0 view .LVU14
+  97 0000 0268     		ldr	r2, [r0]
+  98              		.loc 1 156 5 view .LVU15
+  99 0002 094B     		ldr	r3, .L17
+ 100 0004 9A42     		cmp	r2, r3
+ 101 0006 00D0     		beq	.L16
+ 102 0008 7047     		bx	lr
+ 103              	.L16:
+ 154:Core/Src/tim.c **** 
+ 104              		.loc 1 154 1 view .LVU16
+ 105 000a 82B0     		sub	sp, sp, #8
+ 106              	.LCFI2:
+ 107              		.cfi_def_cfa_offset 8
+ 157:Core/Src/tim.c ****   {
+ 158:Core/Src/tim.c ****   /* USER CODE BEGIN TIM5_MspInit 0 */
+ 159:Core/Src/tim.c **** 
+ 160:Core/Src/tim.c ****   /* USER CODE END TIM5_MspInit 0 */
+ 161:Core/Src/tim.c ****     /* TIM5 clock enable */
+ 162:Core/Src/tim.c ****     __HAL_RCC_TIM5_CLK_ENABLE();
+ 108              		.loc 1 162 5 is_stmt 1 view .LVU17
+ 109              	.LBB3:
+ 110              		.loc 1 162 5 view .LVU18
+ 111 000c 0023     		movs	r3, #0
+ 112 000e 0193     		str	r3, [sp, #4]
+ 113              		.loc 1 162 5 view .LVU19
+ 114 0010 064B     		ldr	r3, .L17+4
+ 115 0012 1A6C     		ldr	r2, [r3, #64]
+ 116 0014 42F00802 		orr	r2, r2, #8
+ 117 0018 1A64     		str	r2, [r3, #64]
+ 118              		.loc 1 162 5 view .LVU20
+ 119 001a 1B6C     		ldr	r3, [r3, #64]
+ 120 001c 03F00803 		and	r3, r3, #8
+ 121 0020 0193     		str	r3, [sp, #4]
+ 122              		.loc 1 162 5 view .LVU21
+ 123 0022 019B     		ldr	r3, [sp, #4]
+ 124              	.LBE3:
+ARM GAS  /tmp/cc8V7qdX.s 			page 6
+
+
+ 125              		.loc 1 162 5 discriminator 1 view .LVU22
+ 163:Core/Src/tim.c ****   /* USER CODE BEGIN TIM5_MspInit 1 */
+ 164:Core/Src/tim.c **** 
+ 165:Core/Src/tim.c ****   /* USER CODE END TIM5_MspInit 1 */
+ 166:Core/Src/tim.c ****   }
+ 167:Core/Src/tim.c **** }
+ 126              		.loc 1 167 1 is_stmt 0 view .LVU23
+ 127 0024 02B0     		add	sp, sp, #8
+ 128              	.LCFI3:
+ 129              		.cfi_def_cfa_offset 0
+ 130              		@ sp needed
+ 131 0026 7047     		bx	lr
+ 132              	.L18:
+ 133              		.align	2
+ 134              	.L17:
+ 135 0028 000C0040 		.word	1073744896
+ 136 002c 00380240 		.word	1073887232
+ 137              		.cfi_endproc
+ 138              	.LFE137:
+ 140              		.section	.text.HAL_TIM_MspPostInit,"ax",%progbits
+ 141              		.align	1
+ 142              		.global	HAL_TIM_MspPostInit
+ 143              		.syntax unified
+ 144              		.thumb
+ 145              		.thumb_func
+ 147              	HAL_TIM_MspPostInit:
+ 148              	.LVL2:
+ 149              	.LFB138:
+ 168:Core/Src/tim.c **** void HAL_TIM_MspPostInit(TIM_HandleTypeDef* timHandle)
+ 169:Core/Src/tim.c **** {
+ 150              		.loc 1 169 1 is_stmt 1 view -0
+ 151              		.cfi_startproc
+ 152              		@ args = 0, pretend = 0, frame = 32
+ 153              		@ frame_needed = 0, uses_anonymous_args = 0
+ 154              		.loc 1 169 1 is_stmt 0 view .LVU25
+ 155 0000 00B5     		push	{lr}
+ 156              	.LCFI4:
+ 157              		.cfi_def_cfa_offset 4
+ 158              		.cfi_offset 14, -4
+ 159 0002 89B0     		sub	sp, sp, #36
+ 160              	.LCFI5:
+ 161              		.cfi_def_cfa_offset 40
+ 170:Core/Src/tim.c **** 
+ 171:Core/Src/tim.c ****   GPIO_InitTypeDef GPIO_InitStruct = {0};
+ 162              		.loc 1 171 3 is_stmt 1 view .LVU26
+ 163              		.loc 1 171 20 is_stmt 0 view .LVU27
+ 164 0004 0023     		movs	r3, #0
+ 165 0006 0393     		str	r3, [sp, #12]
+ 166 0008 0493     		str	r3, [sp, #16]
+ 167 000a 0593     		str	r3, [sp, #20]
+ 168 000c 0693     		str	r3, [sp, #24]
+ 169 000e 0793     		str	r3, [sp, #28]
+ 172:Core/Src/tim.c ****   if(timHandle->Instance==TIM4)
+ 170              		.loc 1 172 3 is_stmt 1 view .LVU28
+ 171              		.loc 1 172 15 is_stmt 0 view .LVU29
+ 172 0010 0368     		ldr	r3, [r0]
+ 173              		.loc 1 172 5 view .LVU30
+ARM GAS  /tmp/cc8V7qdX.s 			page 7
+
+
+ 174 0012 1B4A     		ldr	r2, .L25
+ 175 0014 9342     		cmp	r3, r2
+ 176 0016 05D0     		beq	.L23
+ 173:Core/Src/tim.c ****   {
+ 174:Core/Src/tim.c ****   /* USER CODE BEGIN TIM4_MspPostInit 0 */
+ 175:Core/Src/tim.c **** 
+ 176:Core/Src/tim.c ****   /* USER CODE END TIM4_MspPostInit 0 */
+ 177:Core/Src/tim.c ****     __HAL_RCC_GPIOD_CLK_ENABLE();
+ 178:Core/Src/tim.c ****     /**TIM4 GPIO Configuration
+ 179:Core/Src/tim.c ****     PD14     ------> TIM4_CH3
+ 180:Core/Src/tim.c ****     */
+ 181:Core/Src/tim.c ****     GPIO_InitStruct.Pin = GPIO_PIN_14;
+ 182:Core/Src/tim.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 183:Core/Src/tim.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 184:Core/Src/tim.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+ 185:Core/Src/tim.c ****     GPIO_InitStruct.Alternate = GPIO_AF2_TIM4;
+ 186:Core/Src/tim.c ****     HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
+ 187:Core/Src/tim.c **** 
+ 188:Core/Src/tim.c ****   /* USER CODE BEGIN TIM4_MspPostInit 1 */
+ 189:Core/Src/tim.c **** 
+ 190:Core/Src/tim.c ****   /* USER CODE END TIM4_MspPostInit 1 */
+ 191:Core/Src/tim.c ****   }
+ 192:Core/Src/tim.c ****   else if(timHandle->Instance==TIM5)
+ 177              		.loc 1 192 8 is_stmt 1 view .LVU31
+ 178              		.loc 1 192 10 is_stmt 0 view .LVU32
+ 179 0018 1A4A     		ldr	r2, .L25+4
+ 180 001a 9342     		cmp	r3, r2
+ 181 001c 19D0     		beq	.L24
+ 182              	.LVL3:
+ 183              	.L19:
+ 193:Core/Src/tim.c ****   {
+ 194:Core/Src/tim.c ****   /* USER CODE BEGIN TIM5_MspPostInit 0 */
+ 195:Core/Src/tim.c **** 
+ 196:Core/Src/tim.c ****   /* USER CODE END TIM5_MspPostInit 0 */
+ 197:Core/Src/tim.c **** 
+ 198:Core/Src/tim.c ****     __HAL_RCC_GPIOH_CLK_ENABLE();
+ 199:Core/Src/tim.c ****     /**TIM5 GPIO Configuration
+ 200:Core/Src/tim.c ****     PH12     ------> TIM5_CH3
+ 201:Core/Src/tim.c ****     PH11     ------> TIM5_CH2
+ 202:Core/Src/tim.c ****     PH10     ------> TIM5_CH1
+ 203:Core/Src/tim.c ****     */
+ 204:Core/Src/tim.c ****     GPIO_InitStruct.Pin = GPIO_PIN_12|GPIO_PIN_11|GPIO_PIN_10;
+ 205:Core/Src/tim.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 206:Core/Src/tim.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 207:Core/Src/tim.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+ 208:Core/Src/tim.c ****     GPIO_InitStruct.Alternate = GPIO_AF2_TIM5;
+ 209:Core/Src/tim.c ****     HAL_GPIO_Init(GPIOH, &GPIO_InitStruct);
+ 210:Core/Src/tim.c **** 
+ 211:Core/Src/tim.c ****   /* USER CODE BEGIN TIM5_MspPostInit 1 */
+ 212:Core/Src/tim.c **** 
+ 213:Core/Src/tim.c ****   /* USER CODE END TIM5_MspPostInit 1 */
+ 214:Core/Src/tim.c ****   }
+ 215:Core/Src/tim.c **** 
+ 216:Core/Src/tim.c **** }
+ 184              		.loc 1 216 1 view .LVU33
+ 185 001e 09B0     		add	sp, sp, #36
+ 186              	.LCFI6:
+ARM GAS  /tmp/cc8V7qdX.s 			page 8
+
+
+ 187              		.cfi_remember_state
+ 188              		.cfi_def_cfa_offset 4
+ 189              		@ sp needed
+ 190 0020 5DF804FB 		ldr	pc, [sp], #4
+ 191              	.LVL4:
+ 192              	.L23:
+ 193              	.LCFI7:
+ 194              		.cfi_restore_state
+ 177:Core/Src/tim.c ****     /**TIM4 GPIO Configuration
+ 195              		.loc 1 177 5 is_stmt 1 view .LVU34
+ 196              	.LBB4:
+ 177:Core/Src/tim.c ****     /**TIM4 GPIO Configuration
+ 197              		.loc 1 177 5 view .LVU35
+ 198 0024 0023     		movs	r3, #0
+ 199 0026 0193     		str	r3, [sp, #4]
+ 177:Core/Src/tim.c ****     /**TIM4 GPIO Configuration
+ 200              		.loc 1 177 5 view .LVU36
+ 201 0028 174B     		ldr	r3, .L25+8
+ 202 002a 1A6B     		ldr	r2, [r3, #48]
+ 203 002c 42F00802 		orr	r2, r2, #8
+ 204 0030 1A63     		str	r2, [r3, #48]
+ 177:Core/Src/tim.c ****     /**TIM4 GPIO Configuration
+ 205              		.loc 1 177 5 view .LVU37
+ 206 0032 1B6B     		ldr	r3, [r3, #48]
+ 207 0034 03F00803 		and	r3, r3, #8
+ 208 0038 0193     		str	r3, [sp, #4]
+ 177:Core/Src/tim.c ****     /**TIM4 GPIO Configuration
+ 209              		.loc 1 177 5 view .LVU38
+ 210 003a 019B     		ldr	r3, [sp, #4]
+ 211              	.LBE4:
+ 177:Core/Src/tim.c ****     /**TIM4 GPIO Configuration
+ 212              		.loc 1 177 5 view .LVU39
+ 181:Core/Src/tim.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 213              		.loc 1 181 5 view .LVU40
+ 181:Core/Src/tim.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 214              		.loc 1 181 25 is_stmt 0 view .LVU41
+ 215 003c 4FF48043 		mov	r3, #16384
+ 216 0040 0393     		str	r3, [sp, #12]
+ 182:Core/Src/tim.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 217              		.loc 1 182 5 is_stmt 1 view .LVU42
+ 182:Core/Src/tim.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 218              		.loc 1 182 26 is_stmt 0 view .LVU43
+ 219 0042 0223     		movs	r3, #2
+ 220 0044 0493     		str	r3, [sp, #16]
+ 183:Core/Src/tim.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+ 221              		.loc 1 183 5 is_stmt 1 view .LVU44
+ 184:Core/Src/tim.c ****     GPIO_InitStruct.Alternate = GPIO_AF2_TIM4;
+ 222              		.loc 1 184 5 view .LVU45
+ 185:Core/Src/tim.c ****     HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
+ 223              		.loc 1 185 5 view .LVU46
+ 185:Core/Src/tim.c ****     HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
+ 224              		.loc 1 185 31 is_stmt 0 view .LVU47
+ 225 0046 0793     		str	r3, [sp, #28]
+ 186:Core/Src/tim.c **** 
+ 226              		.loc 1 186 5 is_stmt 1 view .LVU48
+ 227 0048 03A9     		add	r1, sp, #12
+ 228 004a 1048     		ldr	r0, .L25+12
+ARM GAS  /tmp/cc8V7qdX.s 			page 9
+
+
+ 229              	.LVL5:
+ 186:Core/Src/tim.c **** 
+ 230              		.loc 1 186 5 is_stmt 0 view .LVU49
+ 231 004c FFF7FEFF 		bl	HAL_GPIO_Init
+ 232              	.LVL6:
+ 233 0050 E5E7     		b	.L19
+ 234              	.LVL7:
+ 235              	.L24:
+ 198:Core/Src/tim.c ****     /**TIM5 GPIO Configuration
+ 236              		.loc 1 198 5 is_stmt 1 view .LVU50
+ 237              	.LBB5:
+ 198:Core/Src/tim.c ****     /**TIM5 GPIO Configuration
+ 238              		.loc 1 198 5 view .LVU51
+ 239 0052 0023     		movs	r3, #0
+ 240 0054 0293     		str	r3, [sp, #8]
+ 198:Core/Src/tim.c ****     /**TIM5 GPIO Configuration
+ 241              		.loc 1 198 5 view .LVU52
+ 242 0056 0C4B     		ldr	r3, .L25+8
+ 243 0058 1A6B     		ldr	r2, [r3, #48]
+ 244 005a 42F08002 		orr	r2, r2, #128
+ 245 005e 1A63     		str	r2, [r3, #48]
+ 198:Core/Src/tim.c ****     /**TIM5 GPIO Configuration
+ 246              		.loc 1 198 5 view .LVU53
+ 247 0060 1B6B     		ldr	r3, [r3, #48]
+ 248 0062 03F08003 		and	r3, r3, #128
+ 249 0066 0293     		str	r3, [sp, #8]
+ 198:Core/Src/tim.c ****     /**TIM5 GPIO Configuration
+ 250              		.loc 1 198 5 view .LVU54
+ 251 0068 029B     		ldr	r3, [sp, #8]
+ 252              	.LBE5:
+ 198:Core/Src/tim.c ****     /**TIM5 GPIO Configuration
+ 253              		.loc 1 198 5 view .LVU55
+ 204:Core/Src/tim.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 254              		.loc 1 204 5 view .LVU56
+ 204:Core/Src/tim.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 255              		.loc 1 204 25 is_stmt 0 view .LVU57
+ 256 006a 4FF4E053 		mov	r3, #7168
+ 257 006e 0393     		str	r3, [sp, #12]
+ 205:Core/Src/tim.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 258              		.loc 1 205 5 is_stmt 1 view .LVU58
+ 205:Core/Src/tim.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 259              		.loc 1 205 26 is_stmt 0 view .LVU59
+ 260 0070 0223     		movs	r3, #2
+ 261 0072 0493     		str	r3, [sp, #16]
+ 206:Core/Src/tim.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_LOW;
+ 262              		.loc 1 206 5 is_stmt 1 view .LVU60
+ 207:Core/Src/tim.c ****     GPIO_InitStruct.Alternate = GPIO_AF2_TIM5;
+ 263              		.loc 1 207 5 view .LVU61
+ 208:Core/Src/tim.c ****     HAL_GPIO_Init(GPIOH, &GPIO_InitStruct);
+ 264              		.loc 1 208 5 view .LVU62
+ 208:Core/Src/tim.c ****     HAL_GPIO_Init(GPIOH, &GPIO_InitStruct);
+ 265              		.loc 1 208 31 is_stmt 0 view .LVU63
+ 266 0074 0793     		str	r3, [sp, #28]
+ 209:Core/Src/tim.c **** 
+ 267              		.loc 1 209 5 is_stmt 1 view .LVU64
+ 268 0076 03A9     		add	r1, sp, #12
+ 269 0078 0548     		ldr	r0, .L25+16
+ARM GAS  /tmp/cc8V7qdX.s 			page 10
+
+
+ 270              	.LVL8:
+ 209:Core/Src/tim.c **** 
+ 271              		.loc 1 209 5 is_stmt 0 view .LVU65
+ 272 007a FFF7FEFF 		bl	HAL_GPIO_Init
+ 273              	.LVL9:
+ 274              		.loc 1 216 1 view .LVU66
+ 275 007e CEE7     		b	.L19
+ 276              	.L26:
+ 277              		.align	2
+ 278              	.L25:
+ 279 0080 00080040 		.word	1073743872
+ 280 0084 000C0040 		.word	1073744896
+ 281 0088 00380240 		.word	1073887232
+ 282 008c 000C0240 		.word	1073875968
+ 283 0090 001C0240 		.word	1073880064
+ 284              		.cfi_endproc
+ 285              	.LFE138:
+ 287              		.section	.text.MX_TIM4_Init,"ax",%progbits
+ 288              		.align	1
+ 289              		.global	MX_TIM4_Init
+ 290              		.syntax unified
+ 291              		.thumb
+ 292              		.thumb_func
+ 294              	MX_TIM4_Init:
+ 295              	.LFB134:
+  32:Core/Src/tim.c **** 
+ 296              		.loc 1 32 1 is_stmt 1 view -0
+ 297              		.cfi_startproc
+ 298              		@ args = 0, pretend = 0, frame = 56
+ 299              		@ frame_needed = 0, uses_anonymous_args = 0
+ 300 0000 00B5     		push	{lr}
+ 301              	.LCFI8:
+ 302              		.cfi_def_cfa_offset 4
+ 303              		.cfi_offset 14, -4
+ 304 0002 8FB0     		sub	sp, sp, #60
+ 305              	.LCFI9:
+ 306              		.cfi_def_cfa_offset 64
+  38:Core/Src/tim.c ****   TIM_MasterConfigTypeDef sMasterConfig = {0};
+ 307              		.loc 1 38 3 view .LVU68
+  38:Core/Src/tim.c ****   TIM_MasterConfigTypeDef sMasterConfig = {0};
+ 308              		.loc 1 38 26 is_stmt 0 view .LVU69
+ 309 0004 0023     		movs	r3, #0
+ 310 0006 0A93     		str	r3, [sp, #40]
+ 311 0008 0B93     		str	r3, [sp, #44]
+ 312 000a 0C93     		str	r3, [sp, #48]
+ 313 000c 0D93     		str	r3, [sp, #52]
+  39:Core/Src/tim.c ****   TIM_OC_InitTypeDef sConfigOC = {0};
+ 314              		.loc 1 39 3 is_stmt 1 view .LVU70
+  39:Core/Src/tim.c ****   TIM_OC_InitTypeDef sConfigOC = {0};
+ 315              		.loc 1 39 27 is_stmt 0 view .LVU71
+ 316 000e 0893     		str	r3, [sp, #32]
+ 317 0010 0993     		str	r3, [sp, #36]
+  40:Core/Src/tim.c **** 
+ 318              		.loc 1 40 3 is_stmt 1 view .LVU72
+  40:Core/Src/tim.c **** 
+ 319              		.loc 1 40 22 is_stmt 0 view .LVU73
+ 320 0012 0193     		str	r3, [sp, #4]
+ARM GAS  /tmp/cc8V7qdX.s 			page 11
+
+
+ 321 0014 0293     		str	r3, [sp, #8]
+ 322 0016 0393     		str	r3, [sp, #12]
+ 323 0018 0493     		str	r3, [sp, #16]
+ 324 001a 0593     		str	r3, [sp, #20]
+ 325 001c 0693     		str	r3, [sp, #24]
+ 326 001e 0793     		str	r3, [sp, #28]
+  45:Core/Src/tim.c ****   htim4.Init.Prescaler = 0;
+ 327              		.loc 1 45 3 is_stmt 1 view .LVU74
+  45:Core/Src/tim.c ****   htim4.Init.Prescaler = 0;
+ 328              		.loc 1 45 18 is_stmt 0 view .LVU75
+ 329 0020 2048     		ldr	r0, .L39
+ 330 0022 214A     		ldr	r2, .L39+4
+ 331 0024 0260     		str	r2, [r0]
+  46:Core/Src/tim.c ****   htim4.Init.CounterMode = TIM_COUNTERMODE_UP;
+ 332              		.loc 1 46 3 is_stmt 1 view .LVU76
+  46:Core/Src/tim.c ****   htim4.Init.CounterMode = TIM_COUNTERMODE_UP;
+ 333              		.loc 1 46 24 is_stmt 0 view .LVU77
+ 334 0026 4360     		str	r3, [r0, #4]
+  47:Core/Src/tim.c ****   htim4.Init.Period = 20999;
+ 335              		.loc 1 47 3 is_stmt 1 view .LVU78
+  47:Core/Src/tim.c ****   htim4.Init.Period = 20999;
+ 336              		.loc 1 47 26 is_stmt 0 view .LVU79
+ 337 0028 8360     		str	r3, [r0, #8]
+  48:Core/Src/tim.c ****   htim4.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+ 338              		.loc 1 48 3 is_stmt 1 view .LVU80
+  48:Core/Src/tim.c ****   htim4.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+ 339              		.loc 1 48 21 is_stmt 0 view .LVU81
+ 340 002a 45F20722 		movw	r2, #20999
+ 341 002e C260     		str	r2, [r0, #12]
+  49:Core/Src/tim.c ****   htim4.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+ 342              		.loc 1 49 3 is_stmt 1 view .LVU82
+  49:Core/Src/tim.c ****   htim4.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+ 343              		.loc 1 49 28 is_stmt 0 view .LVU83
+ 344 0030 0361     		str	r3, [r0, #16]
+  50:Core/Src/tim.c ****   if (HAL_TIM_Base_Init(&htim4) != HAL_OK)
+ 345              		.loc 1 50 3 is_stmt 1 view .LVU84
+  50:Core/Src/tim.c ****   if (HAL_TIM_Base_Init(&htim4) != HAL_OK)
+ 346              		.loc 1 50 32 is_stmt 0 view .LVU85
+ 347 0032 8361     		str	r3, [r0, #24]
+  51:Core/Src/tim.c ****   {
+ 348              		.loc 1 51 3 is_stmt 1 view .LVU86
+  51:Core/Src/tim.c ****   {
+ 349              		.loc 1 51 7 is_stmt 0 view .LVU87
+ 350 0034 FFF7FEFF 		bl	HAL_TIM_Base_Init
+ 351              	.LVL10:
+  51:Core/Src/tim.c ****   {
+ 352              		.loc 1 51 6 discriminator 1 view .LVU88
+ 353 0038 28BB     		cbnz	r0, .L34
+ 354              	.L28:
+  55:Core/Src/tim.c ****   if (HAL_TIM_ConfigClockSource(&htim4, &sClockSourceConfig) != HAL_OK)
+ 355              		.loc 1 55 3 is_stmt 1 view .LVU89
+  55:Core/Src/tim.c ****   if (HAL_TIM_ConfigClockSource(&htim4, &sClockSourceConfig) != HAL_OK)
+ 356              		.loc 1 55 34 is_stmt 0 view .LVU90
+ 357 003a 4FF48053 		mov	r3, #4096
+ 358 003e 0A93     		str	r3, [sp, #40]
+  56:Core/Src/tim.c ****   {
+ 359              		.loc 1 56 3 is_stmt 1 view .LVU91
+ARM GAS  /tmp/cc8V7qdX.s 			page 12
+
+
+  56:Core/Src/tim.c ****   {
+ 360              		.loc 1 56 7 is_stmt 0 view .LVU92
+ 361 0040 0AA9     		add	r1, sp, #40
+ 362 0042 1848     		ldr	r0, .L39
+ 363 0044 FFF7FEFF 		bl	HAL_TIM_ConfigClockSource
+ 364              	.LVL11:
+  56:Core/Src/tim.c ****   {
+ 365              		.loc 1 56 6 discriminator 1 view .LVU93
+ 366 0048 00BB     		cbnz	r0, .L35
+ 367              	.L29:
+  60:Core/Src/tim.c ****   {
+ 368              		.loc 1 60 3 is_stmt 1 view .LVU94
+  60:Core/Src/tim.c ****   {
+ 369              		.loc 1 60 7 is_stmt 0 view .LVU95
+ 370 004a 1648     		ldr	r0, .L39
+ 371 004c FFF7FEFF 		bl	HAL_TIM_PWM_Init
+ 372              	.LVL12:
+  60:Core/Src/tim.c ****   {
+ 373              		.loc 1 60 6 discriminator 1 view .LVU96
+ 374 0050 F8B9     		cbnz	r0, .L36
+ 375              	.L30:
+  64:Core/Src/tim.c ****   sMasterConfig.MasterSlaveMode = TIM_MASTERSLAVEMODE_DISABLE;
+ 376              		.loc 1 64 3 is_stmt 1 view .LVU97
+  64:Core/Src/tim.c ****   sMasterConfig.MasterSlaveMode = TIM_MASTERSLAVEMODE_DISABLE;
+ 377              		.loc 1 64 37 is_stmt 0 view .LVU98
+ 378 0052 0023     		movs	r3, #0
+ 379 0054 0893     		str	r3, [sp, #32]
+  65:Core/Src/tim.c ****   if (HAL_TIMEx_MasterConfigSynchronization(&htim4, &sMasterConfig) != HAL_OK)
+ 380              		.loc 1 65 3 is_stmt 1 view .LVU99
+  65:Core/Src/tim.c ****   if (HAL_TIMEx_MasterConfigSynchronization(&htim4, &sMasterConfig) != HAL_OK)
+ 381              		.loc 1 65 33 is_stmt 0 view .LVU100
+ 382 0056 0993     		str	r3, [sp, #36]
+  66:Core/Src/tim.c ****   {
+ 383              		.loc 1 66 3 is_stmt 1 view .LVU101
+  66:Core/Src/tim.c ****   {
+ 384              		.loc 1 66 7 is_stmt 0 view .LVU102
+ 385 0058 08A9     		add	r1, sp, #32
+ 386 005a 1248     		ldr	r0, .L39
+ 387 005c FFF7FEFF 		bl	HAL_TIMEx_MasterConfigSynchronization
+ 388              	.LVL13:
+  66:Core/Src/tim.c ****   {
+ 389              		.loc 1 66 6 discriminator 1 view .LVU103
+ 390 0060 D0B9     		cbnz	r0, .L37
+ 391              	.L31:
+  70:Core/Src/tim.c ****   sConfigOC.Pulse = 0;
+ 392              		.loc 1 70 3 is_stmt 1 view .LVU104
+  70:Core/Src/tim.c ****   sConfigOC.Pulse = 0;
+ 393              		.loc 1 70 20 is_stmt 0 view .LVU105
+ 394 0062 6023     		movs	r3, #96
+ 395 0064 0193     		str	r3, [sp, #4]
+  71:Core/Src/tim.c ****   sConfigOC.OCPolarity = TIM_OCPOLARITY_HIGH;
+ 396              		.loc 1 71 3 is_stmt 1 view .LVU106
+  71:Core/Src/tim.c ****   sConfigOC.OCPolarity = TIM_OCPOLARITY_HIGH;
+ 397              		.loc 1 71 19 is_stmt 0 view .LVU107
+ 398 0066 0023     		movs	r3, #0
+ 399 0068 0293     		str	r3, [sp, #8]
+  72:Core/Src/tim.c ****   sConfigOC.OCFastMode = TIM_OCFAST_DISABLE;
+ARM GAS  /tmp/cc8V7qdX.s 			page 13
+
+
+ 400              		.loc 1 72 3 is_stmt 1 view .LVU108
+  72:Core/Src/tim.c ****   sConfigOC.OCFastMode = TIM_OCFAST_DISABLE;
+ 401              		.loc 1 72 24 is_stmt 0 view .LVU109
+ 402 006a 0393     		str	r3, [sp, #12]
+  73:Core/Src/tim.c ****   if (HAL_TIM_PWM_ConfigChannel(&htim4, &sConfigOC, TIM_CHANNEL_3) != HAL_OK)
+ 403              		.loc 1 73 3 is_stmt 1 view .LVU110
+  73:Core/Src/tim.c ****   if (HAL_TIM_PWM_ConfigChannel(&htim4, &sConfigOC, TIM_CHANNEL_3) != HAL_OK)
+ 404              		.loc 1 73 24 is_stmt 0 view .LVU111
+ 405 006c 0593     		str	r3, [sp, #20]
+  74:Core/Src/tim.c ****   {
+ 406              		.loc 1 74 3 is_stmt 1 view .LVU112
+  74:Core/Src/tim.c ****   {
+ 407              		.loc 1 74 7 is_stmt 0 view .LVU113
+ 408 006e 0822     		movs	r2, #8
+ 409 0070 01A9     		add	r1, sp, #4
+ 410 0072 0C48     		ldr	r0, .L39
+ 411 0074 FFF7FEFF 		bl	HAL_TIM_PWM_ConfigChannel
+ 412              	.LVL14:
+  74:Core/Src/tim.c ****   {
+ 413              		.loc 1 74 6 discriminator 1 view .LVU114
+ 414 0078 88B9     		cbnz	r0, .L38
+ 415              	.L32:
+  81:Core/Src/tim.c **** 
+ 416              		.loc 1 81 3 is_stmt 1 view .LVU115
+ 417 007a 0A48     		ldr	r0, .L39
+ 418 007c FFF7FEFF 		bl	HAL_TIM_MspPostInit
+ 419              	.LVL15:
+  83:Core/Src/tim.c **** /* TIM5 init function */
+ 420              		.loc 1 83 1 is_stmt 0 view .LVU116
+ 421 0080 0FB0     		add	sp, sp, #60
+ 422              	.LCFI10:
+ 423              		.cfi_remember_state
+ 424              		.cfi_def_cfa_offset 4
+ 425              		@ sp needed
+ 426 0082 5DF804FB 		ldr	pc, [sp], #4
+ 427              	.L34:
+ 428              	.LCFI11:
+ 429              		.cfi_restore_state
+  53:Core/Src/tim.c ****   }
+ 430              		.loc 1 53 5 is_stmt 1 view .LVU117
+ 431 0086 FFF7FEFF 		bl	Error_Handler
+ 432              	.LVL16:
+ 433 008a D6E7     		b	.L28
+ 434              	.L35:
+  58:Core/Src/tim.c ****   }
+ 435              		.loc 1 58 5 view .LVU118
+ 436 008c FFF7FEFF 		bl	Error_Handler
+ 437              	.LVL17:
+ 438 0090 DBE7     		b	.L29
+ 439              	.L36:
+  62:Core/Src/tim.c ****   }
+ 440              		.loc 1 62 5 view .LVU119
+ 441 0092 FFF7FEFF 		bl	Error_Handler
+ 442              	.LVL18:
+ 443 0096 DCE7     		b	.L30
+ 444              	.L37:
+  68:Core/Src/tim.c ****   }
+ARM GAS  /tmp/cc8V7qdX.s 			page 14
+
+
+ 445              		.loc 1 68 5 view .LVU120
+ 446 0098 FFF7FEFF 		bl	Error_Handler
+ 447              	.LVL19:
+ 448 009c E1E7     		b	.L31
+ 449              	.L38:
+  76:Core/Src/tim.c ****   }
+ 450              		.loc 1 76 5 view .LVU121
+ 451 009e FFF7FEFF 		bl	Error_Handler
+ 452              	.LVL20:
+ 453 00a2 EAE7     		b	.L32
+ 454              	.L40:
+ 455              		.align	2
+ 456              	.L39:
+ 457 00a4 00000000 		.word	htim4
+ 458 00a8 00080040 		.word	1073743872
+ 459              		.cfi_endproc
+ 460              	.LFE134:
+ 462              		.section	.text.MX_TIM5_Init,"ax",%progbits
+ 463              		.align	1
+ 464              		.global	MX_TIM5_Init
+ 465              		.syntax unified
+ 466              		.thumb
+ 467              		.thumb_func
+ 469              	MX_TIM5_Init:
+ 470              	.LFB135:
+  86:Core/Src/tim.c **** 
+ 471              		.loc 1 86 1 view -0
+ 472              		.cfi_startproc
+ 473              		@ args = 0, pretend = 0, frame = 40
+ 474              		@ frame_needed = 0, uses_anonymous_args = 0
+ 475 0000 00B5     		push	{lr}
+ 476              	.LCFI12:
+ 477              		.cfi_def_cfa_offset 4
+ 478              		.cfi_offset 14, -4
+ 479 0002 8BB0     		sub	sp, sp, #44
+ 480              	.LCFI13:
+ 481              		.cfi_def_cfa_offset 48
+  92:Core/Src/tim.c ****   TIM_OC_InitTypeDef sConfigOC = {0};
+ 482              		.loc 1 92 3 view .LVU123
+  92:Core/Src/tim.c ****   TIM_OC_InitTypeDef sConfigOC = {0};
+ 483              		.loc 1 92 27 is_stmt 0 view .LVU124
+ 484 0004 0023     		movs	r3, #0
+ 485 0006 0893     		str	r3, [sp, #32]
+ 486 0008 0993     		str	r3, [sp, #36]
+  93:Core/Src/tim.c **** 
+ 487              		.loc 1 93 3 is_stmt 1 view .LVU125
+  93:Core/Src/tim.c **** 
+ 488              		.loc 1 93 22 is_stmt 0 view .LVU126
+ 489 000a 0193     		str	r3, [sp, #4]
+ 490 000c 0293     		str	r3, [sp, #8]
+ 491 000e 0393     		str	r3, [sp, #12]
+ 492 0010 0493     		str	r3, [sp, #16]
+ 493 0012 0593     		str	r3, [sp, #20]
+ 494 0014 0693     		str	r3, [sp, #24]
+ 495 0016 0793     		str	r3, [sp, #28]
+  98:Core/Src/tim.c ****   htim5.Init.Prescaler = 0;
+ 496              		.loc 1 98 3 is_stmt 1 view .LVU127
+ARM GAS  /tmp/cc8V7qdX.s 			page 15
+
+
+  98:Core/Src/tim.c ****   htim5.Init.Prescaler = 0;
+ 497              		.loc 1 98 18 is_stmt 0 view .LVU128
+ 498 0018 2048     		ldr	r0, .L53
+ 499 001a 214A     		ldr	r2, .L53+4
+ 500 001c 0260     		str	r2, [r0]
+  99:Core/Src/tim.c ****   htim5.Init.CounterMode = TIM_COUNTERMODE_UP;
+ 501              		.loc 1 99 3 is_stmt 1 view .LVU129
+  99:Core/Src/tim.c ****   htim5.Init.CounterMode = TIM_COUNTERMODE_UP;
+ 502              		.loc 1 99 24 is_stmt 0 view .LVU130
+ 503 001e 4360     		str	r3, [r0, #4]
+ 100:Core/Src/tim.c ****   htim5.Init.Period = 65535;
+ 504              		.loc 1 100 3 is_stmt 1 view .LVU131
+ 100:Core/Src/tim.c ****   htim5.Init.Period = 65535;
+ 505              		.loc 1 100 26 is_stmt 0 view .LVU132
+ 506 0020 8360     		str	r3, [r0, #8]
+ 101:Core/Src/tim.c ****   htim5.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+ 507              		.loc 1 101 3 is_stmt 1 view .LVU133
+ 101:Core/Src/tim.c ****   htim5.Init.ClockDivision = TIM_CLOCKDIVISION_DIV1;
+ 508              		.loc 1 101 21 is_stmt 0 view .LVU134
+ 509 0022 4FF6FF72 		movw	r2, #65535
+ 510 0026 C260     		str	r2, [r0, #12]
+ 102:Core/Src/tim.c ****   htim5.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+ 511              		.loc 1 102 3 is_stmt 1 view .LVU135
+ 102:Core/Src/tim.c ****   htim5.Init.AutoReloadPreload = TIM_AUTORELOAD_PRELOAD_DISABLE;
+ 512              		.loc 1 102 28 is_stmt 0 view .LVU136
+ 513 0028 0361     		str	r3, [r0, #16]
+ 103:Core/Src/tim.c ****   if (HAL_TIM_PWM_Init(&htim5) != HAL_OK)
+ 514              		.loc 1 103 3 is_stmt 1 view .LVU137
+ 103:Core/Src/tim.c ****   if (HAL_TIM_PWM_Init(&htim5) != HAL_OK)
+ 515              		.loc 1 103 32 is_stmt 0 view .LVU138
+ 516 002a 8361     		str	r3, [r0, #24]
+ 104:Core/Src/tim.c ****   {
+ 517              		.loc 1 104 3 is_stmt 1 view .LVU139
+ 104:Core/Src/tim.c ****   {
+ 518              		.loc 1 104 7 is_stmt 0 view .LVU140
+ 519 002c FFF7FEFF 		bl	HAL_TIM_PWM_Init
+ 520              	.LVL21:
+ 104:Core/Src/tim.c ****   {
+ 521              		.loc 1 104 6 discriminator 1 view .LVU141
+ 522 0030 28BB     		cbnz	r0, .L48
+ 523              	.L42:
+ 108:Core/Src/tim.c ****   sMasterConfig.MasterSlaveMode = TIM_MASTERSLAVEMODE_DISABLE;
+ 524              		.loc 1 108 3 is_stmt 1 view .LVU142
+ 108:Core/Src/tim.c ****   sMasterConfig.MasterSlaveMode = TIM_MASTERSLAVEMODE_DISABLE;
+ 525              		.loc 1 108 37 is_stmt 0 view .LVU143
+ 526 0032 0023     		movs	r3, #0
+ 527 0034 0893     		str	r3, [sp, #32]
+ 109:Core/Src/tim.c ****   if (HAL_TIMEx_MasterConfigSynchronization(&htim5, &sMasterConfig) != HAL_OK)
+ 528              		.loc 1 109 3 is_stmt 1 view .LVU144
+ 109:Core/Src/tim.c ****   if (HAL_TIMEx_MasterConfigSynchronization(&htim5, &sMasterConfig) != HAL_OK)
+ 529              		.loc 1 109 33 is_stmt 0 view .LVU145
+ 530 0036 0993     		str	r3, [sp, #36]
+ 110:Core/Src/tim.c ****   {
+ 531              		.loc 1 110 3 is_stmt 1 view .LVU146
+ 110:Core/Src/tim.c ****   {
+ 532              		.loc 1 110 7 is_stmt 0 view .LVU147
+ 533 0038 08A9     		add	r1, sp, #32
+ARM GAS  /tmp/cc8V7qdX.s 			page 16
+
+
+ 534 003a 1848     		ldr	r0, .L53
+ 535 003c FFF7FEFF 		bl	HAL_TIMEx_MasterConfigSynchronization
+ 536              	.LVL22:
+ 110:Core/Src/tim.c ****   {
+ 537              		.loc 1 110 6 discriminator 1 view .LVU148
+ 538 0040 00BB     		cbnz	r0, .L49
+ 539              	.L43:
+ 114:Core/Src/tim.c ****   sConfigOC.Pulse = 0;
+ 540              		.loc 1 114 3 is_stmt 1 view .LVU149
+ 114:Core/Src/tim.c ****   sConfigOC.Pulse = 0;
+ 541              		.loc 1 114 20 is_stmt 0 view .LVU150
+ 542 0042 6023     		movs	r3, #96
+ 543 0044 0193     		str	r3, [sp, #4]
+ 115:Core/Src/tim.c ****   sConfigOC.OCPolarity = TIM_OCPOLARITY_HIGH;
+ 544              		.loc 1 115 3 is_stmt 1 view .LVU151
+ 115:Core/Src/tim.c ****   sConfigOC.OCPolarity = TIM_OCPOLARITY_HIGH;
+ 545              		.loc 1 115 19 is_stmt 0 view .LVU152
+ 546 0046 0022     		movs	r2, #0
+ 547 0048 0292     		str	r2, [sp, #8]
+ 116:Core/Src/tim.c ****   sConfigOC.OCFastMode = TIM_OCFAST_DISABLE;
+ 548              		.loc 1 116 3 is_stmt 1 view .LVU153
+ 116:Core/Src/tim.c ****   sConfigOC.OCFastMode = TIM_OCFAST_DISABLE;
+ 549              		.loc 1 116 24 is_stmt 0 view .LVU154
+ 550 004a 0392     		str	r2, [sp, #12]
+ 117:Core/Src/tim.c ****   if (HAL_TIM_PWM_ConfigChannel(&htim5, &sConfigOC, TIM_CHANNEL_1) != HAL_OK)
+ 551              		.loc 1 117 3 is_stmt 1 view .LVU155
+ 117:Core/Src/tim.c ****   if (HAL_TIM_PWM_ConfigChannel(&htim5, &sConfigOC, TIM_CHANNEL_1) != HAL_OK)
+ 552              		.loc 1 117 24 is_stmt 0 view .LVU156
+ 553 004c 0592     		str	r2, [sp, #20]
+ 118:Core/Src/tim.c ****   {
+ 554              		.loc 1 118 3 is_stmt 1 view .LVU157
+ 118:Core/Src/tim.c ****   {
+ 555              		.loc 1 118 7 is_stmt 0 view .LVU158
+ 556 004e 01A9     		add	r1, sp, #4
+ 557 0050 1248     		ldr	r0, .L53
+ 558 0052 FFF7FEFF 		bl	HAL_TIM_PWM_ConfigChannel
+ 559              	.LVL23:
+ 118:Core/Src/tim.c ****   {
+ 560              		.loc 1 118 6 discriminator 1 view .LVU159
+ 561 0056 C0B9     		cbnz	r0, .L50
+ 562              	.L44:
+ 122:Core/Src/tim.c ****   {
+ 563              		.loc 1 122 3 is_stmt 1 view .LVU160
+ 122:Core/Src/tim.c ****   {
+ 564              		.loc 1 122 7 is_stmt 0 view .LVU161
+ 565 0058 0422     		movs	r2, #4
+ 566 005a 0DEB0201 		add	r1, sp, r2
+ 567 005e 0F48     		ldr	r0, .L53
+ 568 0060 FFF7FEFF 		bl	HAL_TIM_PWM_ConfigChannel
+ 569              	.LVL24:
+ 122:Core/Src/tim.c ****   {
+ 570              		.loc 1 122 6 discriminator 1 view .LVU162
+ 571 0064 A0B9     		cbnz	r0, .L51
+ 572              	.L45:
+ 126:Core/Src/tim.c ****   {
+ 573              		.loc 1 126 3 is_stmt 1 view .LVU163
+ 126:Core/Src/tim.c ****   {
+ARM GAS  /tmp/cc8V7qdX.s 			page 17
+
+
+ 574              		.loc 1 126 7 is_stmt 0 view .LVU164
+ 575 0066 0822     		movs	r2, #8
+ 576 0068 01A9     		add	r1, sp, #4
+ 577 006a 0C48     		ldr	r0, .L53
+ 578 006c FFF7FEFF 		bl	HAL_TIM_PWM_ConfigChannel
+ 579              	.LVL25:
+ 126:Core/Src/tim.c ****   {
+ 580              		.loc 1 126 6 discriminator 1 view .LVU165
+ 581 0070 88B9     		cbnz	r0, .L52
+ 582              	.L46:
+ 133:Core/Src/tim.c **** 
+ 583              		.loc 1 133 3 is_stmt 1 view .LVU166
+ 584 0072 0A48     		ldr	r0, .L53
+ 585 0074 FFF7FEFF 		bl	HAL_TIM_MspPostInit
+ 586              	.LVL26:
+ 135:Core/Src/tim.c **** 
+ 587              		.loc 1 135 1 is_stmt 0 view .LVU167
+ 588 0078 0BB0     		add	sp, sp, #44
+ 589              	.LCFI14:
+ 590              		.cfi_remember_state
+ 591              		.cfi_def_cfa_offset 4
+ 592              		@ sp needed
+ 593 007a 5DF804FB 		ldr	pc, [sp], #4
+ 594              	.L48:
+ 595              	.LCFI15:
+ 596              		.cfi_restore_state
+ 106:Core/Src/tim.c ****   }
+ 597              		.loc 1 106 5 is_stmt 1 view .LVU168
+ 598 007e FFF7FEFF 		bl	Error_Handler
+ 599              	.LVL27:
+ 600 0082 D6E7     		b	.L42
+ 601              	.L49:
+ 112:Core/Src/tim.c ****   }
+ 602              		.loc 1 112 5 view .LVU169
+ 603 0084 FFF7FEFF 		bl	Error_Handler
+ 604              	.LVL28:
+ 605 0088 DBE7     		b	.L43
+ 606              	.L50:
+ 120:Core/Src/tim.c ****   }
+ 607              		.loc 1 120 5 view .LVU170
+ 608 008a FFF7FEFF 		bl	Error_Handler
+ 609              	.LVL29:
+ 610 008e E3E7     		b	.L44
+ 611              	.L51:
+ 124:Core/Src/tim.c ****   }
+ 612              		.loc 1 124 5 view .LVU171
+ 613 0090 FFF7FEFF 		bl	Error_Handler
+ 614              	.LVL30:
+ 615 0094 E7E7     		b	.L45
+ 616              	.L52:
+ 128:Core/Src/tim.c ****   }
+ 617              		.loc 1 128 5 view .LVU172
+ 618 0096 FFF7FEFF 		bl	Error_Handler
+ 619              	.LVL31:
+ 620 009a EAE7     		b	.L46
+ 621              	.L54:
+ 622              		.align	2
+ARM GAS  /tmp/cc8V7qdX.s 			page 18
+
+
+ 623              	.L53:
+ 624 009c 00000000 		.word	htim5
+ 625 00a0 000C0040 		.word	1073744896
+ 626              		.cfi_endproc
+ 627              	.LFE135:
+ 629              		.section	.text.HAL_TIM_Base_MspDeInit,"ax",%progbits
+ 630              		.align	1
+ 631              		.global	HAL_TIM_Base_MspDeInit
+ 632              		.syntax unified
+ 633              		.thumb
+ 634              		.thumb_func
+ 636              	HAL_TIM_Base_MspDeInit:
+ 637              	.LVL32:
+ 638              	.LFB139:
+ 217:Core/Src/tim.c **** 
+ 218:Core/Src/tim.c **** void HAL_TIM_Base_MspDeInit(TIM_HandleTypeDef* tim_baseHandle)
+ 219:Core/Src/tim.c **** {
+ 639              		.loc 1 219 1 view -0
+ 640              		.cfi_startproc
+ 641              		@ args = 0, pretend = 0, frame = 0
+ 642              		@ frame_needed = 0, uses_anonymous_args = 0
+ 643              		@ link register save eliminated.
+ 220:Core/Src/tim.c **** 
+ 221:Core/Src/tim.c ****   if(tim_baseHandle->Instance==TIM4)
+ 644              		.loc 1 221 3 view .LVU174
+ 645              		.loc 1 221 20 is_stmt 0 view .LVU175
+ 646 0000 0268     		ldr	r2, [r0]
+ 647              		.loc 1 221 5 view .LVU176
+ 648 0002 054B     		ldr	r3, .L58
+ 649 0004 9A42     		cmp	r2, r3
+ 650 0006 00D0     		beq	.L57
+ 651              	.L55:
+ 222:Core/Src/tim.c ****   {
+ 223:Core/Src/tim.c ****   /* USER CODE BEGIN TIM4_MspDeInit 0 */
+ 224:Core/Src/tim.c **** 
+ 225:Core/Src/tim.c ****   /* USER CODE END TIM4_MspDeInit 0 */
+ 226:Core/Src/tim.c ****     /* Peripheral clock disable */
+ 227:Core/Src/tim.c ****     __HAL_RCC_TIM4_CLK_DISABLE();
+ 228:Core/Src/tim.c ****   /* USER CODE BEGIN TIM4_MspDeInit 1 */
+ 229:Core/Src/tim.c **** 
+ 230:Core/Src/tim.c ****   /* USER CODE END TIM4_MspDeInit 1 */
+ 231:Core/Src/tim.c ****   }
+ 232:Core/Src/tim.c **** }
+ 652              		.loc 1 232 1 view .LVU177
+ 653 0008 7047     		bx	lr
+ 654              	.L57:
+ 227:Core/Src/tim.c ****   /* USER CODE BEGIN TIM4_MspDeInit 1 */
+ 655              		.loc 1 227 5 is_stmt 1 view .LVU178
+ 656 000a 044A     		ldr	r2, .L58+4
+ 657 000c 136C     		ldr	r3, [r2, #64]
+ 658 000e 23F00403 		bic	r3, r3, #4
+ 659 0012 1364     		str	r3, [r2, #64]
+ 660              		.loc 1 232 1 is_stmt 0 view .LVU179
+ 661 0014 F8E7     		b	.L55
+ 662              	.L59:
+ 663 0016 00BF     		.align	2
+ 664              	.L58:
+ARM GAS  /tmp/cc8V7qdX.s 			page 19
+
+
+ 665 0018 00080040 		.word	1073743872
+ 666 001c 00380240 		.word	1073887232
+ 667              		.cfi_endproc
+ 668              	.LFE139:
+ 670              		.section	.text.HAL_TIM_PWM_MspDeInit,"ax",%progbits
+ 671              		.align	1
+ 672              		.global	HAL_TIM_PWM_MspDeInit
+ 673              		.syntax unified
+ 674              		.thumb
+ 675              		.thumb_func
+ 677              	HAL_TIM_PWM_MspDeInit:
+ 678              	.LVL33:
+ 679              	.LFB140:
+ 233:Core/Src/tim.c **** 
+ 234:Core/Src/tim.c **** void HAL_TIM_PWM_MspDeInit(TIM_HandleTypeDef* tim_pwmHandle)
+ 235:Core/Src/tim.c **** {
+ 680              		.loc 1 235 1 is_stmt 1 view -0
+ 681              		.cfi_startproc
+ 682              		@ args = 0, pretend = 0, frame = 0
+ 683              		@ frame_needed = 0, uses_anonymous_args = 0
+ 684              		@ link register save eliminated.
+ 236:Core/Src/tim.c **** 
+ 237:Core/Src/tim.c ****   if(tim_pwmHandle->Instance==TIM5)
+ 685              		.loc 1 237 3 view .LVU181
+ 686              		.loc 1 237 19 is_stmt 0 view .LVU182
+ 687 0000 0268     		ldr	r2, [r0]
+ 688              		.loc 1 237 5 view .LVU183
+ 689 0002 054B     		ldr	r3, .L63
+ 690 0004 9A42     		cmp	r2, r3
+ 691 0006 00D0     		beq	.L62
+ 692              	.L60:
+ 238:Core/Src/tim.c ****   {
+ 239:Core/Src/tim.c ****   /* USER CODE BEGIN TIM5_MspDeInit 0 */
+ 240:Core/Src/tim.c **** 
+ 241:Core/Src/tim.c ****   /* USER CODE END TIM5_MspDeInit 0 */
+ 242:Core/Src/tim.c ****     /* Peripheral clock disable */
+ 243:Core/Src/tim.c ****     __HAL_RCC_TIM5_CLK_DISABLE();
+ 244:Core/Src/tim.c ****   /* USER CODE BEGIN TIM5_MspDeInit 1 */
+ 245:Core/Src/tim.c **** 
+ 246:Core/Src/tim.c ****   /* USER CODE END TIM5_MspDeInit 1 */
+ 247:Core/Src/tim.c ****   }
+ 248:Core/Src/tim.c **** }
+ 693              		.loc 1 248 1 view .LVU184
+ 694 0008 7047     		bx	lr
+ 695              	.L62:
+ 243:Core/Src/tim.c ****   /* USER CODE BEGIN TIM5_MspDeInit 1 */
+ 696              		.loc 1 243 5 is_stmt 1 view .LVU185
+ 697 000a 044A     		ldr	r2, .L63+4
+ 698 000c 136C     		ldr	r3, [r2, #64]
+ 699 000e 23F00803 		bic	r3, r3, #8
+ 700 0012 1364     		str	r3, [r2, #64]
+ 701              		.loc 1 248 1 is_stmt 0 view .LVU186
+ 702 0014 F8E7     		b	.L60
+ 703              	.L64:
+ 704 0016 00BF     		.align	2
+ 705              	.L63:
+ 706 0018 000C0040 		.word	1073744896
+ARM GAS  /tmp/cc8V7qdX.s 			page 20
+
+
+ 707 001c 00380240 		.word	1073887232
+ 708              		.cfi_endproc
+ 709              	.LFE140:
+ 711              		.global	htim5
+ 712              		.section	.bss.htim5,"aw",%nobits
+ 713              		.align	2
+ 716              	htim5:
+ 717 0000 00000000 		.space	72
+ 717      00000000 
+ 717      00000000 
+ 717      00000000 
+ 717      00000000 
+ 718              		.global	htim4
+ 719              		.section	.bss.htim4,"aw",%nobits
+ 720              		.align	2
+ 723              	htim4:
+ 724 0000 00000000 		.space	72
+ 724      00000000 
+ 724      00000000 
+ 724      00000000 
+ 724      00000000 
+ 725              		.text
+ 726              	.Letext0:
+ 727              		.file 2 "/usr/lib/gcc/arm-none-eabi/13.2.1/include/stdint.h"
+ 728              		.file 3 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
+ 729              		.file 4 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 730              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h"
+ 731              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
+ 732              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h"
+ 733              		.file 8 "Core/Inc/tim.h"
+ 734              		.file 9 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h"
+ 735              		.file 10 "Core/Inc/main.h"
+ARM GAS  /tmp/cc8V7qdX.s 			page 21
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 tim.c
+     /tmp/cc8V7qdX.s:21     .text.HAL_TIM_Base_MspInit:00000000 $t
+     /tmp/cc8V7qdX.s:27     .text.HAL_TIM_Base_MspInit:00000000 HAL_TIM_Base_MspInit
+     /tmp/cc8V7qdX.s:75     .text.HAL_TIM_Base_MspInit:00000028 $d
+     /tmp/cc8V7qdX.s:81     .text.HAL_TIM_PWM_MspInit:00000000 $t
+     /tmp/cc8V7qdX.s:87     .text.HAL_TIM_PWM_MspInit:00000000 HAL_TIM_PWM_MspInit
+     /tmp/cc8V7qdX.s:135    .text.HAL_TIM_PWM_MspInit:00000028 $d
+     /tmp/cc8V7qdX.s:141    .text.HAL_TIM_MspPostInit:00000000 $t
+     /tmp/cc8V7qdX.s:147    .text.HAL_TIM_MspPostInit:00000000 HAL_TIM_MspPostInit
+     /tmp/cc8V7qdX.s:279    .text.HAL_TIM_MspPostInit:00000080 $d
+     /tmp/cc8V7qdX.s:288    .text.MX_TIM4_Init:00000000 $t
+     /tmp/cc8V7qdX.s:294    .text.MX_TIM4_Init:00000000 MX_TIM4_Init
+     /tmp/cc8V7qdX.s:457    .text.MX_TIM4_Init:000000a4 $d
+     /tmp/cc8V7qdX.s:723    .bss.htim4:00000000 htim4
+     /tmp/cc8V7qdX.s:463    .text.MX_TIM5_Init:00000000 $t
+     /tmp/cc8V7qdX.s:469    .text.MX_TIM5_Init:00000000 MX_TIM5_Init
+     /tmp/cc8V7qdX.s:624    .text.MX_TIM5_Init:0000009c $d
+     /tmp/cc8V7qdX.s:716    .bss.htim5:00000000 htim5
+     /tmp/cc8V7qdX.s:630    .text.HAL_TIM_Base_MspDeInit:00000000 $t
+     /tmp/cc8V7qdX.s:636    .text.HAL_TIM_Base_MspDeInit:00000000 HAL_TIM_Base_MspDeInit
+     /tmp/cc8V7qdX.s:665    .text.HAL_TIM_Base_MspDeInit:00000018 $d
+     /tmp/cc8V7qdX.s:671    .text.HAL_TIM_PWM_MspDeInit:00000000 $t
+     /tmp/cc8V7qdX.s:677    .text.HAL_TIM_PWM_MspDeInit:00000000 HAL_TIM_PWM_MspDeInit
+     /tmp/cc8V7qdX.s:706    .text.HAL_TIM_PWM_MspDeInit:00000018 $d
+     /tmp/cc8V7qdX.s:713    .bss.htim5:00000000 $d
+     /tmp/cc8V7qdX.s:720    .bss.htim4:00000000 $d
+
+UNDEFINED SYMBOLS
+HAL_GPIO_Init
+HAL_TIM_Base_Init
+HAL_TIM_ConfigClockSource
+HAL_TIM_PWM_Init
+HAL_TIMEx_MasterConfigSynchronization
+HAL_TIM_PWM_ConfigChannel
+Error_Handler

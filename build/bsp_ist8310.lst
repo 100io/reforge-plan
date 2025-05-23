@@ -1,0 +1,869 @@
+ARM GAS  /tmp/ccSq1xni.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"bsp_ist8310.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "bsp/devices/Src/bsp_ist8310.c"
+  20              		.section	.text.ist8310_IIC_read_single_reg,"ax",%progbits
+  21              		.align	1
+  22              		.global	ist8310_IIC_read_single_reg
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	ist8310_IIC_read_single_reg:
+  28              	.LVL0:
+  29              	.LFB134:
+   1:bsp/devices/Src/bsp_ist8310.c **** /*------------------------------------------------------
+   2:bsp/devices/Src/bsp_ist8310.c ****                 bsp层ist8310磁力计驱动函数
+   3:bsp/devices/Src/bsp_ist8310.c **** @brief functions:
+   4:bsp/devices/Src/bsp_ist8310.c **** .
+   5:bsp/devices/Src/bsp_ist8310.c **** .
+   6:bsp/devices/Src/bsp_ist8310.c **** .
+   7:bsp/devices/Src/bsp_ist8310.c **** .
+   8:bsp/devices/Src/bsp_ist8310.c **** @attention:
+   9:bsp/devices/Src/bsp_ist8310.c **** 
+  10:bsp/devices/Src/bsp_ist8310.c **** @auther:RM Cherno
+  11:bsp/devices/Src/bsp_ist8310.c **** --------------------------------------------------------*/
+  12:bsp/devices/Src/bsp_ist8310.c **** #include <main.h>
+  13:bsp/devices/Src/bsp_ist8310.c **** #include "bsp_ist8310.h"
+  14:bsp/devices/Src/bsp_ist8310.c **** #include "bsp_delay.h"
+  15:bsp/devices/Src/bsp_ist8310.c **** //=================================================================================================
+  16:bsp/devices/Src/bsp_ist8310.c **** //
+  17:bsp/devices/Src/bsp_ist8310.c **** static const uint8_t ist8310_write_reg_data_error[IST8310_WRITE_REG_NUM][3] =
+  18:bsp/devices/Src/bsp_ist8310.c ****     {                          
+  19:bsp/devices/Src/bsp_ist8310.c ****         {0x0B, 0x08, 0x01}, 
+  20:bsp/devices/Src/bsp_ist8310.c ****         {0x41, 0x09, 0x02},
+  21:bsp/devices/Src/bsp_ist8310.c ****         {0x42, 0xC0, 0x03},
+  22:bsp/devices/Src/bsp_ist8310.c ****         {0x0A, 0x0B, 0x04}};
+  23:bsp/devices/Src/bsp_ist8310.c **** /*-----------------base communication functions
+  24:bsp/devices/Src/bsp_ist8310.c **** --------------------------------------------------------
+  25:bsp/devices/Src/bsp_ist8310.c **** @brief:
+  26:bsp/devices/Src/bsp_ist8310.c **** */
+  27:bsp/devices/Src/bsp_ist8310.c **** #if RTOS_MODE == 0
+  28:bsp/devices/Src/bsp_ist8310.c **** #define ist8310_delay_ms(ms) \
+  29:bsp/devices/Src/bsp_ist8310.c ****     delay_ms(ms)
+ARM GAS  /tmp/ccSq1xni.s 			page 2
+
+
+  30:bsp/devices/Src/bsp_ist8310.c **** #else
+  31:bsp/devices/Src/bsp_ist8310.c **** #define ist8310_delay_ms(ms) \
+  32:bsp/devices/Src/bsp_ist8310.c ****     osdelay(ms)
+  33:bsp/devices/Src/bsp_ist8310.c **** #endif    
+  34:bsp/devices/Src/bsp_ist8310.c **** 
+  35:bsp/devices/Src/bsp_ist8310.c **** #define ist8310_delay_us(us) \
+  36:bsp/devices/Src/bsp_ist8310.c ****     delay_us(us)
+  37:bsp/devices/Src/bsp_ist8310.c **** 
+  38:bsp/devices/Src/bsp_ist8310.c **** // 复位IO 置高
+  39:bsp/devices/Src/bsp_ist8310.c **** #define ist8310_RST_H() \
+  40:bsp/devices/Src/bsp_ist8310.c ****     HAL_GPIO_WritePin(RSTN_IST8310_GPIO_Port, RSTN_IST8310_Pin, GPIO_PIN_SET);
+  41:bsp/devices/Src/bsp_ist8310.c **** 
+  42:bsp/devices/Src/bsp_ist8310.c **** // 复位IO 置地 置地会引起ist8310重启
+  43:bsp/devices/Src/bsp_ist8310.c **** #define ist8310_RST_L() \
+  44:bsp/devices/Src/bsp_ist8310.c ****     HAL_GPIO_WritePin(RSTN_IST8310_GPIO_Port, RSTN_IST8310_Pin, GPIO_PIN_RESET);
+  45:bsp/devices/Src/bsp_ist8310.c **** /*----------------- base functions
+  46:bsp/devices/Src/bsp_ist8310.c **** --------------------------------------------------------
+  47:bsp/devices/Src/bsp_ist8310.c **** @brief:
+  48:bsp/devices/Src/bsp_ist8310.c **** */
+  49:bsp/devices/Src/bsp_ist8310.c **** //
+  50:bsp/devices/Src/bsp_ist8310.c **** uint8_t ist8310_IIC_read_single_reg(uint8_t reg)
+  51:bsp/devices/Src/bsp_ist8310.c **** {
+  30              		.loc 1 51 1 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 8
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		.loc 1 51 1 is_stmt 0 view .LVU1
+  35 0000 00B5     		push	{lr}
+  36              	.LCFI0:
+  37              		.cfi_def_cfa_offset 4
+  38              		.cfi_offset 14, -4
+  39 0002 87B0     		sub	sp, sp, #28
+  40              	.LCFI1:
+  41              		.cfi_def_cfa_offset 32
+  42 0004 0246     		mov	r2, r0
+  52:bsp/devices/Src/bsp_ist8310.c ****     uint8_t res;
+  43              		.loc 1 52 5 is_stmt 1 view .LVU2
+  53:bsp/devices/Src/bsp_ist8310.c ****     HAL_I2C_Mem_Read(&hi2c3, IST8310_IIC_ADDRESS, reg, I2C_MEMADD_SIZE_8BIT, &res, 1, 100);
+  44              		.loc 1 53 5 view .LVU3
+  45 0006 6423     		movs	r3, #100
+  46 0008 0293     		str	r3, [sp, #8]
+  47 000a 0123     		movs	r3, #1
+  48 000c 0193     		str	r3, [sp, #4]
+  49 000e 0DF11701 		add	r1, sp, #23
+  50 0012 0091     		str	r1, [sp]
+  51 0014 1C21     		movs	r1, #28
+  52 0016 0448     		ldr	r0, .L3
+  53              	.LVL1:
+  54              		.loc 1 53 5 is_stmt 0 view .LVU4
+  55 0018 FFF7FEFF 		bl	HAL_I2C_Mem_Read
+  56              	.LVL2:
+  54:bsp/devices/Src/bsp_ist8310.c ****     return res;
+  57              		.loc 1 54 5 is_stmt 1 view .LVU5
+  55:bsp/devices/Src/bsp_ist8310.c **** }
+  58              		.loc 1 55 1 is_stmt 0 view .LVU6
+  59 001c 9DF81700 		ldrb	r0, [sp, #23]	@ zero_extendqisi2
+  60 0020 07B0     		add	sp, sp, #28
+ARM GAS  /tmp/ccSq1xni.s 			page 3
+
+
+  61              	.LCFI2:
+  62              		.cfi_def_cfa_offset 4
+  63              		@ sp needed
+  64 0022 5DF804FB 		ldr	pc, [sp], #4
+  65              	.L4:
+  66 0026 00BF     		.align	2
+  67              	.L3:
+  68 0028 00000000 		.word	hi2c3
+  69              		.cfi_endproc
+  70              	.LFE134:
+  72              		.section	.text.ist8310_IIC_write_single_reg,"ax",%progbits
+  73              		.align	1
+  74              		.global	ist8310_IIC_write_single_reg
+  75              		.syntax unified
+  76              		.thumb
+  77              		.thumb_func
+  79              	ist8310_IIC_write_single_reg:
+  80              	.LVL3:
+  81              	.LFB135:
+  56:bsp/devices/Src/bsp_ist8310.c **** 
+  57:bsp/devices/Src/bsp_ist8310.c **** //
+  58:bsp/devices/Src/bsp_ist8310.c **** void ist8310_IIC_write_single_reg(uint8_t reg, uint8_t data)
+  59:bsp/devices/Src/bsp_ist8310.c **** {
+  82              		.loc 1 59 1 is_stmt 1 view -0
+  83              		.cfi_startproc
+  84              		@ args = 0, pretend = 0, frame = 8
+  85              		@ frame_needed = 0, uses_anonymous_args = 0
+  86              		.loc 1 59 1 is_stmt 0 view .LVU8
+  87 0000 00B5     		push	{lr}
+  88              	.LCFI3:
+  89              		.cfi_def_cfa_offset 4
+  90              		.cfi_offset 14, -4
+  91 0002 87B0     		sub	sp, sp, #28
+  92              	.LCFI4:
+  93              		.cfi_def_cfa_offset 32
+  94 0004 0246     		mov	r2, r0
+  95 0006 8DF81710 		strb	r1, [sp, #23]
+  60:bsp/devices/Src/bsp_ist8310.c ****     HAL_I2C_Mem_Write(&hi2c3, IST8310_IIC_ADDRESS, reg, I2C_MEMADD_SIZE_8BIT, &data, 1, 100);
+  96              		.loc 1 60 5 is_stmt 1 view .LVU9
+  97 000a 6423     		movs	r3, #100
+  98 000c 0293     		str	r3, [sp, #8]
+  99 000e 0123     		movs	r3, #1
+ 100 0010 0193     		str	r3, [sp, #4]
+ 101 0012 0DF11701 		add	r1, sp, #23
+ 102              	.LVL4:
+ 103              		.loc 1 60 5 is_stmt 0 view .LVU10
+ 104 0016 0091     		str	r1, [sp]
+ 105 0018 1C21     		movs	r1, #28
+ 106              	.LVL5:
+ 107              		.loc 1 60 5 view .LVU11
+ 108 001a 0348     		ldr	r0, .L7
+ 109              	.LVL6:
+ 110              		.loc 1 60 5 view .LVU12
+ 111 001c FFF7FEFF 		bl	HAL_I2C_Mem_Write
+ 112              	.LVL7:
+  61:bsp/devices/Src/bsp_ist8310.c **** }
+ 113              		.loc 1 61 1 view .LVU13
+ARM GAS  /tmp/ccSq1xni.s 			page 4
+
+
+ 114 0020 07B0     		add	sp, sp, #28
+ 115              	.LCFI5:
+ 116              		.cfi_def_cfa_offset 4
+ 117              		@ sp needed
+ 118 0022 5DF804FB 		ldr	pc, [sp], #4
+ 119              	.L8:
+ 120 0026 00BF     		.align	2
+ 121              	.L7:
+ 122 0028 00000000 		.word	hi2c3
+ 123              		.cfi_endproc
+ 124              	.LFE135:
+ 126              		.section	.text.ist8310_IIC_read_muli_reg,"ax",%progbits
+ 127              		.align	1
+ 128              		.global	ist8310_IIC_read_muli_reg
+ 129              		.syntax unified
+ 130              		.thumb
+ 131              		.thumb_func
+ 133              	ist8310_IIC_read_muli_reg:
+ 134              	.LVL8:
+ 135              	.LFB136:
+  62:bsp/devices/Src/bsp_ist8310.c **** 
+  63:bsp/devices/Src/bsp_ist8310.c **** //
+  64:bsp/devices/Src/bsp_ist8310.c **** void ist8310_IIC_read_muli_reg(uint8_t reg, uint8_t *buf, uint8_t len)
+  65:bsp/devices/Src/bsp_ist8310.c **** {
+ 136              		.loc 1 65 1 is_stmt 1 view -0
+ 137              		.cfi_startproc
+ 138              		@ args = 0, pretend = 0, frame = 0
+ 139              		@ frame_needed = 0, uses_anonymous_args = 0
+ 140              		.loc 1 65 1 is_stmt 0 view .LVU15
+ 141 0000 00B5     		push	{lr}
+ 142              	.LCFI6:
+ 143              		.cfi_def_cfa_offset 4
+ 144              		.cfi_offset 14, -4
+ 145 0002 85B0     		sub	sp, sp, #20
+ 146              	.LCFI7:
+ 147              		.cfi_def_cfa_offset 24
+  66:bsp/devices/Src/bsp_ist8310.c ****     HAL_I2C_Mem_Read(&hi2c3, IST8310_IIC_ADDRESS, reg, I2C_MEMADD_SIZE_8BIT, buf, len, 100);
+ 148              		.loc 1 66 5 is_stmt 1 view .LVU16
+ 149 0004 6423     		movs	r3, #100
+ 150 0006 0293     		str	r3, [sp, #8]
+ 151 0008 0192     		str	r2, [sp, #4]
+ 152 000a 0091     		str	r1, [sp]
+ 153 000c 0123     		movs	r3, #1
+ 154 000e 0246     		mov	r2, r0
+ 155              	.LVL9:
+ 156              		.loc 1 66 5 is_stmt 0 view .LVU17
+ 157 0010 1C21     		movs	r1, #28
+ 158              	.LVL10:
+ 159              		.loc 1 66 5 view .LVU18
+ 160 0012 0348     		ldr	r0, .L11
+ 161              	.LVL11:
+ 162              		.loc 1 66 5 view .LVU19
+ 163 0014 FFF7FEFF 		bl	HAL_I2C_Mem_Read
+ 164              	.LVL12:
+  67:bsp/devices/Src/bsp_ist8310.c **** }
+ 165              		.loc 1 67 1 view .LVU20
+ 166 0018 05B0     		add	sp, sp, #20
+ARM GAS  /tmp/ccSq1xni.s 			page 5
+
+
+ 167              	.LCFI8:
+ 168              		.cfi_def_cfa_offset 4
+ 169              		@ sp needed
+ 170 001a 5DF804FB 		ldr	pc, [sp], #4
+ 171              	.L12:
+ 172 001e 00BF     		.align	2
+ 173              	.L11:
+ 174 0020 00000000 		.word	hi2c3
+ 175              		.cfi_endproc
+ 176              	.LFE136:
+ 178              		.section	.text.ist8310_IIC_write_muli_reg,"ax",%progbits
+ 179              		.align	1
+ 180              		.global	ist8310_IIC_write_muli_reg
+ 181              		.syntax unified
+ 182              		.thumb
+ 183              		.thumb_func
+ 185              	ist8310_IIC_write_muli_reg:
+ 186              	.LVL13:
+ 187              	.LFB137:
+  68:bsp/devices/Src/bsp_ist8310.c **** 
+  69:bsp/devices/Src/bsp_ist8310.c **** //
+  70:bsp/devices/Src/bsp_ist8310.c **** void ist8310_IIC_write_muli_reg(uint8_t reg, uint8_t *data, uint8_t len)
+  71:bsp/devices/Src/bsp_ist8310.c **** {
+ 188              		.loc 1 71 1 is_stmt 1 view -0
+ 189              		.cfi_startproc
+ 190              		@ args = 0, pretend = 0, frame = 0
+ 191              		@ frame_needed = 0, uses_anonymous_args = 0
+ 192              		.loc 1 71 1 is_stmt 0 view .LVU22
+ 193 0000 00B5     		push	{lr}
+ 194              	.LCFI9:
+ 195              		.cfi_def_cfa_offset 4
+ 196              		.cfi_offset 14, -4
+ 197 0002 85B0     		sub	sp, sp, #20
+ 198              	.LCFI10:
+ 199              		.cfi_def_cfa_offset 24
+  72:bsp/devices/Src/bsp_ist8310.c ****     HAL_I2C_Mem_Write(&hi2c3, IST8310_IIC_ADDRESS, reg, I2C_MEMADD_SIZE_8BIT, data, len, 100);
+ 200              		.loc 1 72 5 is_stmt 1 view .LVU23
+ 201 0004 6423     		movs	r3, #100
+ 202 0006 0293     		str	r3, [sp, #8]
+ 203 0008 0192     		str	r2, [sp, #4]
+ 204 000a 0091     		str	r1, [sp]
+ 205 000c 0123     		movs	r3, #1
+ 206 000e 0246     		mov	r2, r0
+ 207              	.LVL14:
+ 208              		.loc 1 72 5 is_stmt 0 view .LVU24
+ 209 0010 1C21     		movs	r1, #28
+ 210              	.LVL15:
+ 211              		.loc 1 72 5 view .LVU25
+ 212 0012 0348     		ldr	r0, .L15
+ 213              	.LVL16:
+ 214              		.loc 1 72 5 view .LVU26
+ 215 0014 FFF7FEFF 		bl	HAL_I2C_Mem_Write
+ 216              	.LVL17:
+  73:bsp/devices/Src/bsp_ist8310.c **** }
+ 217              		.loc 1 73 1 view .LVU27
+ 218 0018 05B0     		add	sp, sp, #20
+ 219              	.LCFI11:
+ARM GAS  /tmp/ccSq1xni.s 			page 6
+
+
+ 220              		.cfi_def_cfa_offset 4
+ 221              		@ sp needed
+ 222 001a 5DF804FB 		ldr	pc, [sp], #4
+ 223              	.L16:
+ 224 001e 00BF     		.align	2
+ 225              	.L15:
+ 226 0020 00000000 		.word	hi2c3
+ 227              		.cfi_endproc
+ 228              	.LFE137:
+ 230              		.section	.text.ist8310_init,"ax",%progbits
+ 231              		.align	1
+ 232              		.global	ist8310_init
+ 233              		.syntax unified
+ 234              		.thumb
+ 235              		.thumb_func
+ 237              	ist8310_init:
+ 238              	.LFB138:
+  74:bsp/devices/Src/bsp_ist8310.c **** 
+  75:bsp/devices/Src/bsp_ist8310.c **** //
+  76:bsp/devices/Src/bsp_ist8310.c **** 
+  77:bsp/devices/Src/bsp_ist8310.c **** //=================================================================================================
+  78:bsp/devices/Src/bsp_ist8310.c **** 
+  79:bsp/devices/Src/bsp_ist8310.c **** /*----------------- app functions 
+  80:bsp/devices/Src/bsp_ist8310.c **** --------------------------------------------------------
+  81:bsp/devices/Src/bsp_ist8310.c **** @brief:
+  82:bsp/devices/Src/bsp_ist8310.c **** */
+  83:bsp/devices/Src/bsp_ist8310.c **** // IST8310 的初始化过程
+  84:bsp/devices/Src/bsp_ist8310.c **** uint8_t ist8310_init(void)
+  85:bsp/devices/Src/bsp_ist8310.c **** {
+ 239              		.loc 1 85 1 is_stmt 1 view -0
+ 240              		.cfi_startproc
+ 241              		@ args = 0, pretend = 0, frame = 0
+ 242              		@ frame_needed = 0, uses_anonymous_args = 0
+ 243 0000 70B5     		push	{r4, r5, r6, lr}
+ 244              	.LCFI12:
+ 245              		.cfi_def_cfa_offset 16
+ 246              		.cfi_offset 4, -16
+ 247              		.cfi_offset 5, -12
+ 248              		.cfi_offset 6, -8
+ 249              		.cfi_offset 14, -4
+  86:bsp/devices/Src/bsp_ist8310.c ****     static const uint8_t wait_time = 1;
+ 250              		.loc 1 86 5 view .LVU29
+  87:bsp/devices/Src/bsp_ist8310.c ****     static const uint8_t sleepTime = 50;
+ 251              		.loc 1 87 5 view .LVU30
+  88:bsp/devices/Src/bsp_ist8310.c ****     uint8_t res = 0;
+ 252              		.loc 1 88 5 view .LVU31
+ 253              	.LVL18:
+  89:bsp/devices/Src/bsp_ist8310.c ****     uint8_t writeNum = 0;
+ 254              		.loc 1 89 5 view .LVU32
+  90:bsp/devices/Src/bsp_ist8310.c **** 
+  91:bsp/devices/Src/bsp_ist8310.c ****     //初始化GPIO和通信（HAL库以完成）
+  92:bsp/devices/Src/bsp_ist8310.c ****     ist8310_GPIO_init();
+ 255              		.loc 1 92 5 view .LVU33
+ 256 0002 FFF7FEFF 		bl	ist8310_GPIO_init
+ 257              	.LVL19:
+  93:bsp/devices/Src/bsp_ist8310.c ****     ist8310_com_init();
+ 258              		.loc 1 93 5 view .LVU34
+ARM GAS  /tmp/ccSq1xni.s 			page 7
+
+
+ 259 0006 FFF7FEFF 		bl	ist8310_com_init
+ 260              	.LVL20:
+  94:bsp/devices/Src/bsp_ist8310.c **** 
+  95:bsp/devices/Src/bsp_ist8310.c ****     //重启设备
+  96:bsp/devices/Src/bsp_ist8310.c ****     ist8310_RST_L();
+ 261              		.loc 1 96 5 view .LVU35
+ 262 000a 1F4C     		ldr	r4, .L27
+ 263 000c 0022     		movs	r2, #0
+ 264 000e 4021     		movs	r1, #64
+ 265 0010 2046     		mov	r0, r4
+ 266 0012 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 267              	.LVL21:
+ 268              		.loc 1 96 20 discriminator 1 view .LVU36
+  97:bsp/devices/Src/bsp_ist8310.c ****     ist8310_delay_ms(sleepTime);
+ 269              		.loc 1 97 5 view .LVU37
+ 270 0016 3220     		movs	r0, #50
+ 271 0018 FFF7FEFF 		bl	delay_ms
+ 272              	.LVL22:
+  98:bsp/devices/Src/bsp_ist8310.c ****     ist8310_RST_H();
+ 273              		.loc 1 98 5 view .LVU38
+ 274 001c 0122     		movs	r2, #1
+ 275 001e 4021     		movs	r1, #64
+ 276 0020 2046     		mov	r0, r4
+ 277 0022 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 278              	.LVL23:
+ 279              		.loc 1 98 20 discriminator 1 view .LVU39
+  99:bsp/devices/Src/bsp_ist8310.c ****     ist8310_delay_ms(sleepTime);
+ 280              		.loc 1 99 5 view .LVU40
+ 281 0026 3220     		movs	r0, #50
+ 282 0028 FFF7FEFF 		bl	delay_ms
+ 283              	.LVL24:
+ 100:bsp/devices/Src/bsp_ist8310.c **** 
+ 101:bsp/devices/Src/bsp_ist8310.c ****     //验证设备ID
+ 102:bsp/devices/Src/bsp_ist8310.c ****     res = ist8310_IIC_read_single_reg(IST8310_WHO_AM_I);
+ 284              		.loc 1 102 5 view .LVU41
+ 285              		.loc 1 102 11 is_stmt 0 view .LVU42
+ 286 002c 0020     		movs	r0, #0
+ 287 002e FFF7FEFF 		bl	ist8310_IIC_read_single_reg
+ 288              	.LVL25:
+ 103:bsp/devices/Src/bsp_ist8310.c ****     if (res != IST8310_WHO_AM_I_VALUE)
+ 289              		.loc 1 103 5 is_stmt 1 view .LVU43
+ 290              		.loc 1 103 8 is_stmt 0 view .LVU44
+ 291 0032 1028     		cmp	r0, #16
+ 292 0034 01D0     		beq	.L24
+ 104:bsp/devices/Src/bsp_ist8310.c ****     {
+ 105:bsp/devices/Src/bsp_ist8310.c ****         return IST8310_NO_SENSOR;
+ 293              		.loc 1 105 16 view .LVU45
+ 294 0036 4020     		movs	r0, #64
+ 295              	.LVL26:
+ 296              	.L18:
+ 106:bsp/devices/Src/bsp_ist8310.c ****     }
+ 107:bsp/devices/Src/bsp_ist8310.c ****     ist8310_delay_ms(wait_time);
+ 108:bsp/devices/Src/bsp_ist8310.c **** 
+ 109:bsp/devices/Src/bsp_ist8310.c ****     //配置ist8310 
+ 110:bsp/devices/Src/bsp_ist8310.c ****     for (writeNum = 0; writeNum < IST8310_WRITE_REG_NUM; writeNum++)
+ 111:bsp/devices/Src/bsp_ist8310.c ****     {
+ 112:bsp/devices/Src/bsp_ist8310.c ****         ist8310_IIC_write_single_reg(ist8310_write_reg_data_error[writeNum][0], ist8310_write_reg_d
+ARM GAS  /tmp/ccSq1xni.s 			page 8
+
+
+ 113:bsp/devices/Src/bsp_ist8310.c ****         ist8310_delay_ms(wait_time);
+ 114:bsp/devices/Src/bsp_ist8310.c ****         res = ist8310_IIC_read_single_reg(ist8310_write_reg_data_error[writeNum][0]);
+ 115:bsp/devices/Src/bsp_ist8310.c ****         ist8310_delay_ms(wait_time);
+ 116:bsp/devices/Src/bsp_ist8310.c ****         if (res != ist8310_write_reg_data_error[writeNum][1])
+ 117:bsp/devices/Src/bsp_ist8310.c ****         {
+ 118:bsp/devices/Src/bsp_ist8310.c ****             return ist8310_write_reg_data_error[writeNum][2];
+ 119:bsp/devices/Src/bsp_ist8310.c ****         }
+ 120:bsp/devices/Src/bsp_ist8310.c ****     }
+ 121:bsp/devices/Src/bsp_ist8310.c **** 
+ 122:bsp/devices/Src/bsp_ist8310.c ****     return IST8310_NO_ERROR;
+ 123:bsp/devices/Src/bsp_ist8310.c **** }
+ 297              		.loc 1 123 1 view .LVU46
+ 298 0038 70BD     		pop	{r4, r5, r6, pc}
+ 299              	.LVL27:
+ 300              	.L24:
+ 107:bsp/devices/Src/bsp_ist8310.c **** 
+ 301              		.loc 1 107 5 is_stmt 1 view .LVU47
+ 302 003a 0120     		movs	r0, #1
+ 303              	.LVL28:
+ 107:bsp/devices/Src/bsp_ist8310.c **** 
+ 304              		.loc 1 107 5 is_stmt 0 view .LVU48
+ 305 003c FFF7FEFF 		bl	delay_ms
+ 306              	.LVL29:
+ 110:bsp/devices/Src/bsp_ist8310.c ****     {
+ 307              		.loc 1 110 5 is_stmt 1 view .LVU49
+ 110:bsp/devices/Src/bsp_ist8310.c ****     {
+ 308              		.loc 1 110 19 is_stmt 0 view .LVU50
+ 309 0040 0024     		movs	r4, #0
+ 310              	.LVL30:
+ 311              	.L19:
+ 110:bsp/devices/Src/bsp_ist8310.c ****     {
+ 312              		.loc 1 110 33 is_stmt 1 discriminator 1 view .LVU51
+ 313 0042 032C     		cmp	r4, #3
+ 314 0044 1ED8     		bhi	.L25
+ 112:bsp/devices/Src/bsp_ist8310.c ****         ist8310_delay_ms(wait_time);
+ 315              		.loc 1 112 9 view .LVU52
+ 112:bsp/devices/Src/bsp_ist8310.c ****         ist8310_delay_ms(wait_time);
+ 316              		.loc 1 112 76 is_stmt 0 view .LVU53
+ 317 0046 114A     		ldr	r2, .L27+4
+ 318 0048 04EB4403 		add	r3, r4, r4, lsl #1
+ 319 004c D118     		adds	r1, r2, r3
+ 320 004e D55C     		ldrb	r5, [r2, r3]	@ zero_extendqisi2
+ 112:bsp/devices/Src/bsp_ist8310.c ****         ist8310_delay_ms(wait_time);
+ 321              		.loc 1 112 119 view .LVU54
+ 322 0050 4E78     		ldrb	r6, [r1, #1]	@ zero_extendqisi2
+ 112:bsp/devices/Src/bsp_ist8310.c ****         ist8310_delay_ms(wait_time);
+ 323              		.loc 1 112 9 view .LVU55
+ 324 0052 3146     		mov	r1, r6
+ 325 0054 2846     		mov	r0, r5
+ 326 0056 FFF7FEFF 		bl	ist8310_IIC_write_single_reg
+ 327              	.LVL31:
+ 113:bsp/devices/Src/bsp_ist8310.c ****         res = ist8310_IIC_read_single_reg(ist8310_write_reg_data_error[writeNum][0]);
+ 328              		.loc 1 113 9 is_stmt 1 view .LVU56
+ 329 005a 0120     		movs	r0, #1
+ 330 005c FFF7FEFF 		bl	delay_ms
+ 331              	.LVL32:
+ 114:bsp/devices/Src/bsp_ist8310.c ****         ist8310_delay_ms(wait_time);
+ARM GAS  /tmp/ccSq1xni.s 			page 9
+
+
+ 332              		.loc 1 114 9 view .LVU57
+ 114:bsp/devices/Src/bsp_ist8310.c ****         ist8310_delay_ms(wait_time);
+ 333              		.loc 1 114 15 is_stmt 0 view .LVU58
+ 334 0060 2846     		mov	r0, r5
+ 335 0062 FFF7FEFF 		bl	ist8310_IIC_read_single_reg
+ 336              	.LVL33:
+ 337 0066 0546     		mov	r5, r0
+ 338              	.LVL34:
+ 115:bsp/devices/Src/bsp_ist8310.c ****         if (res != ist8310_write_reg_data_error[writeNum][1])
+ 339              		.loc 1 115 9 is_stmt 1 view .LVU59
+ 340 0068 0120     		movs	r0, #1
+ 341 006a FFF7FEFF 		bl	delay_ms
+ 342              	.LVL35:
+ 116:bsp/devices/Src/bsp_ist8310.c ****         {
+ 343              		.loc 1 116 9 view .LVU60
+ 116:bsp/devices/Src/bsp_ist8310.c ****         {
+ 344              		.loc 1 116 12 is_stmt 0 view .LVU61
+ 345 006e AE42     		cmp	r6, r5
+ 346 0070 02D1     		bne	.L26
+ 110:bsp/devices/Src/bsp_ist8310.c ****     {
+ 347              		.loc 1 110 66 is_stmt 1 discriminator 2 view .LVU62
+ 348 0072 0134     		adds	r4, r4, #1
+ 349              	.LVL36:
+ 110:bsp/devices/Src/bsp_ist8310.c ****     {
+ 350              		.loc 1 110 66 is_stmt 0 discriminator 2 view .LVU63
+ 351 0074 E4B2     		uxtb	r4, r4
+ 352              	.LVL37:
+ 110:bsp/devices/Src/bsp_ist8310.c ****     {
+ 353              		.loc 1 110 66 discriminator 2 view .LVU64
+ 354 0076 E4E7     		b	.L19
+ 355              	.L26:
+ 118:bsp/devices/Src/bsp_ist8310.c ****         }
+ 356              		.loc 1 118 13 is_stmt 1 view .LVU65
+ 118:bsp/devices/Src/bsp_ist8310.c ****         }
+ 357              		.loc 1 118 58 is_stmt 0 view .LVU66
+ 358 0078 04EB4404 		add	r4, r4, r4, lsl #1
+ 359              	.LVL38:
+ 118:bsp/devices/Src/bsp_ist8310.c ****         }
+ 360              		.loc 1 118 58 view .LVU67
+ 361 007c 034B     		ldr	r3, .L27+4
+ 362 007e 2344     		add	r3, r3, r4
+ 363 0080 9878     		ldrb	r0, [r3, #2]	@ zero_extendqisi2
+ 364 0082 D9E7     		b	.L18
+ 365              	.LVL39:
+ 366              	.L25:
+ 122:bsp/devices/Src/bsp_ist8310.c **** }
+ 367              		.loc 1 122 12 view .LVU68
+ 368 0084 0020     		movs	r0, #0
+ 369 0086 D7E7     		b	.L18
+ 370              	.L28:
+ 371              		.align	2
+ 372              	.L27:
+ 373 0088 00180240 		.word	1073879040
+ 374 008c 00000000 		.word	ist8310_write_reg_data_error
+ 375              		.cfi_endproc
+ 376              	.LFE138:
+ 378              		.section	.text.ist8310_read_over,"ax",%progbits
+ARM GAS  /tmp/ccSq1xni.s 			page 10
+
+
+ 379              		.align	1
+ 380              		.global	ist8310_read_over
+ 381              		.syntax unified
+ 382              		.thumb
+ 383              		.thumb_func
+ 385              	ist8310_read_over:
+ 386              	.LVL40:
+ 387              	.LFB139:
+ 124:bsp/devices/Src/bsp_ist8310.c **** 
+ 125:bsp/devices/Src/bsp_ist8310.c **** // ist8310读取处理函数
+ 126:bsp/devices/Src/bsp_ist8310.c **** void ist8310_read_over(uint8_t *status_buf, ist8310_real_data_t *ist8310_real_data)
+ 127:bsp/devices/Src/bsp_ist8310.c **** {
+ 388              		.loc 1 127 1 is_stmt 1 view -0
+ 389              		.cfi_startproc
+ 390              		@ args = 0, pretend = 0, frame = 0
+ 391              		@ frame_needed = 0, uses_anonymous_args = 0
+ 392              		@ link register save eliminated.
+ 128:bsp/devices/Src/bsp_ist8310.c **** 
+ 129:bsp/devices/Src/bsp_ist8310.c ****     if (status_buf[0] & 0x01)
+ 393              		.loc 1 129 5 view .LVU70
+ 394              		.loc 1 129 19 is_stmt 0 view .LVU71
+ 395 0000 0378     		ldrb	r3, [r0]	@ zero_extendqisi2
+ 396              		.loc 1 129 8 view .LVU72
+ 397 0002 13F0010F 		tst	r3, #1
+ 398 0006 2DD0     		beq	.L30
+ 399              	.LBB2:
+ 130:bsp/devices/Src/bsp_ist8310.c ****     {
+ 131:bsp/devices/Src/bsp_ist8310.c ****         int16_t temp_ist8310_data = 0;
+ 400              		.loc 1 131 9 is_stmt 1 view .LVU73
+ 401              	.LVL41:
+ 132:bsp/devices/Src/bsp_ist8310.c ****         ist8310_real_data->status |= 1 << IST8310_DATA_READY_BIT;
+ 402              		.loc 1 132 9 view .LVU74
+ 403              		.loc 1 132 26 is_stmt 0 view .LVU75
+ 404 0008 0B78     		ldrb	r3, [r1]	@ zero_extendqisi2
+ 405              		.loc 1 132 35 view .LVU76
+ 406 000a 43F00403 		orr	r3, r3, #4
+ 407 000e 0B70     		strb	r3, [r1]
+ 133:bsp/devices/Src/bsp_ist8310.c **** 
+ 134:bsp/devices/Src/bsp_ist8310.c ****         temp_ist8310_data = (int16_t)((status_buf[2] << 8) | status_buf[1]);
+ 408              		.loc 1 134 9 is_stmt 1 view .LVU77
+ 409              		.loc 1 134 50 is_stmt 0 view .LVU78
+ 410 0010 8378     		ldrb	r3, [r0, #2]	@ zero_extendqisi2
+ 411              		.loc 1 134 29 view .LVU79
+ 412 0012 1B02     		lsls	r3, r3, #8
+ 413 0014 1BB2     		sxth	r3, r3
+ 414              		.loc 1 134 72 view .LVU80
+ 415 0016 4278     		ldrb	r2, [r0, #1]	@ zero_extendqisi2
+ 416              		.loc 1 134 27 view .LVU81
+ 417 0018 1343     		orrs	r3, r3, r2
+ 418 001a 07EE903A 		vmov	s15, r3	@ int
+ 419              	.LVL42:
+ 135:bsp/devices/Src/bsp_ist8310.c ****         ist8310_real_data->mag[0] = MAG_SEN * temp_ist8310_data;
+ 420              		.loc 1 135 9 is_stmt 1 view .LVU82
+ 421              		.loc 1 135 45 is_stmt 0 view .LVU83
+ 422 001e F8EEE77A 		vcvt.f32.s32	s15, s15
+ 423              	.LVL43:
+ 424              		.loc 1 135 45 view .LVU84
+ARM GAS  /tmp/ccSq1xni.s 			page 11
+
+
+ 425 0022 9FED137A 		vldr.32	s14, .L32
+ 426 0026 67EE877A 		vmul.f32	s15, s15, s14
+ 427              		.loc 1 135 35 view .LVU85
+ 428 002a C1ED017A 		vstr.32	s15, [r1, #4]
+ 136:bsp/devices/Src/bsp_ist8310.c ****         temp_ist8310_data = (int16_t)((status_buf[4] << 8) | status_buf[3]);
+ 429              		.loc 1 136 9 is_stmt 1 view .LVU86
+ 430              		.loc 1 136 50 is_stmt 0 view .LVU87
+ 431 002e 0379     		ldrb	r3, [r0, #4]	@ zero_extendqisi2
+ 432              	.LVL44:
+ 433              		.loc 1 136 29 view .LVU88
+ 434 0030 1B02     		lsls	r3, r3, #8
+ 435 0032 1BB2     		sxth	r3, r3
+ 436              		.loc 1 136 72 view .LVU89
+ 437 0034 C278     		ldrb	r2, [r0, #3]	@ zero_extendqisi2
+ 438              		.loc 1 136 27 view .LVU90
+ 439 0036 1343     		orrs	r3, r3, r2
+ 440 0038 07EE903A 		vmov	s15, r3	@ int
+ 441              	.LVL45:
+ 137:bsp/devices/Src/bsp_ist8310.c ****         ist8310_real_data->mag[1] = MAG_SEN * temp_ist8310_data;
+ 442              		.loc 1 137 9 is_stmt 1 view .LVU91
+ 443              		.loc 1 137 45 is_stmt 0 view .LVU92
+ 444 003c F8EEE77A 		vcvt.f32.s32	s15, s15
+ 445              	.LVL46:
+ 446              		.loc 1 137 45 view .LVU93
+ 447 0040 67EE877A 		vmul.f32	s15, s15, s14
+ 448              		.loc 1 137 35 view .LVU94
+ 449 0044 C1ED027A 		vstr.32	s15, [r1, #8]
+ 138:bsp/devices/Src/bsp_ist8310.c ****         temp_ist8310_data = (int16_t)((status_buf[6] << 8) | status_buf[5]);
+ 450              		.loc 1 138 9 is_stmt 1 view .LVU95
+ 451              		.loc 1 138 50 is_stmt 0 view .LVU96
+ 452 0048 8379     		ldrb	r3, [r0, #6]	@ zero_extendqisi2
+ 453              	.LVL47:
+ 454              		.loc 1 138 29 view .LVU97
+ 455 004a 1B02     		lsls	r3, r3, #8
+ 456 004c 1BB2     		sxth	r3, r3
+ 457              		.loc 1 138 72 view .LVU98
+ 458 004e 4279     		ldrb	r2, [r0, #5]	@ zero_extendqisi2
+ 459              		.loc 1 138 27 view .LVU99
+ 460 0050 1343     		orrs	r3, r3, r2
+ 461 0052 07EE903A 		vmov	s15, r3	@ int
+ 462              	.LVL48:
+ 139:bsp/devices/Src/bsp_ist8310.c ****         ist8310_real_data->mag[2] = MAG_SEN * temp_ist8310_data;
+ 463              		.loc 1 139 9 is_stmt 1 view .LVU100
+ 464              		.loc 1 139 45 is_stmt 0 view .LVU101
+ 465 0056 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 466              	.LVL49:
+ 467              		.loc 1 139 45 view .LVU102
+ 468 005a 67EE877A 		vmul.f32	s15, s15, s14
+ 469              		.loc 1 139 35 view .LVU103
+ 470 005e C1ED037A 		vstr.32	s15, [r1, #12]
+ 471              	.LBE2:
+ 472 0062 7047     		bx	lr
+ 473              	.LVL50:
+ 474              	.L30:
+ 140:bsp/devices/Src/bsp_ist8310.c ****     }
+ 141:bsp/devices/Src/bsp_ist8310.c ****     else
+ 142:bsp/devices/Src/bsp_ist8310.c ****     {
+ARM GAS  /tmp/ccSq1xni.s 			page 12
+
+
+ 143:bsp/devices/Src/bsp_ist8310.c ****         ist8310_real_data->status &= ~(1 << IST8310_DATA_READY_BIT);
+ 475              		.loc 1 143 9 is_stmt 1 view .LVU104
+ 476              		.loc 1 143 26 is_stmt 0 view .LVU105
+ 477 0064 0B78     		ldrb	r3, [r1]	@ zero_extendqisi2
+ 478              		.loc 1 143 35 view .LVU106
+ 479 0066 23F00403 		bic	r3, r3, #4
+ 480 006a 0B70     		strb	r3, [r1]
+ 144:bsp/devices/Src/bsp_ist8310.c ****     }
+ 145:bsp/devices/Src/bsp_ist8310.c **** }
+ 481              		.loc 1 145 1 view .LVU107
+ 482 006c 7047     		bx	lr
+ 483              	.L33:
+ 484 006e 00BF     		.align	2
+ 485              	.L32:
+ 486 0070 9A99993E 		.word	1050253722
+ 487              		.cfi_endproc
+ 488              	.LFE139:
+ 490              		.section	.text.ist8310_read_mag,"ax",%progbits
+ 491              		.align	1
+ 492              		.global	ist8310_read_mag
+ 493              		.syntax unified
+ 494              		.thumb
+ 495              		.thumb_func
+ 497              	ist8310_read_mag:
+ 498              	.LVL51:
+ 499              	.LFB140:
+ 146:bsp/devices/Src/bsp_ist8310.c **** 
+ 147:bsp/devices/Src/bsp_ist8310.c **** // ist8310读取磁场数据函数
+ 148:bsp/devices/Src/bsp_ist8310.c **** void ist8310_read_mag(fp32 mag[3])
+ 149:bsp/devices/Src/bsp_ist8310.c **** {
+ 500              		.loc 1 149 1 is_stmt 1 view -0
+ 501              		.cfi_startproc
+ 502              		@ args = 0, pretend = 0, frame = 8
+ 503              		@ frame_needed = 0, uses_anonymous_args = 0
+ 504              		.loc 1 149 1 is_stmt 0 view .LVU109
+ 505 0000 10B5     		push	{r4, lr}
+ 506              	.LCFI13:
+ 507              		.cfi_def_cfa_offset 8
+ 508              		.cfi_offset 4, -8
+ 509              		.cfi_offset 14, -4
+ 510 0002 82B0     		sub	sp, sp, #8
+ 511              	.LCFI14:
+ 512              		.cfi_def_cfa_offset 16
+ 513 0004 0446     		mov	r4, r0
+ 150:bsp/devices/Src/bsp_ist8310.c ****     uint8_t buf[6];
+ 514              		.loc 1 150 5 is_stmt 1 view .LVU110
+ 151:bsp/devices/Src/bsp_ist8310.c ****     int16_t temp_ist8310_data = 0;
+ 515              		.loc 1 151 5 view .LVU111
+ 516              	.LVL52:
+ 152:bsp/devices/Src/bsp_ist8310.c ****     ist8310_IIC_read_muli_reg(0x03, buf, 6);
+ 517              		.loc 1 152 5 view .LVU112
+ 518 0006 0622     		movs	r2, #6
+ 519 0008 6946     		mov	r1, sp
+ 520 000a 0320     		movs	r0, #3
+ 521              	.LVL53:
+ 522              		.loc 1 152 5 is_stmt 0 view .LVU113
+ 523 000c FFF7FEFF 		bl	ist8310_IIC_read_muli_reg
+ARM GAS  /tmp/ccSq1xni.s 			page 13
+
+
+ 524              	.LVL54:
+ 153:bsp/devices/Src/bsp_ist8310.c **** 
+ 154:bsp/devices/Src/bsp_ist8310.c ****     temp_ist8310_data = (int16_t)((buf[1] << 8) | buf[0]);
+ 525              		.loc 1 154 5 is_stmt 1 view .LVU114
+ 526              		.loc 1 154 39 is_stmt 0 view .LVU115
+ 527 0010 9DF80130 		ldrb	r3, [sp, #1]	@ zero_extendqisi2
+ 528              		.loc 1 154 25 view .LVU116
+ 529 0014 1B02     		lsls	r3, r3, #8
+ 530 0016 1BB2     		sxth	r3, r3
+ 531              		.loc 1 154 54 view .LVU117
+ 532 0018 9DF80020 		ldrb	r2, [sp]	@ zero_extendqisi2
+ 533              		.loc 1 154 23 view .LVU118
+ 534 001c 1343     		orrs	r3, r3, r2
+ 535 001e 07EE903A 		vmov	s15, r3	@ int
+ 536              	.LVL55:
+ 155:bsp/devices/Src/bsp_ist8310.c ****     mag[0] = MAG_SEN * temp_ist8310_data;
+ 537              		.loc 1 155 5 is_stmt 1 view .LVU119
+ 538              		.loc 1 155 22 is_stmt 0 view .LVU120
+ 539 0022 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 540              	.LVL56:
+ 541              		.loc 1 155 22 view .LVU121
+ 542 0026 9FED137A 		vldr.32	s14, .L36
+ 543 002a 67EE877A 		vmul.f32	s15, s15, s14
+ 544              		.loc 1 155 12 view .LVU122
+ 545 002e C4ED007A 		vstr.32	s15, [r4]
+ 156:bsp/devices/Src/bsp_ist8310.c ****     temp_ist8310_data = (int16_t)((buf[3] << 8) | buf[2]);
+ 546              		.loc 1 156 5 is_stmt 1 view .LVU123
+ 547              		.loc 1 156 39 is_stmt 0 view .LVU124
+ 548 0032 9DF80330 		ldrb	r3, [sp, #3]	@ zero_extendqisi2
+ 549              	.LVL57:
+ 550              		.loc 1 156 25 view .LVU125
+ 551 0036 1B02     		lsls	r3, r3, #8
+ 552 0038 1BB2     		sxth	r3, r3
+ 553              		.loc 1 156 54 view .LVU126
+ 554 003a 9DF80220 		ldrb	r2, [sp, #2]	@ zero_extendqisi2
+ 555              		.loc 1 156 23 view .LVU127
+ 556 003e 1343     		orrs	r3, r3, r2
+ 557 0040 07EE903A 		vmov	s15, r3	@ int
+ 558              	.LVL58:
+ 157:bsp/devices/Src/bsp_ist8310.c ****     mag[1] = MAG_SEN * temp_ist8310_data;
+ 559              		.loc 1 157 5 is_stmt 1 view .LVU128
+ 560              		.loc 1 157 22 is_stmt 0 view .LVU129
+ 561 0044 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 562              	.LVL59:
+ 563              		.loc 1 157 22 view .LVU130
+ 564 0048 67EE877A 		vmul.f32	s15, s15, s14
+ 565              		.loc 1 157 12 view .LVU131
+ 566 004c C4ED017A 		vstr.32	s15, [r4, #4]
+ 158:bsp/devices/Src/bsp_ist8310.c ****     temp_ist8310_data = (int16_t)((buf[5] << 8) | buf[4]);
+ 567              		.loc 1 158 5 is_stmt 1 view .LVU132
+ 568              		.loc 1 158 39 is_stmt 0 view .LVU133
+ 569 0050 9DF80530 		ldrb	r3, [sp, #5]	@ zero_extendqisi2
+ 570              	.LVL60:
+ 571              		.loc 1 158 25 view .LVU134
+ 572 0054 1B02     		lsls	r3, r3, #8
+ 573 0056 1BB2     		sxth	r3, r3
+ 574              		.loc 1 158 54 view .LVU135
+ARM GAS  /tmp/ccSq1xni.s 			page 14
+
+
+ 575 0058 9DF80420 		ldrb	r2, [sp, #4]	@ zero_extendqisi2
+ 576              	.LVL61:
+ 577              		.loc 1 158 23 view .LVU136
+ 578 005c 1343     		orrs	r3, r3, r2
+ 579 005e 07EE903A 		vmov	s15, r3	@ int
+ 580              	.LVL62:
+ 159:bsp/devices/Src/bsp_ist8310.c ****     mag[2] = MAG_SEN * temp_ist8310_data;
+ 581              		.loc 1 159 5 is_stmt 1 view .LVU137
+ 582              		.loc 1 159 22 is_stmt 0 view .LVU138
+ 583 0062 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 584              	.LVL63:
+ 585              		.loc 1 159 22 view .LVU139
+ 586 0066 67EE877A 		vmul.f32	s15, s15, s14
+ 587              		.loc 1 159 12 view .LVU140
+ 588 006a C4ED027A 		vstr.32	s15, [r4, #8]
+ 160:bsp/devices/Src/bsp_ist8310.c **** }
+ 589              		.loc 1 160 1 view .LVU141
+ 590 006e 02B0     		add	sp, sp, #8
+ 591              	.LCFI15:
+ 592              		.cfi_def_cfa_offset 8
+ 593              		@ sp needed
+ 594 0070 10BD     		pop	{r4, pc}
+ 595              	.LVL64:
+ 596              	.L37:
+ 597              		.loc 1 160 1 view .LVU142
+ 598 0072 00BF     		.align	2
+ 599              	.L36:
+ 600 0074 9A99993E 		.word	1050253722
+ 601              		.cfi_endproc
+ 602              	.LFE140:
+ 604              		.section	.rodata.ist8310_write_reg_data_error,"a"
+ 605              		.align	2
+ 608              	ist8310_write_reg_data_error:
+ 609 0000 0B0801   		.ascii	"\013\010\001"
+ 610 0003 410902   		.ascii	"A\011\002"
+ 611 0006 42C003   		.ascii	"B\300\003"
+ 612 0009 0A0B04   		.ascii	"\012\013\004"
+ 613              		.text
+ 614              	.Letext0:
+ 615              		.file 2 "/usr/lib/gcc/arm-none-eabi/13.2.1/include/stdint.h"
+ 616              		.file 3 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
+ 617              		.file 4 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 618              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h"
+ 619              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
+ 620              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_i2c.h"
+ 621              		.file 8 "components/surpport/struct_typedef.h"
+ 622              		.file 9 "bsp/devices/Inc/bsp_ist8310.h"
+ 623              		.file 10 "bsp/boards/Inc/bsp_delay.h"
+ 624              		.file 11 "Core/Inc/i2c.h"
+ARM GAS  /tmp/ccSq1xni.s 			page 15
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 bsp_ist8310.c
+     /tmp/ccSq1xni.s:21     .text.ist8310_IIC_read_single_reg:00000000 $t
+     /tmp/ccSq1xni.s:27     .text.ist8310_IIC_read_single_reg:00000000 ist8310_IIC_read_single_reg
+     /tmp/ccSq1xni.s:68     .text.ist8310_IIC_read_single_reg:00000028 $d
+     /tmp/ccSq1xni.s:73     .text.ist8310_IIC_write_single_reg:00000000 $t
+     /tmp/ccSq1xni.s:79     .text.ist8310_IIC_write_single_reg:00000000 ist8310_IIC_write_single_reg
+     /tmp/ccSq1xni.s:122    .text.ist8310_IIC_write_single_reg:00000028 $d
+     /tmp/ccSq1xni.s:127    .text.ist8310_IIC_read_muli_reg:00000000 $t
+     /tmp/ccSq1xni.s:133    .text.ist8310_IIC_read_muli_reg:00000000 ist8310_IIC_read_muli_reg
+     /tmp/ccSq1xni.s:174    .text.ist8310_IIC_read_muli_reg:00000020 $d
+     /tmp/ccSq1xni.s:179    .text.ist8310_IIC_write_muli_reg:00000000 $t
+     /tmp/ccSq1xni.s:185    .text.ist8310_IIC_write_muli_reg:00000000 ist8310_IIC_write_muli_reg
+     /tmp/ccSq1xni.s:226    .text.ist8310_IIC_write_muli_reg:00000020 $d
+     /tmp/ccSq1xni.s:231    .text.ist8310_init:00000000 $t
+     /tmp/ccSq1xni.s:237    .text.ist8310_init:00000000 ist8310_init
+     /tmp/ccSq1xni.s:373    .text.ist8310_init:00000088 $d
+     /tmp/ccSq1xni.s:608    .rodata.ist8310_write_reg_data_error:00000000 ist8310_write_reg_data_error
+     /tmp/ccSq1xni.s:379    .text.ist8310_read_over:00000000 $t
+     /tmp/ccSq1xni.s:385    .text.ist8310_read_over:00000000 ist8310_read_over
+     /tmp/ccSq1xni.s:486    .text.ist8310_read_over:00000070 $d
+     /tmp/ccSq1xni.s:491    .text.ist8310_read_mag:00000000 $t
+     /tmp/ccSq1xni.s:497    .text.ist8310_read_mag:00000000 ist8310_read_mag
+     /tmp/ccSq1xni.s:600    .text.ist8310_read_mag:00000074 $d
+     /tmp/ccSq1xni.s:605    .rodata.ist8310_write_reg_data_error:00000000 $d
+
+UNDEFINED SYMBOLS
+HAL_I2C_Mem_Read
+hi2c3
+HAL_I2C_Mem_Write
+ist8310_GPIO_init
+ist8310_com_init
+HAL_GPIO_WritePin
+delay_ms

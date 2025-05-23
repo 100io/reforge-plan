@@ -1,0 +1,3882 @@
+ARM GAS  /tmp/ccL25HbL.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"bsp_bmi088.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "bsp/devices/Src/bsp_bmi088.c"
+  20              		.section	.text.BMI088_read_write_byte,"ax",%progbits
+  21              		.align	1
+  22              		.global	BMI088_read_write_byte
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	BMI088_read_write_byte:
+  28              	.LVL0:
+  29              	.LFB134:
+   1:bsp/devices/Src/bsp_bmi088.c **** /*------------------------------------------------------
+   2:bsp/devices/Src/bsp_bmi088.c ****                 bsp层bmi088六轴惯性测量单元驱动函数
+   3:bsp/devices/Src/bsp_bmi088.c **** @brief functions:
+   4:bsp/devices/Src/bsp_bmi088.c **** .
+   5:bsp/devices/Src/bsp_bmi088.c **** .
+   6:bsp/devices/Src/bsp_bmi088.c **** .
+   7:bsp/devices/Src/bsp_bmi088.c **** .
+   8:bsp/devices/Src/bsp_bmi088.c **** @attention:
+   9:bsp/devices/Src/bsp_bmi088.c **** 
+  10:bsp/devices/Src/bsp_bmi088.c **** @auther:RM Cherno
+  11:bsp/devices/Src/bsp_bmi088.c **** --------------------------------------------------------*/
+  12:bsp/devices/Src/bsp_bmi088.c **** #include <main.h>
+  13:bsp/devices/Src/bsp_bmi088.c **** #include "bsp_bmi088.h"
+  14:bsp/devices/Src/bsp_bmi088.c **** #include "bmi088reg.h"
+  15:bsp/devices/Src/bsp_bmi088.c **** #include "bsp_delay.h"
+  16:bsp/devices/Src/bsp_bmi088.c **** 
+  17:bsp/devices/Src/bsp_bmi088.c **** //=================================================================================================
+  18:bsp/devices/Src/bsp_bmi088.c **** fp32 BMI088_ACCEL_SEN = BMI088_ACCEL_3G_SEN;
+  19:bsp/devices/Src/bsp_bmi088.c **** fp32 BMI088_GYRO_SEN = BMI088_GYRO_2000_SEN;
+  20:bsp/devices/Src/bsp_bmi088.c **** 
+  21:bsp/devices/Src/bsp_bmi088.c **** static uint8_t write_BMI088_accel_reg_data_error[BMI088_WRITE_ACCEL_REG_NUM][3] =
+  22:bsp/devices/Src/bsp_bmi088.c ****     {
+  23:bsp/devices/Src/bsp_bmi088.c ****         {BMI088_ACC_PWR_CTRL, BMI088_ACC_ENABLE_ACC_ON, BMI088_ACC_PWR_CTRL_ERROR},
+  24:bsp/devices/Src/bsp_bmi088.c ****         {BMI088_ACC_PWR_CONF, BMI088_ACC_PWR_ACTIVE_MODE, BMI088_ACC_PWR_CONF_ERROR},
+  25:bsp/devices/Src/bsp_bmi088.c ****         {BMI088_ACC_CONF, BMI088_ACC_NORMAL | BMI088_ACC_800_HZ | BMI088_ACC_CONF_MUST_Set, BMI088_
+  26:bsp/devices/Src/bsp_bmi088.c ****         {BMI088_ACC_RANGE, BMI088_ACC_RANGE_3G, BMI088_ACC_RANGE_ERROR},
+  27:bsp/devices/Src/bsp_bmi088.c ****         {BMI088_INT1_IO_CTRL, BMI088_ACC_INT1_IO_ENABLE | BMI088_ACC_INT1_GPIO_PP | BMI088_ACC_INT1
+  28:bsp/devices/Src/bsp_bmi088.c ****         {BMI088_INT_MAP_DATA, BMI088_ACC_INT1_DRDY_INTERRUPT, BMI088_INT_MAP_DATA_ERROR}
+  29:bsp/devices/Src/bsp_bmi088.c **** 
+ARM GAS  /tmp/ccL25HbL.s 			page 2
+
+
+  30:bsp/devices/Src/bsp_bmi088.c **** };
+  31:bsp/devices/Src/bsp_bmi088.c **** 
+  32:bsp/devices/Src/bsp_bmi088.c **** static uint8_t write_BMI088_gyro_reg_data_error[BMI088_WRITE_GYRO_REG_NUM][3] =
+  33:bsp/devices/Src/bsp_bmi088.c ****     {
+  34:bsp/devices/Src/bsp_bmi088.c ****         {BMI088_GYRO_RANGE, BMI088_GYRO_2000, BMI088_GYRO_RANGE_ERROR},
+  35:bsp/devices/Src/bsp_bmi088.c ****         {BMI088_GYRO_BANDWIDTH, BMI088_GYRO_1000_116_HZ | BMI088_GYRO_BANDWIDTH_MUST_Set, BMI088_GY
+  36:bsp/devices/Src/bsp_bmi088.c ****         {BMI088_GYRO_LPM1, BMI088_GYRO_NORMAL_MODE, BMI088_GYRO_LPM1_ERROR},
+  37:bsp/devices/Src/bsp_bmi088.c ****         {BMI088_GYRO_CTRL, BMI088_DRDY_ON, BMI088_GYRO_CTRL_ERROR},
+  38:bsp/devices/Src/bsp_bmi088.c ****         {BMI088_GYRO_INT3_INT4_IO_CONF, BMI088_GYRO_INT3_GPIO_PP | BMI088_GYRO_INT3_GPIO_LOW, BMI08
+  39:bsp/devices/Src/bsp_bmi088.c ****         {BMI088_GYRO_INT3_INT4_IO_MAP, BMI088_GYRO_DRDY_IO_INT3, BMI088_GYRO_INT3_INT4_IO_MAP_ERROR
+  40:bsp/devices/Src/bsp_bmi088.c **** 
+  41:bsp/devices/Src/bsp_bmi088.c **** };
+  42:bsp/devices/Src/bsp_bmi088.c **** 
+  43:bsp/devices/Src/bsp_bmi088.c **** #if SPI_I2C_SELECT == 1
+  44:bsp/devices/Src/bsp_bmi088.c **** /*-----------------base communication functions
+  45:bsp/devices/Src/bsp_bmi088.c **** --------------------------------------------------------
+  46:bsp/devices/Src/bsp_bmi088.c **** @brief:
+  47:bsp/devices/Src/bsp_bmi088.c **** */
+  48:bsp/devices/Src/bsp_bmi088.c **** //
+  49:bsp/devices/Src/bsp_bmi088.c **** #if RTOS_MODE == 0
+  50:bsp/devices/Src/bsp_bmi088.c **** #define bmi088_daelay_ms     \
+  51:bsp/devices/Src/bsp_bmi088.c ****     delay_ms(ms)
+  52:bsp/devices/Src/bsp_bmi088.c **** #else
+  53:bsp/devices/Src/bsp_bmi088.c **** #define bmi088_delay_ms(ms) \
+  54:bsp/devices/Src/bsp_bmi088.c ****     osdelay(ms)
+  55:bsp/devices/Src/bsp_bmi088.c **** #endif
+  56:bsp/devices/Src/bsp_bmi088.c **** 
+  57:bsp/devices/Src/bsp_bmi088.c **** #define bmi088_delay_us(us) \
+  58:bsp/devices/Src/bsp_bmi088.c ****     delay_us(us)
+  59:bsp/devices/Src/bsp_bmi088.c **** 
+  60:bsp/devices/Src/bsp_bmi088.c **** #define BMI088_ACCEL_NS_L() \
+  61:bsp/devices/Src/bsp_bmi088.c **** HAL_GPIO_WritePin(CS1_ACCEL_GPIO_Port, CS1_ACCEL_Pin, GPIO_PIN_RESET);
+  62:bsp/devices/Src/bsp_bmi088.c **** 
+  63:bsp/devices/Src/bsp_bmi088.c **** #define BMI088_ACCEL_NS_H() \
+  64:bsp/devices/Src/bsp_bmi088.c **** HAL_GPIO_WritePin(CS1_ACCEL_GPIO_Port, CS1_ACCEL_Pin, GPIO_PIN_SET);
+  65:bsp/devices/Src/bsp_bmi088.c **** 
+  66:bsp/devices/Src/bsp_bmi088.c **** #define BMI088_GYRO_NS_L()  \
+  67:bsp/devices/Src/bsp_bmi088.c **** HAL_GPIO_WritePin(CS1_GYRO_GPIO_Port, CS1_GYRO_Pin, GPIO_PIN_RESET);
+  68:bsp/devices/Src/bsp_bmi088.c **** 
+  69:bsp/devices/Src/bsp_bmi088.c **** #define BMI088_GYRO_NS_H()  \
+  70:bsp/devices/Src/bsp_bmi088.c **** HAL_GPIO_WritePin(CS1_GYRO_GPIO_Port, CS1_GYRO_Pin, GPIO_PIN_SET);
+  71:bsp/devices/Src/bsp_bmi088.c **** 
+  72:bsp/devices/Src/bsp_bmi088.c **** /*----------------- base functions
+  73:bsp/devices/Src/bsp_bmi088.c **** --------------------------------------------------------
+  74:bsp/devices/Src/bsp_bmi088.c **** @brief:
+  75:bsp/devices/Src/bsp_bmi088.c **** */
+  76:bsp/devices/Src/bsp_bmi088.c **** //
+  77:bsp/devices/Src/bsp_bmi088.c **** uint8_t BMI088_read_write_byte(uint8_t txdata)
+  78:bsp/devices/Src/bsp_bmi088.c **** {
+  30              		.loc 1 78 1 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 16
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		.loc 1 78 1 is_stmt 0 view .LVU1
+  35 0000 00B5     		push	{lr}
+  36              	.LCFI0:
+  37              		.cfi_def_cfa_offset 4
+ARM GAS  /tmp/ccL25HbL.s 			page 3
+
+
+  38              		.cfi_offset 14, -4
+  39 0002 87B0     		sub	sp, sp, #28
+  40              	.LCFI1:
+  41              		.cfi_def_cfa_offset 32
+  42 0004 8DF80F00 		strb	r0, [sp, #15]
+  79:bsp/devices/Src/bsp_bmi088.c ****     uint8_t rx_data;
+  43              		.loc 1 79 5 is_stmt 1 view .LVU2
+  80:bsp/devices/Src/bsp_bmi088.c ****     HAL_SPI_TransmitReceive(&hspi1, &txdata, &rx_data, 1, 1000);
+  44              		.loc 1 80 5 view .LVU3
+  45 0008 4FF47A73 		mov	r3, #1000
+  46 000c 0093     		str	r3, [sp]
+  47 000e 0123     		movs	r3, #1
+  48 0010 0DF11702 		add	r2, sp, #23
+  49 0014 0DF10F01 		add	r1, sp, #15
+  50 0018 0348     		ldr	r0, .L3
+  51              	.LVL1:
+  52              		.loc 1 80 5 is_stmt 0 view .LVU4
+  53 001a FFF7FEFF 		bl	HAL_SPI_TransmitReceive
+  54              	.LVL2:
+  81:bsp/devices/Src/bsp_bmi088.c ****     return rx_data;
+  55              		.loc 1 81 5 is_stmt 1 view .LVU5
+  82:bsp/devices/Src/bsp_bmi088.c **** }
+  56              		.loc 1 82 1 is_stmt 0 view .LVU6
+  57 001e 9DF81700 		ldrb	r0, [sp, #23]	@ zero_extendqisi2
+  58 0022 07B0     		add	sp, sp, #28
+  59              	.LCFI2:
+  60              		.cfi_def_cfa_offset 4
+  61              		@ sp needed
+  62 0024 5DF804FB 		ldr	pc, [sp], #4
+  63              	.L4:
+  64              		.align	2
+  65              	.L3:
+  66 0028 00000000 		.word	hspi1
+  67              		.cfi_endproc
+  68              	.LFE134:
+  70              		.section	.text.BMI088_write_single_reg,"ax",%progbits
+  71              		.align	1
+  72              		.syntax unified
+  73              		.thumb
+  74              		.thumb_func
+  76              	BMI088_write_single_reg:
+  77              	.LVL3:
+  78              	.LFB135:
+  83:bsp/devices/Src/bsp_bmi088.c **** 
+  84:bsp/devices/Src/bsp_bmi088.c **** //
+  85:bsp/devices/Src/bsp_bmi088.c **** #define BMI088_accel_write_single_reg(reg, data) \
+  86:bsp/devices/Src/bsp_bmi088.c ****     {                                            \
+  87:bsp/devices/Src/bsp_bmi088.c ****         BMI088_ACCEL_NS_L();                     \
+  88:bsp/devices/Src/bsp_bmi088.c ****         BMI088_write_single_reg((reg), (data));  \
+  89:bsp/devices/Src/bsp_bmi088.c ****         BMI088_ACCEL_NS_H();                     \
+  90:bsp/devices/Src/bsp_bmi088.c ****     }
+  91:bsp/devices/Src/bsp_bmi088.c **** #define BMI088_accel_read_single_reg(reg, data) \
+  92:bsp/devices/Src/bsp_bmi088.c ****     {                                           \
+  93:bsp/devices/Src/bsp_bmi088.c ****         BMI088_ACCEL_NS_L();                    \
+  94:bsp/devices/Src/bsp_bmi088.c ****         BMI088_read_write_byte((reg) | 0x80);   \
+  95:bsp/devices/Src/bsp_bmi088.c ****         BMI088_read_write_byte(0x55);           \
+  96:bsp/devices/Src/bsp_bmi088.c ****         (data) = BMI088_read_write_byte(0x55);  \
+ARM GAS  /tmp/ccL25HbL.s 			page 4
+
+
+  97:bsp/devices/Src/bsp_bmi088.c ****         BMI088_ACCEL_NS_H();                    \
+  98:bsp/devices/Src/bsp_bmi088.c ****     }
+  99:bsp/devices/Src/bsp_bmi088.c **** // #define BMI088_accel_write_muli_reg( reg,  data, len) { BMI088_ACCEL_NS_L(); BMI088_write_muli_r
+ 100:bsp/devices/Src/bsp_bmi088.c **** #define BMI088_accel_read_muli_reg(reg, data, len) \
+ 101:bsp/devices/Src/bsp_bmi088.c ****     {                                              \
+ 102:bsp/devices/Src/bsp_bmi088.c ****         BMI088_ACCEL_NS_L();                       \
+ 103:bsp/devices/Src/bsp_bmi088.c ****         BMI088_read_write_byte((reg) | 0x80);      \
+ 104:bsp/devices/Src/bsp_bmi088.c ****         BMI088_read_muli_reg(reg, data, len);      \
+ 105:bsp/devices/Src/bsp_bmi088.c ****         BMI088_ACCEL_NS_H();                       \
+ 106:bsp/devices/Src/bsp_bmi088.c ****     }
+ 107:bsp/devices/Src/bsp_bmi088.c **** 
+ 108:bsp/devices/Src/bsp_bmi088.c **** #define BMI088_gyro_write_single_reg(reg, data) \
+ 109:bsp/devices/Src/bsp_bmi088.c ****     {                                           \
+ 110:bsp/devices/Src/bsp_bmi088.c ****         BMI088_GYRO_NS_L();                     \
+ 111:bsp/devices/Src/bsp_bmi088.c ****         BMI088_write_single_reg((reg), (data)); \
+ 112:bsp/devices/Src/bsp_bmi088.c ****         BMI088_GYRO_NS_H();                     \
+ 113:bsp/devices/Src/bsp_bmi088.c ****     }
+ 114:bsp/devices/Src/bsp_bmi088.c **** #define BMI088_gyro_read_single_reg(reg, data)  \
+ 115:bsp/devices/Src/bsp_bmi088.c ****     {                                           \
+ 116:bsp/devices/Src/bsp_bmi088.c ****         BMI088_GYRO_NS_L();                     \
+ 117:bsp/devices/Src/bsp_bmi088.c ****         BMI088_read_single_reg((reg), &(data)); \
+ 118:bsp/devices/Src/bsp_bmi088.c ****         BMI088_GYRO_NS_H();                     \
+ 119:bsp/devices/Src/bsp_bmi088.c ****     }
+ 120:bsp/devices/Src/bsp_bmi088.c **** // #define BMI088_gyro_write_muli_reg( reg,  data, len) { BMI088_GYRO_NS_L(); BMI088_write_muli_reg
+ 121:bsp/devices/Src/bsp_bmi088.c **** #define BMI088_gyro_read_muli_reg(reg, data, len)   \
+ 122:bsp/devices/Src/bsp_bmi088.c ****     {                                               \
+ 123:bsp/devices/Src/bsp_bmi088.c ****         BMI088_GYRO_NS_L();                         \
+ 124:bsp/devices/Src/bsp_bmi088.c ****         BMI088_read_muli_reg((reg), (data), (len)); \
+ 125:bsp/devices/Src/bsp_bmi088.c ****         BMI088_GYRO_NS_H();                         \
+ 126:bsp/devices/Src/bsp_bmi088.c ****     }
+ 127:bsp/devices/Src/bsp_bmi088.c **** 
+ 128:bsp/devices/Src/bsp_bmi088.c **** static void BMI088_write_single_reg(uint8_t reg, uint8_t data)
+ 129:bsp/devices/Src/bsp_bmi088.c **** {
+  79              		.loc 1 129 1 is_stmt 1 view -0
+  80              		.cfi_startproc
+  81              		@ args = 0, pretend = 0, frame = 0
+  82              		@ frame_needed = 0, uses_anonymous_args = 0
+  83              		.loc 1 129 1 is_stmt 0 view .LVU8
+  84 0000 10B5     		push	{r4, lr}
+  85              	.LCFI3:
+  86              		.cfi_def_cfa_offset 8
+  87              		.cfi_offset 4, -8
+  88              		.cfi_offset 14, -4
+  89 0002 0C46     		mov	r4, r1
+ 130:bsp/devices/Src/bsp_bmi088.c ****     BMI088_read_write_byte(reg);
+  90              		.loc 1 130 5 is_stmt 1 view .LVU9
+  91 0004 FFF7FEFF 		bl	BMI088_read_write_byte
+  92              	.LVL4:
+ 131:bsp/devices/Src/bsp_bmi088.c ****     BMI088_read_write_byte(data);
+  93              		.loc 1 131 5 view .LVU10
+  94 0008 2046     		mov	r0, r4
+  95 000a FFF7FEFF 		bl	BMI088_read_write_byte
+  96              	.LVL5:
+ 132:bsp/devices/Src/bsp_bmi088.c **** }
+  97              		.loc 1 132 1 is_stmt 0 view .LVU11
+  98 000e 10BD     		pop	{r4, pc}
+  99              		.loc 1 132 1 view .LVU12
+ARM GAS  /tmp/ccL25HbL.s 			page 5
+
+
+ 100              		.cfi_endproc
+ 101              	.LFE135:
+ 103              		.section	.text.BMI088_read_single_reg,"ax",%progbits
+ 104              		.align	1
+ 105              		.syntax unified
+ 106              		.thumb
+ 107              		.thumb_func
+ 109              	BMI088_read_single_reg:
+ 110              	.LVL6:
+ 111              	.LFB136:
+ 133:bsp/devices/Src/bsp_bmi088.c **** 
+ 134:bsp/devices/Src/bsp_bmi088.c **** static void BMI088_read_single_reg(uint8_t reg, uint8_t *return_data)
+ 135:bsp/devices/Src/bsp_bmi088.c **** {
+ 112              		.loc 1 135 1 is_stmt 1 view -0
+ 113              		.cfi_startproc
+ 114              		@ args = 0, pretend = 0, frame = 0
+ 115              		@ frame_needed = 0, uses_anonymous_args = 0
+ 116              		.loc 1 135 1 is_stmt 0 view .LVU14
+ 117 0000 10B5     		push	{r4, lr}
+ 118              	.LCFI4:
+ 119              		.cfi_def_cfa_offset 8
+ 120              		.cfi_offset 4, -8
+ 121              		.cfi_offset 14, -4
+ 122 0002 0C46     		mov	r4, r1
+ 136:bsp/devices/Src/bsp_bmi088.c ****     BMI088_read_write_byte(reg | 0x80);
+ 123              		.loc 1 136 5 is_stmt 1 view .LVU15
+ 124 0004 40F08000 		orr	r0, r0, #128
+ 125              	.LVL7:
+ 126              		.loc 1 136 5 is_stmt 0 view .LVU16
+ 127 0008 FFF7FEFF 		bl	BMI088_read_write_byte
+ 128              	.LVL8:
+ 137:bsp/devices/Src/bsp_bmi088.c ****     *return_data = BMI088_read_write_byte(0x55);
+ 129              		.loc 1 137 5 is_stmt 1 view .LVU17
+ 130              		.loc 1 137 20 is_stmt 0 view .LVU18
+ 131 000c 5520     		movs	r0, #85
+ 132 000e FFF7FEFF 		bl	BMI088_read_write_byte
+ 133              	.LVL9:
+ 134              		.loc 1 137 18 discriminator 1 view .LVU19
+ 135 0012 2070     		strb	r0, [r4]
+ 138:bsp/devices/Src/bsp_bmi088.c **** }
+ 136              		.loc 1 138 1 view .LVU20
+ 137 0014 10BD     		pop	{r4, pc}
+ 138              		.loc 1 138 1 view .LVU21
+ 139              		.cfi_endproc
+ 140              	.LFE136:
+ 142              		.section	.text.BMI088_read_muli_reg,"ax",%progbits
+ 143              		.align	1
+ 144              		.syntax unified
+ 145              		.thumb
+ 146              		.thumb_func
+ 148              	BMI088_read_muli_reg:
+ 149              	.LVL10:
+ 150              	.LFB137:
+ 139:bsp/devices/Src/bsp_bmi088.c **** 
+ 140:bsp/devices/Src/bsp_bmi088.c **** // static void BMI088_write_muli_reg(uint8_t reg, uint8_t* buf, uint8_t len )
+ 141:bsp/devices/Src/bsp_bmi088.c **** //{
+ 142:bsp/devices/Src/bsp_bmi088.c **** //     BMI088_read_write_byte( reg );
+ARM GAS  /tmp/ccL25HbL.s 			page 6
+
+
+ 143:bsp/devices/Src/bsp_bmi088.c **** //     while( len != 0 )
+ 144:bsp/devices/Src/bsp_bmi088.c **** //     {
+ 145:bsp/devices/Src/bsp_bmi088.c **** 
+ 146:bsp/devices/Src/bsp_bmi088.c **** //        BMI088_read_write_byte( *buf );
+ 147:bsp/devices/Src/bsp_bmi088.c **** //        buf ++;
+ 148:bsp/devices/Src/bsp_bmi088.c **** //        len --;
+ 149:bsp/devices/Src/bsp_bmi088.c **** //    }
+ 150:bsp/devices/Src/bsp_bmi088.c **** 
+ 151:bsp/devices/Src/bsp_bmi088.c **** //}
+ 152:bsp/devices/Src/bsp_bmi088.c **** 
+ 153:bsp/devices/Src/bsp_bmi088.c **** //
+ 154:bsp/devices/Src/bsp_bmi088.c **** static void BMI088_read_muli_reg(uint8_t reg, uint8_t *buf, uint8_t len)
+ 155:bsp/devices/Src/bsp_bmi088.c **** {
+ 151              		.loc 1 155 1 is_stmt 1 view -0
+ 152              		.cfi_startproc
+ 153              		@ args = 0, pretend = 0, frame = 0
+ 154              		@ frame_needed = 0, uses_anonymous_args = 0
+ 155              		.loc 1 155 1 is_stmt 0 view .LVU23
+ 156 0000 38B5     		push	{r3, r4, r5, lr}
+ 157              	.LCFI5:
+ 158              		.cfi_def_cfa_offset 16
+ 159              		.cfi_offset 3, -16
+ 160              		.cfi_offset 4, -12
+ 161              		.cfi_offset 5, -8
+ 162              		.cfi_offset 14, -4
+ 163 0002 0D46     		mov	r5, r1
+ 164 0004 1446     		mov	r4, r2
+ 156:bsp/devices/Src/bsp_bmi088.c ****     BMI088_read_write_byte(reg | 0x80);
+ 165              		.loc 1 156 5 is_stmt 1 view .LVU24
+ 166 0006 40F08000 		orr	r0, r0, #128
+ 167              	.LVL11:
+ 168              		.loc 1 156 5 is_stmt 0 view .LVU25
+ 169 000a FFF7FEFF 		bl	BMI088_read_write_byte
+ 170              	.LVL12:
+ 157:bsp/devices/Src/bsp_bmi088.c **** 
+ 158:bsp/devices/Src/bsp_bmi088.c ****     while (len != 0)
+ 171              		.loc 1 158 5 is_stmt 1 view .LVU26
+ 172              		.loc 1 158 11 is_stmt 0 view .LVU27
+ 173 000e 06E0     		b	.L10
+ 174              	.L11:
+ 159:bsp/devices/Src/bsp_bmi088.c ****     {
+ 160:bsp/devices/Src/bsp_bmi088.c **** 
+ 161:bsp/devices/Src/bsp_bmi088.c ****         *buf = BMI088_read_write_byte(0x55);
+ 175              		.loc 1 161 9 is_stmt 1 view .LVU28
+ 176              		.loc 1 161 16 is_stmt 0 view .LVU29
+ 177 0010 5520     		movs	r0, #85
+ 178 0012 FFF7FEFF 		bl	BMI088_read_write_byte
+ 179              	.LVL13:
+ 180              		.loc 1 161 14 discriminator 1 view .LVU30
+ 181 0016 05F8010B 		strb	r0, [r5], #1
+ 182              	.LVL14:
+ 162:bsp/devices/Src/bsp_bmi088.c ****         buf++;
+ 183              		.loc 1 162 9 is_stmt 1 view .LVU31
+ 163:bsp/devices/Src/bsp_bmi088.c ****         len--;
+ 184              		.loc 1 163 9 view .LVU32
+ 185              		.loc 1 163 12 is_stmt 0 view .LVU33
+ 186 001a 013C     		subs	r4, r4, #1
+ARM GAS  /tmp/ccL25HbL.s 			page 7
+
+
+ 187              	.LVL15:
+ 188              		.loc 1 163 12 view .LVU34
+ 189 001c E4B2     		uxtb	r4, r4
+ 190              	.LVL16:
+ 191              	.L10:
+ 158:bsp/devices/Src/bsp_bmi088.c ****     {
+ 192              		.loc 1 158 16 is_stmt 1 view .LVU35
+ 193 001e 002C     		cmp	r4, #0
+ 194 0020 F6D1     		bne	.L11
+ 164:bsp/devices/Src/bsp_bmi088.c ****     }
+ 165:bsp/devices/Src/bsp_bmi088.c **** }
+ 195              		.loc 1 165 1 is_stmt 0 view .LVU36
+ 196 0022 38BD     		pop	{r3, r4, r5, pc}
+ 197              		.loc 1 165 1 view .LVU37
+ 198              		.cfi_endproc
+ 199              	.LFE137:
+ 201              		.section	.text.bmi088_accel_init,"ax",%progbits
+ 202              		.align	1
+ 203              		.global	bmi088_accel_init
+ 204              		.syntax unified
+ 205              		.thumb
+ 206              		.thumb_func
+ 208              	bmi088_accel_init:
+ 209              	.LFB138:
+ 166:bsp/devices/Src/bsp_bmi088.c **** 
+ 167:bsp/devices/Src/bsp_bmi088.c **** #endif
+ 168:bsp/devices/Src/bsp_bmi088.c **** 
+ 169:bsp/devices/Src/bsp_bmi088.c **** bool_t bmi088_accel_init(void)
+ 170:bsp/devices/Src/bsp_bmi088.c **** {
+ 210              		.loc 1 170 1 is_stmt 1 view -0
+ 211              		.cfi_startproc
+ 212              		@ args = 0, pretend = 0, frame = 8
+ 213              		@ frame_needed = 0, uses_anonymous_args = 0
+ 214 0000 F0B5     		push	{r4, r5, r6, r7, lr}
+ 215              	.LCFI6:
+ 216              		.cfi_def_cfa_offset 20
+ 217              		.cfi_offset 4, -20
+ 218              		.cfi_offset 5, -16
+ 219              		.cfi_offset 6, -12
+ 220              		.cfi_offset 7, -8
+ 221              		.cfi_offset 14, -4
+ 222 0002 83B0     		sub	sp, sp, #12
+ 223              	.LCFI7:
+ 224              		.cfi_def_cfa_offset 32
+ 171:bsp/devices/Src/bsp_bmi088.c ****     volatile uint8_t res = 0;
+ 225              		.loc 1 171 5 view .LVU39
+ 226              		.loc 1 171 22 is_stmt 0 view .LVU40
+ 227 0004 0025     		movs	r5, #0
+ 228 0006 8DF80750 		strb	r5, [sp, #7]
+ 172:bsp/devices/Src/bsp_bmi088.c ****     uint8_t write_reg_num = 0;
+ 229              		.loc 1 172 5 is_stmt 1 view .LVU41
+ 230              	.LVL17:
+ 173:bsp/devices/Src/bsp_bmi088.c **** 
+ 174:bsp/devices/Src/bsp_bmi088.c ****     // check commiunication
+ 175:bsp/devices/Src/bsp_bmi088.c ****     BMI088_accel_read_single_reg(BMI088_ACC_CHIP_ID, res);
+ 231              		.loc 1 175 5 view .LVU42
+ 232 000a 5F4C     		ldr	r4, .L22
+ARM GAS  /tmp/ccL25HbL.s 			page 8
+
+
+ 233 000c 2A46     		mov	r2, r5
+ 234 000e 1021     		movs	r1, #16
+ 235 0010 2046     		mov	r0, r4
+ 236 0012 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 237              	.LVL18:
+ 238              		.loc 1 175 5 discriminator 1 view .LVU43
+ 239              		.loc 1 175 5 discriminator 1 view .LVU44
+ 240 0016 8020     		movs	r0, #128
+ 241 0018 FFF7FEFF 		bl	BMI088_read_write_byte
+ 242              	.LVL19:
+ 243              		.loc 1 175 5 discriminator 2 view .LVU45
+ 244 001c 5520     		movs	r0, #85
+ 245 001e FFF7FEFF 		bl	BMI088_read_write_byte
+ 246              	.LVL20:
+ 247              		.loc 1 175 5 discriminator 3 view .LVU46
+ 248 0022 5520     		movs	r0, #85
+ 249 0024 FFF7FEFF 		bl	BMI088_read_write_byte
+ 250              	.LVL21:
+ 251              		.loc 1 175 5 is_stmt 0 discriminator 4 view .LVU47
+ 252 0028 8DF80700 		strb	r0, [sp, #7]
+ 253              		.loc 1 175 5 is_stmt 1 discriminator 4 view .LVU48
+ 254 002c 0122     		movs	r2, #1
+ 255 002e 1021     		movs	r1, #16
+ 256 0030 2046     		mov	r0, r4
+ 257 0032 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 258              	.LVL22:
+ 259              		.loc 1 175 5 discriminator 5 view .LVU49
+ 260              		.loc 1 175 58 discriminator 5 view .LVU50
+ 176:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 261              		.loc 1 176 5 view .LVU51
+ 262 0036 9620     		movs	r0, #150
+ 263 0038 FFF7FEFF 		bl	BMI088_delay_us
+ 264              	.LVL23:
+ 177:bsp/devices/Src/bsp_bmi088.c ****     BMI088_accel_read_single_reg(BMI088_ACC_CHIP_ID, res);
+ 265              		.loc 1 177 5 view .LVU52
+ 266 003c 2A46     		mov	r2, r5
+ 267 003e 1021     		movs	r1, #16
+ 268 0040 2046     		mov	r0, r4
+ 269 0042 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 270              	.LVL24:
+ 271              		.loc 1 177 5 discriminator 1 view .LVU53
+ 272              		.loc 1 177 5 discriminator 1 view .LVU54
+ 273 0046 8020     		movs	r0, #128
+ 274 0048 FFF7FEFF 		bl	BMI088_read_write_byte
+ 275              	.LVL25:
+ 276              		.loc 1 177 5 discriminator 2 view .LVU55
+ 277 004c 5520     		movs	r0, #85
+ 278 004e FFF7FEFF 		bl	BMI088_read_write_byte
+ 279              	.LVL26:
+ 280              		.loc 1 177 5 discriminator 3 view .LVU56
+ 281 0052 5520     		movs	r0, #85
+ 282 0054 FFF7FEFF 		bl	BMI088_read_write_byte
+ 283              	.LVL27:
+ 284              		.loc 1 177 5 is_stmt 0 discriminator 4 view .LVU57
+ 285 0058 8DF80700 		strb	r0, [sp, #7]
+ 286              		.loc 1 177 5 is_stmt 1 discriminator 4 view .LVU58
+ 287 005c 0122     		movs	r2, #1
+ARM GAS  /tmp/ccL25HbL.s 			page 9
+
+
+ 288 005e 1021     		movs	r1, #16
+ 289 0060 2046     		mov	r0, r4
+ 290 0062 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 291              	.LVL28:
+ 292              		.loc 1 177 5 discriminator 5 view .LVU59
+ 293              		.loc 1 177 58 discriminator 5 view .LVU60
+ 178:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 294              		.loc 1 178 5 view .LVU61
+ 295 0066 9620     		movs	r0, #150
+ 296 0068 FFF7FEFF 		bl	BMI088_delay_us
+ 297              	.LVL29:
+ 179:bsp/devices/Src/bsp_bmi088.c **** 
+ 180:bsp/devices/Src/bsp_bmi088.c ****     // accel software reset
+ 181:bsp/devices/Src/bsp_bmi088.c ****     BMI088_accel_write_single_reg(BMI088_ACC_SOFTRESET, BMI088_ACC_SOFTRESET_VALUE);
+ 298              		.loc 1 181 5 view .LVU62
+ 299 006c 2A46     		mov	r2, r5
+ 300 006e 1021     		movs	r1, #16
+ 301 0070 2046     		mov	r0, r4
+ 302 0072 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 303              	.LVL30:
+ 304              		.loc 1 181 5 discriminator 1 view .LVU63
+ 305              		.loc 1 181 5 discriminator 1 view .LVU64
+ 306 0076 B621     		movs	r1, #182
+ 307 0078 7E20     		movs	r0, #126
+ 308 007a FFF7FEFF 		bl	BMI088_write_single_reg
+ 309              	.LVL31:
+ 310              		.loc 1 181 5 discriminator 2 view .LVU65
+ 311 007e 0122     		movs	r2, #1
+ 312 0080 1021     		movs	r1, #16
+ 313 0082 2046     		mov	r0, r4
+ 314 0084 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 315              	.LVL32:
+ 316              		.loc 1 181 5 discriminator 3 view .LVU66
+ 317              		.loc 1 181 84 discriminator 3 view .LVU67
+ 182:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_ms(BMI088_LONG_DELAY_TIME);
+ 318              		.loc 1 182 5 view .LVU68
+ 319 0088 5020     		movs	r0, #80
+ 320 008a FFF7FEFF 		bl	BMI088_delay_ms
+ 321              	.LVL33:
+ 183:bsp/devices/Src/bsp_bmi088.c **** 
+ 184:bsp/devices/Src/bsp_bmi088.c ****     // check commiunication is normal after reset
+ 185:bsp/devices/Src/bsp_bmi088.c ****     BMI088_accel_read_single_reg(BMI088_ACC_CHIP_ID, res);
+ 322              		.loc 1 185 5 view .LVU69
+ 323 008e 2A46     		mov	r2, r5
+ 324 0090 1021     		movs	r1, #16
+ 325 0092 2046     		mov	r0, r4
+ 326 0094 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 327              	.LVL34:
+ 328              		.loc 1 185 5 discriminator 1 view .LVU70
+ 329              		.loc 1 185 5 discriminator 1 view .LVU71
+ 330 0098 8020     		movs	r0, #128
+ 331 009a FFF7FEFF 		bl	BMI088_read_write_byte
+ 332              	.LVL35:
+ 333              		.loc 1 185 5 discriminator 2 view .LVU72
+ 334 009e 5520     		movs	r0, #85
+ 335 00a0 FFF7FEFF 		bl	BMI088_read_write_byte
+ 336              	.LVL36:
+ARM GAS  /tmp/ccL25HbL.s 			page 10
+
+
+ 337              		.loc 1 185 5 discriminator 3 view .LVU73
+ 338 00a4 5520     		movs	r0, #85
+ 339 00a6 FFF7FEFF 		bl	BMI088_read_write_byte
+ 340              	.LVL37:
+ 341              		.loc 1 185 5 is_stmt 0 discriminator 4 view .LVU74
+ 342 00aa 8DF80700 		strb	r0, [sp, #7]
+ 343              		.loc 1 185 5 is_stmt 1 discriminator 4 view .LVU75
+ 344 00ae 0122     		movs	r2, #1
+ 345 00b0 1021     		movs	r1, #16
+ 346 00b2 2046     		mov	r0, r4
+ 347 00b4 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 348              	.LVL38:
+ 349              		.loc 1 185 5 discriminator 5 view .LVU76
+ 350              		.loc 1 185 58 discriminator 5 view .LVU77
+ 186:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 351              		.loc 1 186 5 view .LVU78
+ 352 00b8 9620     		movs	r0, #150
+ 353 00ba FFF7FEFF 		bl	BMI088_delay_us
+ 354              	.LVL39:
+ 187:bsp/devices/Src/bsp_bmi088.c ****     BMI088_accel_read_single_reg(BMI088_ACC_CHIP_ID, res);
+ 355              		.loc 1 187 5 view .LVU79
+ 356 00be 2A46     		mov	r2, r5
+ 357 00c0 1021     		movs	r1, #16
+ 358 00c2 2046     		mov	r0, r4
+ 359 00c4 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 360              	.LVL40:
+ 361              		.loc 1 187 5 discriminator 1 view .LVU80
+ 362              		.loc 1 187 5 discriminator 1 view .LVU81
+ 363 00c8 8020     		movs	r0, #128
+ 364 00ca FFF7FEFF 		bl	BMI088_read_write_byte
+ 365              	.LVL41:
+ 366              		.loc 1 187 5 discriminator 2 view .LVU82
+ 367 00ce 5520     		movs	r0, #85
+ 368 00d0 FFF7FEFF 		bl	BMI088_read_write_byte
+ 369              	.LVL42:
+ 370              		.loc 1 187 5 discriminator 3 view .LVU83
+ 371 00d4 5520     		movs	r0, #85
+ 372 00d6 FFF7FEFF 		bl	BMI088_read_write_byte
+ 373              	.LVL43:
+ 374              		.loc 1 187 5 is_stmt 0 discriminator 4 view .LVU84
+ 375 00da 8DF80700 		strb	r0, [sp, #7]
+ 376              		.loc 1 187 5 is_stmt 1 discriminator 4 view .LVU85
+ 377 00de 0122     		movs	r2, #1
+ 378 00e0 1021     		movs	r1, #16
+ 379 00e2 2046     		mov	r0, r4
+ 380 00e4 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 381              	.LVL44:
+ 382              		.loc 1 187 5 discriminator 5 view .LVU86
+ 383              		.loc 1 187 58 discriminator 5 view .LVU87
+ 188:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 384              		.loc 1 188 5 view .LVU88
+ 385 00e8 9620     		movs	r0, #150
+ 386 00ea FFF7FEFF 		bl	BMI088_delay_us
+ 387              	.LVL45:
+ 189:bsp/devices/Src/bsp_bmi088.c **** 
+ 190:bsp/devices/Src/bsp_bmi088.c ****     // check the "who am I"
+ 191:bsp/devices/Src/bsp_bmi088.c ****     if (res != BMI088_ACC_CHIP_ID_VALUE)
+ARM GAS  /tmp/ccL25HbL.s 			page 11
+
+
+ 388              		.loc 1 191 5 view .LVU89
+ 389              		.loc 1 191 13 is_stmt 0 view .LVU90
+ 390 00ee 9DF80730 		ldrb	r3, [sp, #7]	@ zero_extendqisi2
+ 391 00f2 DBB2     		uxtb	r3, r3
+ 392              		.loc 1 191 8 view .LVU91
+ 393 00f4 1E2B     		cmp	r3, #30
+ 394 00f6 44D1     		bne	.L18
+ 192:bsp/devices/Src/bsp_bmi088.c ****     {
+ 193:bsp/devices/Src/bsp_bmi088.c ****         return BMI088_NO_SENSOR;
+ 194:bsp/devices/Src/bsp_bmi088.c ****     }
+ 195:bsp/devices/Src/bsp_bmi088.c **** 
+ 196:bsp/devices/Src/bsp_bmi088.c ****     // set accel sonsor config and check
+ 197:bsp/devices/Src/bsp_bmi088.c ****     for (write_reg_num = 0; write_reg_num < BMI088_WRITE_ACCEL_REG_NUM; write_reg_num++)
+ 395              		.loc 1 197 24 view .LVU92
+ 396 00f8 2C46     		mov	r4, r5
+ 397              	.LVL46:
+ 398              	.L15:
+ 399              		.loc 1 197 43 is_stmt 1 discriminator 1 view .LVU93
+ 400 00fa 052C     		cmp	r4, #5
+ 401 00fc 3ED8     		bhi	.L20
+ 198:bsp/devices/Src/bsp_bmi088.c ****     {
+ 199:bsp/devices/Src/bsp_bmi088.c **** 
+ 200:bsp/devices/Src/bsp_bmi088.c ****         BMI088_accel_write_single_reg(write_BMI088_accel_reg_data_error[write_reg_num][0], write_BM
+ 402              		.loc 1 200 9 view .LVU94
+ 403 00fe 224D     		ldr	r5, .L22
+ 404 0100 0022     		movs	r2, #0
+ 405 0102 1021     		movs	r1, #16
+ 406 0104 2846     		mov	r0, r5
+ 407 0106 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 408              	.LVL47:
+ 409              		.loc 1 200 9 discriminator 1 view .LVU95
+ 410              		.loc 1 200 9 discriminator 1 view .LVU96
+ 411 010a 204A     		ldr	r2, .L22+4
+ 412 010c 04EB4403 		add	r3, r4, r4, lsl #1
+ 413 0110 D118     		adds	r1, r2, r3
+ 414 0112 4E78     		ldrb	r6, [r1, #1]	@ zero_extendqisi2
+ 415 0114 D75C     		ldrb	r7, [r2, r3]	@ zero_extendqisi2
+ 416 0116 3146     		mov	r1, r6
+ 417 0118 3846     		mov	r0, r7
+ 418 011a FFF7FEFF 		bl	BMI088_write_single_reg
+ 419              	.LVL48:
+ 420              		.loc 1 200 9 discriminator 2 view .LVU97
+ 421 011e 0122     		movs	r2, #1
+ 422 0120 1021     		movs	r1, #16
+ 423 0122 2846     		mov	r0, r5
+ 424 0124 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 425              	.LVL49:
+ 426              		.loc 1 200 9 discriminator 3 view .LVU98
+ 427              		.loc 1 200 144 discriminator 3 view .LVU99
+ 201:bsp/devices/Src/bsp_bmi088.c ****         BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 428              		.loc 1 201 9 view .LVU100
+ 429 0128 9620     		movs	r0, #150
+ 430 012a FFF7FEFF 		bl	BMI088_delay_us
+ 431              	.LVL50:
+ 202:bsp/devices/Src/bsp_bmi088.c **** 
+ 203:bsp/devices/Src/bsp_bmi088.c ****         BMI088_accel_read_single_reg(write_BMI088_accel_reg_data_error[write_reg_num][0], res);
+ 432              		.loc 1 203 9 view .LVU101
+ARM GAS  /tmp/ccL25HbL.s 			page 12
+
+
+ 433 012e 0022     		movs	r2, #0
+ 434 0130 1021     		movs	r1, #16
+ 435 0132 2846     		mov	r0, r5
+ 436 0134 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 437              	.LVL51:
+ 438              		.loc 1 203 9 discriminator 1 view .LVU102
+ 439              		.loc 1 203 9 discriminator 1 view .LVU103
+ 440 0138 47F08000 		orr	r0, r7, #128
+ 441 013c FFF7FEFF 		bl	BMI088_read_write_byte
+ 442              	.LVL52:
+ 443              		.loc 1 203 9 discriminator 2 view .LVU104
+ 444 0140 5520     		movs	r0, #85
+ 445 0142 FFF7FEFF 		bl	BMI088_read_write_byte
+ 446              	.LVL53:
+ 447              		.loc 1 203 9 discriminator 3 view .LVU105
+ 448 0146 5520     		movs	r0, #85
+ 449 0148 FFF7FEFF 		bl	BMI088_read_write_byte
+ 450              	.LVL54:
+ 451              		.loc 1 203 9 is_stmt 0 discriminator 4 view .LVU106
+ 452 014c 8DF80700 		strb	r0, [sp, #7]
+ 453              		.loc 1 203 9 is_stmt 1 discriminator 4 view .LVU107
+ 454 0150 0122     		movs	r2, #1
+ 455 0152 1021     		movs	r1, #16
+ 456 0154 2846     		mov	r0, r5
+ 457 0156 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 458              	.LVL55:
+ 459              		.loc 1 203 9 discriminator 5 view .LVU108
+ 460              		.loc 1 203 95 discriminator 5 view .LVU109
+ 204:bsp/devices/Src/bsp_bmi088.c ****         BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 461              		.loc 1 204 9 view .LVU110
+ 462 015a 9620     		movs	r0, #150
+ 463 015c FFF7FEFF 		bl	BMI088_delay_us
+ 464              	.LVL56:
+ 205:bsp/devices/Src/bsp_bmi088.c **** 
+ 206:bsp/devices/Src/bsp_bmi088.c ****         if (res != write_BMI088_accel_reg_data_error[write_reg_num][1])
+ 465              		.loc 1 206 9 view .LVU111
+ 466              		.loc 1 206 17 is_stmt 0 view .LVU112
+ 467 0160 9DF80730 		ldrb	r3, [sp, #7]	@ zero_extendqisi2
+ 468 0164 DBB2     		uxtb	r3, r3
+ 469              		.loc 1 206 12 view .LVU113
+ 470 0166 9E42     		cmp	r6, r3
+ 471 0168 02D1     		bne	.L21
+ 197:bsp/devices/Src/bsp_bmi088.c ****     {
+ 472              		.loc 1 197 86 is_stmt 1 discriminator 2 view .LVU114
+ 473 016a 0134     		adds	r4, r4, #1
+ 474              	.LVL57:
+ 197:bsp/devices/Src/bsp_bmi088.c ****     {
+ 475              		.loc 1 197 86 is_stmt 0 discriminator 2 view .LVU115
+ 476 016c E4B2     		uxtb	r4, r4
+ 477              	.LVL58:
+ 197:bsp/devices/Src/bsp_bmi088.c ****     {
+ 478              		.loc 1 197 86 discriminator 2 view .LVU116
+ 479 016e C4E7     		b	.L15
+ 480              	.L21:
+ 207:bsp/devices/Src/bsp_bmi088.c ****         {
+ 208:bsp/devices/Src/bsp_bmi088.c ****             return write_BMI088_accel_reg_data_error[write_reg_num][2];
+ 481              		.loc 1 208 13 is_stmt 1 view .LVU117
+ARM GAS  /tmp/ccL25HbL.s 			page 13
+
+
+ 482              		.loc 1 208 68 is_stmt 0 view .LVU118
+ 483 0170 04EB4404 		add	r4, r4, r4, lsl #1
+ 484              	.LVL59:
+ 485              		.loc 1 208 68 view .LVU119
+ 486 0174 054B     		ldr	r3, .L22+4
+ 487 0176 2344     		add	r3, r3, r4
+ 488 0178 9878     		ldrb	r0, [r3, #2]	@ zero_extendqisi2
+ 489 017a 00E0     		b	.L14
+ 490              	.LVL60:
+ 491              	.L20:
+ 209:bsp/devices/Src/bsp_bmi088.c ****         }
+ 210:bsp/devices/Src/bsp_bmi088.c ****     }
+ 211:bsp/devices/Src/bsp_bmi088.c ****     return BMI088_NO_ERROR;
+ 492              		.loc 1 211 12 view .LVU120
+ 493 017c 0020     		movs	r0, #0
+ 494              	.LVL61:
+ 495              	.L14:
+ 212:bsp/devices/Src/bsp_bmi088.c **** }
+ 496              		.loc 1 212 1 view .LVU121
+ 497 017e 03B0     		add	sp, sp, #12
+ 498              	.LCFI8:
+ 499              		.cfi_remember_state
+ 500              		.cfi_def_cfa_offset 20
+ 501              		@ sp needed
+ 502 0180 F0BD     		pop	{r4, r5, r6, r7, pc}
+ 503              	.LVL62:
+ 504              	.L18:
+ 505              	.LCFI9:
+ 506              		.cfi_restore_state
+ 193:bsp/devices/Src/bsp_bmi088.c ****     }
+ 507              		.loc 1 193 16 view .LVU122
+ 508 0182 FF20     		movs	r0, #255
+ 509 0184 FBE7     		b	.L14
+ 510              	.L23:
+ 511 0186 00BF     		.align	2
+ 512              	.L22:
+ 513 0188 00000240 		.word	1073872896
+ 514 018c 00000000 		.word	write_BMI088_accel_reg_data_error
+ 515              		.cfi_endproc
+ 516              	.LFE138:
+ 518              		.section	.text.bmi088_gyro_init,"ax",%progbits
+ 519              		.align	1
+ 520              		.global	bmi088_gyro_init
+ 521              		.syntax unified
+ 522              		.thumb
+ 523              		.thumb_func
+ 525              	bmi088_gyro_init:
+ 526              	.LFB139:
+ 213:bsp/devices/Src/bsp_bmi088.c **** 
+ 214:bsp/devices/Src/bsp_bmi088.c **** bool_t bmi088_gyro_init(void)
+ 215:bsp/devices/Src/bsp_bmi088.c **** {
+ 527              		.loc 1 215 1 is_stmt 1 view -0
+ 528              		.cfi_startproc
+ 529              		@ args = 0, pretend = 0, frame = 8
+ 530              		@ frame_needed = 0, uses_anonymous_args = 0
+ 531 0000 F0B5     		push	{r4, r5, r6, r7, lr}
+ 532              	.LCFI10:
+ARM GAS  /tmp/ccL25HbL.s 			page 14
+
+
+ 533              		.cfi_def_cfa_offset 20
+ 534              		.cfi_offset 4, -20
+ 535              		.cfi_offset 5, -16
+ 536              		.cfi_offset 6, -12
+ 537              		.cfi_offset 7, -8
+ 538              		.cfi_offset 14, -4
+ 539 0002 83B0     		sub	sp, sp, #12
+ 540              	.LCFI11:
+ 541              		.cfi_def_cfa_offset 32
+ 216:bsp/devices/Src/bsp_bmi088.c ****     uint8_t write_reg_num = 0;
+ 542              		.loc 1 216 5 view .LVU124
+ 543              	.LVL63:
+ 217:bsp/devices/Src/bsp_bmi088.c ****     uint8_t res = 0;
+ 544              		.loc 1 217 5 view .LVU125
+ 545              		.loc 1 217 13 is_stmt 0 view .LVU126
+ 546 0004 0025     		movs	r5, #0
+ 547 0006 8DF80750 		strb	r5, [sp, #7]
+ 218:bsp/devices/Src/bsp_bmi088.c **** 
+ 219:bsp/devices/Src/bsp_bmi088.c ****     // check commiunication
+ 220:bsp/devices/Src/bsp_bmi088.c ****     BMI088_gyro_read_single_reg(BMI088_GYRO_CHIP_ID, res);
+ 548              		.loc 1 220 5 is_stmt 1 view .LVU127
+ 549 000a 4E4C     		ldr	r4, .L33
+ 550 000c 2A46     		mov	r2, r5
+ 551 000e 0121     		movs	r1, #1
+ 552 0010 2046     		mov	r0, r4
+ 553 0012 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 554              	.LVL64:
+ 555              		.loc 1 220 5 discriminator 1 view .LVU128
+ 556              		.loc 1 220 5 discriminator 1 view .LVU129
+ 557 0016 0DF10701 		add	r1, sp, #7
+ 558 001a 2846     		mov	r0, r5
+ 559 001c FFF7FEFF 		bl	BMI088_read_single_reg
+ 560              	.LVL65:
+ 561              		.loc 1 220 5 discriminator 2 view .LVU130
+ 562 0020 0122     		movs	r2, #1
+ 563 0022 1146     		mov	r1, r2
+ 564 0024 2046     		mov	r0, r4
+ 565 0026 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 566              	.LVL66:
+ 567              		.loc 1 220 5 discriminator 3 view .LVU131
+ 568              		.loc 1 220 58 discriminator 3 view .LVU132
+ 221:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 569              		.loc 1 221 5 view .LVU133
+ 570 002a 9620     		movs	r0, #150
+ 571 002c FFF7FEFF 		bl	BMI088_delay_us
+ 572              	.LVL67:
+ 222:bsp/devices/Src/bsp_bmi088.c ****     BMI088_gyro_read_single_reg(BMI088_GYRO_CHIP_ID, res);
+ 573              		.loc 1 222 5 view .LVU134
+ 574 0030 2A46     		mov	r2, r5
+ 575 0032 0121     		movs	r1, #1
+ 576 0034 2046     		mov	r0, r4
+ 577 0036 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 578              	.LVL68:
+ 579              		.loc 1 222 5 discriminator 1 view .LVU135
+ 580              		.loc 1 222 5 discriminator 1 view .LVU136
+ 581 003a 0DF10701 		add	r1, sp, #7
+ 582 003e 2846     		mov	r0, r5
+ARM GAS  /tmp/ccL25HbL.s 			page 15
+
+
+ 583 0040 FFF7FEFF 		bl	BMI088_read_single_reg
+ 584              	.LVL69:
+ 585              		.loc 1 222 5 discriminator 2 view .LVU137
+ 586 0044 0122     		movs	r2, #1
+ 587 0046 1146     		mov	r1, r2
+ 588 0048 2046     		mov	r0, r4
+ 589 004a FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 590              	.LVL70:
+ 591              		.loc 1 222 5 discriminator 3 view .LVU138
+ 592              		.loc 1 222 58 discriminator 3 view .LVU139
+ 223:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 593              		.loc 1 223 5 view .LVU140
+ 594 004e 9620     		movs	r0, #150
+ 595 0050 FFF7FEFF 		bl	BMI088_delay_us
+ 596              	.LVL71:
+ 224:bsp/devices/Src/bsp_bmi088.c **** 
+ 225:bsp/devices/Src/bsp_bmi088.c ****     // reset the gyro sensor
+ 226:bsp/devices/Src/bsp_bmi088.c ****     BMI088_gyro_write_single_reg(BMI088_GYRO_SOFTRESET, BMI088_GYRO_SOFTRESET_VALUE);
+ 597              		.loc 1 226 5 view .LVU141
+ 598 0054 2A46     		mov	r2, r5
+ 599 0056 0121     		movs	r1, #1
+ 600 0058 2046     		mov	r0, r4
+ 601 005a FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 602              	.LVL72:
+ 603              		.loc 1 226 5 discriminator 1 view .LVU142
+ 604              		.loc 1 226 5 discriminator 1 view .LVU143
+ 605 005e B621     		movs	r1, #182
+ 606 0060 1420     		movs	r0, #20
+ 607 0062 FFF7FEFF 		bl	BMI088_write_single_reg
+ 608              	.LVL73:
+ 609              		.loc 1 226 5 discriminator 2 view .LVU144
+ 610 0066 0122     		movs	r2, #1
+ 611 0068 1146     		mov	r1, r2
+ 612 006a 2046     		mov	r0, r4
+ 613 006c FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 614              	.LVL74:
+ 615              		.loc 1 226 5 discriminator 3 view .LVU145
+ 616              		.loc 1 226 85 discriminator 3 view .LVU146
+ 227:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_ms(BMI088_LONG_DELAY_TIME);
+ 617              		.loc 1 227 5 view .LVU147
+ 618 0070 5020     		movs	r0, #80
+ 619 0072 FFF7FEFF 		bl	BMI088_delay_ms
+ 620              	.LVL75:
+ 228:bsp/devices/Src/bsp_bmi088.c ****     // check commiunication is normal after reset
+ 229:bsp/devices/Src/bsp_bmi088.c ****     BMI088_gyro_read_single_reg(BMI088_GYRO_CHIP_ID, res);
+ 621              		.loc 1 229 5 view .LVU148
+ 622 0076 2A46     		mov	r2, r5
+ 623 0078 0121     		movs	r1, #1
+ 624 007a 2046     		mov	r0, r4
+ 625 007c FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 626              	.LVL76:
+ 627              		.loc 1 229 5 discriminator 1 view .LVU149
+ 628              		.loc 1 229 5 discriminator 1 view .LVU150
+ 629 0080 0DF10701 		add	r1, sp, #7
+ 630 0084 2846     		mov	r0, r5
+ 631 0086 FFF7FEFF 		bl	BMI088_read_single_reg
+ 632              	.LVL77:
+ARM GAS  /tmp/ccL25HbL.s 			page 16
+
+
+ 633              		.loc 1 229 5 discriminator 2 view .LVU151
+ 634 008a 0122     		movs	r2, #1
+ 635 008c 1146     		mov	r1, r2
+ 636 008e 2046     		mov	r0, r4
+ 637 0090 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 638              	.LVL78:
+ 639              		.loc 1 229 5 discriminator 3 view .LVU152
+ 640              		.loc 1 229 58 discriminator 3 view .LVU153
+ 230:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 641              		.loc 1 230 5 view .LVU154
+ 642 0094 9620     		movs	r0, #150
+ 643 0096 FFF7FEFF 		bl	BMI088_delay_us
+ 644              	.LVL79:
+ 231:bsp/devices/Src/bsp_bmi088.c ****     BMI088_gyro_read_single_reg(BMI088_GYRO_CHIP_ID, res);
+ 645              		.loc 1 231 5 view .LVU155
+ 646 009a 2A46     		mov	r2, r5
+ 647 009c 0121     		movs	r1, #1
+ 648 009e 2046     		mov	r0, r4
+ 649 00a0 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 650              	.LVL80:
+ 651              		.loc 1 231 5 discriminator 1 view .LVU156
+ 652              		.loc 1 231 5 discriminator 1 view .LVU157
+ 653 00a4 0DF10701 		add	r1, sp, #7
+ 654 00a8 2846     		mov	r0, r5
+ 655 00aa FFF7FEFF 		bl	BMI088_read_single_reg
+ 656              	.LVL81:
+ 657              		.loc 1 231 5 discriminator 2 view .LVU158
+ 658 00ae 0122     		movs	r2, #1
+ 659 00b0 1146     		mov	r1, r2
+ 660 00b2 2046     		mov	r0, r4
+ 661 00b4 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 662              	.LVL82:
+ 663              		.loc 1 231 5 discriminator 3 view .LVU159
+ 664              		.loc 1 231 58 discriminator 3 view .LVU160
+ 232:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 665              		.loc 1 232 5 view .LVU161
+ 666 00b8 9620     		movs	r0, #150
+ 667 00ba FFF7FEFF 		bl	BMI088_delay_us
+ 668              	.LVL83:
+ 233:bsp/devices/Src/bsp_bmi088.c **** 
+ 234:bsp/devices/Src/bsp_bmi088.c ****     // check the "who am I"
+ 235:bsp/devices/Src/bsp_bmi088.c ****     if (res != BMI088_GYRO_CHIP_ID_VALUE)
+ 669              		.loc 1 235 5 view .LVU162
+ 670              		.loc 1 235 13 is_stmt 0 view .LVU163
+ 671 00be 9DF80730 		ldrb	r3, [sp, #7]	@ zero_extendqisi2
+ 672              		.loc 1 235 8 view .LVU164
+ 673 00c2 0F2B     		cmp	r3, #15
+ 674 00c4 3CD1     		bne	.L29
+ 236:bsp/devices/Src/bsp_bmi088.c ****     {
+ 237:bsp/devices/Src/bsp_bmi088.c ****         return BMI088_NO_SENSOR;
+ 238:bsp/devices/Src/bsp_bmi088.c ****     }
+ 239:bsp/devices/Src/bsp_bmi088.c **** 
+ 240:bsp/devices/Src/bsp_bmi088.c ****     // set gyro sonsor config and check
+ 241:bsp/devices/Src/bsp_bmi088.c ****     for (write_reg_num = 0; write_reg_num < BMI088_WRITE_GYRO_REG_NUM; write_reg_num++)
+ 675              		.loc 1 241 24 view .LVU165
+ 676 00c6 2C46     		mov	r4, r5
+ 677              	.LVL84:
+ARM GAS  /tmp/ccL25HbL.s 			page 17
+
+
+ 678              	.L26:
+ 679              		.loc 1 241 43 is_stmt 1 discriminator 1 view .LVU166
+ 680 00c8 052C     		cmp	r4, #5
+ 681 00ca 36D8     		bhi	.L31
+ 242:bsp/devices/Src/bsp_bmi088.c ****     {
+ 243:bsp/devices/Src/bsp_bmi088.c **** 
+ 244:bsp/devices/Src/bsp_bmi088.c ****         BMI088_gyro_write_single_reg(write_BMI088_gyro_reg_data_error[write_reg_num][0], write_BMI0
+ 682              		.loc 1 244 9 view .LVU167
+ 683 00cc 1D4D     		ldr	r5, .L33
+ 684 00ce 0022     		movs	r2, #0
+ 685 00d0 0121     		movs	r1, #1
+ 686 00d2 2846     		mov	r0, r5
+ 687 00d4 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 688              	.LVL85:
+ 689              		.loc 1 244 9 discriminator 1 view .LVU168
+ 690              		.loc 1 244 9 discriminator 1 view .LVU169
+ 691 00d8 1B4A     		ldr	r2, .L33+4
+ 692 00da 04EB4403 		add	r3, r4, r4, lsl #1
+ 693 00de D118     		adds	r1, r2, r3
+ 694 00e0 4E78     		ldrb	r6, [r1, #1]	@ zero_extendqisi2
+ 695 00e2 D75C     		ldrb	r7, [r2, r3]	@ zero_extendqisi2
+ 696 00e4 3146     		mov	r1, r6
+ 697 00e6 3846     		mov	r0, r7
+ 698 00e8 FFF7FEFF 		bl	BMI088_write_single_reg
+ 699              	.LVL86:
+ 700              		.loc 1 244 9 discriminator 2 view .LVU170
+ 701 00ec 0122     		movs	r2, #1
+ 702 00ee 1146     		mov	r1, r2
+ 703 00f0 2846     		mov	r0, r5
+ 704 00f2 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 705              	.LVL87:
+ 706              		.loc 1 244 9 discriminator 3 view .LVU171
+ 707              		.loc 1 244 141 discriminator 3 view .LVU172
+ 245:bsp/devices/Src/bsp_bmi088.c ****         BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 708              		.loc 1 245 9 view .LVU173
+ 709 00f6 9620     		movs	r0, #150
+ 710 00f8 FFF7FEFF 		bl	BMI088_delay_us
+ 711              	.LVL88:
+ 246:bsp/devices/Src/bsp_bmi088.c **** 
+ 247:bsp/devices/Src/bsp_bmi088.c ****         BMI088_gyro_read_single_reg(write_BMI088_gyro_reg_data_error[write_reg_num][0], res);
+ 712              		.loc 1 247 9 view .LVU174
+ 713 00fc 0022     		movs	r2, #0
+ 714 00fe 0121     		movs	r1, #1
+ 715 0100 2846     		mov	r0, r5
+ 716 0102 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 717              	.LVL89:
+ 718              		.loc 1 247 9 discriminator 1 view .LVU175
+ 719              		.loc 1 247 9 discriminator 1 view .LVU176
+ 720 0106 0DF10701 		add	r1, sp, #7
+ 721 010a 3846     		mov	r0, r7
+ 722 010c FFF7FEFF 		bl	BMI088_read_single_reg
+ 723              	.LVL90:
+ 724              		.loc 1 247 9 discriminator 2 view .LVU177
+ 725 0110 0122     		movs	r2, #1
+ 726 0112 1146     		mov	r1, r2
+ 727 0114 2846     		mov	r0, r5
+ 728 0116 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ARM GAS  /tmp/ccL25HbL.s 			page 18
+
+
+ 729              	.LVL91:
+ 730              		.loc 1 247 9 discriminator 3 view .LVU178
+ 731              		.loc 1 247 93 discriminator 3 view .LVU179
+ 248:bsp/devices/Src/bsp_bmi088.c ****         BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 732              		.loc 1 248 9 view .LVU180
+ 733 011a 9620     		movs	r0, #150
+ 734 011c FFF7FEFF 		bl	BMI088_delay_us
+ 735              	.LVL92:
+ 249:bsp/devices/Src/bsp_bmi088.c **** 
+ 250:bsp/devices/Src/bsp_bmi088.c ****         if (res != write_BMI088_gyro_reg_data_error[write_reg_num][1])
+ 736              		.loc 1 250 9 view .LVU181
+ 737              		.loc 1 250 17 is_stmt 0 view .LVU182
+ 738 0120 9DF80730 		ldrb	r3, [sp, #7]	@ zero_extendqisi2
+ 739              		.loc 1 250 12 view .LVU183
+ 740 0124 9E42     		cmp	r6, r3
+ 741 0126 02D1     		bne	.L32
+ 241:bsp/devices/Src/bsp_bmi088.c ****     {
+ 742              		.loc 1 241 85 is_stmt 1 discriminator 2 view .LVU184
+ 743 0128 0134     		adds	r4, r4, #1
+ 744              	.LVL93:
+ 241:bsp/devices/Src/bsp_bmi088.c ****     {
+ 745              		.loc 1 241 85 is_stmt 0 discriminator 2 view .LVU185
+ 746 012a E4B2     		uxtb	r4, r4
+ 747              	.LVL94:
+ 241:bsp/devices/Src/bsp_bmi088.c ****     {
+ 748              		.loc 1 241 85 discriminator 2 view .LVU186
+ 749 012c CCE7     		b	.L26
+ 750              	.L32:
+ 251:bsp/devices/Src/bsp_bmi088.c ****         {
+ 252:bsp/devices/Src/bsp_bmi088.c ****             return write_BMI088_gyro_reg_data_error[write_reg_num][2];
+ 751              		.loc 1 252 13 is_stmt 1 view .LVU187
+ 752              		.loc 1 252 67 is_stmt 0 view .LVU188
+ 753 012e 04EB4404 		add	r4, r4, r4, lsl #1
+ 754              	.LVL95:
+ 755              		.loc 1 252 67 view .LVU189
+ 756 0132 054B     		ldr	r3, .L33+4
+ 757 0134 2344     		add	r3, r3, r4
+ 758 0136 9878     		ldrb	r0, [r3, #2]	@ zero_extendqisi2
+ 759 0138 00E0     		b	.L25
+ 760              	.LVL96:
+ 761              	.L31:
+ 253:bsp/devices/Src/bsp_bmi088.c ****         }
+ 254:bsp/devices/Src/bsp_bmi088.c ****     }
+ 255:bsp/devices/Src/bsp_bmi088.c **** 
+ 256:bsp/devices/Src/bsp_bmi088.c ****     return BMI088_NO_ERROR;
+ 762              		.loc 1 256 12 view .LVU190
+ 763 013a 0020     		movs	r0, #0
+ 764              	.LVL97:
+ 765              	.L25:
+ 257:bsp/devices/Src/bsp_bmi088.c **** }
+ 766              		.loc 1 257 1 view .LVU191
+ 767 013c 03B0     		add	sp, sp, #12
+ 768              	.LCFI12:
+ 769              		.cfi_remember_state
+ 770              		.cfi_def_cfa_offset 20
+ 771              		@ sp needed
+ 772 013e F0BD     		pop	{r4, r5, r6, r7, pc}
+ARM GAS  /tmp/ccL25HbL.s 			page 19
+
+
+ 773              	.LVL98:
+ 774              	.L29:
+ 775              	.LCFI13:
+ 776              		.cfi_restore_state
+ 237:bsp/devices/Src/bsp_bmi088.c ****     }
+ 777              		.loc 1 237 16 view .LVU192
+ 778 0140 FF20     		movs	r0, #255
+ 779 0142 FBE7     		b	.L25
+ 780              	.L34:
+ 781              		.align	2
+ 782              	.L33:
+ 783 0144 00040240 		.word	1073873920
+ 784 0148 00000000 		.word	write_BMI088_gyro_reg_data_error
+ 785              		.cfi_endproc
+ 786              	.LFE139:
+ 788              		.section	.text.bmi088_accel_self_test,"ax",%progbits
+ 789              		.align	1
+ 790              		.global	bmi088_accel_self_test
+ 791              		.syntax unified
+ 792              		.thumb
+ 793              		.thumb_func
+ 795              	bmi088_accel_self_test:
+ 796              	.LFB140:
+ 258:bsp/devices/Src/bsp_bmi088.c **** 
+ 259:bsp/devices/Src/bsp_bmi088.c **** //
+ 260:bsp/devices/Src/bsp_bmi088.c **** bool_t bmi088_accel_self_test(void)
+ 261:bsp/devices/Src/bsp_bmi088.c **** {
+ 797              		.loc 1 261 1 is_stmt 1 view -0
+ 798              		.cfi_startproc
+ 799              		@ args = 0, pretend = 0, frame = 24
+ 800              		@ frame_needed = 0, uses_anonymous_args = 0
+ 801 0000 2DE9F041 		push	{r4, r5, r6, r7, r8, lr}
+ 802              	.LCFI14:
+ 803              		.cfi_def_cfa_offset 24
+ 804              		.cfi_offset 4, -24
+ 805              		.cfi_offset 5, -20
+ 806              		.cfi_offset 6, -16
+ 807              		.cfi_offset 7, -12
+ 808              		.cfi_offset 8, -8
+ 809              		.cfi_offset 14, -4
+ 810 0004 86B0     		sub	sp, sp, #24
+ 811              	.LCFI15:
+ 812              		.cfi_def_cfa_offset 48
+ 262:bsp/devices/Src/bsp_bmi088.c **** 
+ 263:bsp/devices/Src/bsp_bmi088.c ****     int16_t self_test_accel[2][3];
+ 813              		.loc 1 263 5 view .LVU194
+ 264:bsp/devices/Src/bsp_bmi088.c **** 
+ 265:bsp/devices/Src/bsp_bmi088.c ****     uint8_t buf[6] = {0, 0, 0, 0, 0, 0};
+ 814              		.loc 1 265 5 view .LVU195
+ 815              		.loc 1 265 13 is_stmt 0 view .LVU196
+ 816 0006 0025     		movs	r5, #0
+ 817 0008 0195     		str	r5, [sp, #4]
+ 818 000a ADF80850 		strh	r5, [sp, #8]	@ movhi
+ 266:bsp/devices/Src/bsp_bmi088.c ****     volatile uint8_t res = 0;
+ 819              		.loc 1 266 5 is_stmt 1 view .LVU197
+ 820              		.loc 1 266 22 is_stmt 0 view .LVU198
+ 821 000e 8DF80350 		strb	r5, [sp, #3]
+ARM GAS  /tmp/ccL25HbL.s 			page 20
+
+
+ 267:bsp/devices/Src/bsp_bmi088.c **** 
+ 268:bsp/devices/Src/bsp_bmi088.c ****     uint8_t write_reg_num = 0;
+ 822              		.loc 1 268 5 is_stmt 1 view .LVU199
+ 823              	.LVL99:
+ 269:bsp/devices/Src/bsp_bmi088.c **** 
+ 270:bsp/devices/Src/bsp_bmi088.c ****     static const uint8_t write_BMI088_ACCEL_self_test_Reg_Data_Error[6][3] =
+ 824              		.loc 1 270 5 view .LVU200
+ 271:bsp/devices/Src/bsp_bmi088.c ****         {
+ 272:bsp/devices/Src/bsp_bmi088.c ****             {BMI088_ACC_CONF, BMI088_ACC_NORMAL | BMI088_ACC_1600_HZ | BMI088_ACC_CONF_MUST_Set, BM
+ 273:bsp/devices/Src/bsp_bmi088.c ****             {BMI088_ACC_PWR_CTRL, BMI088_ACC_ENABLE_ACC_ON, BMI088_ACC_PWR_CTRL_ERROR},
+ 274:bsp/devices/Src/bsp_bmi088.c ****             {BMI088_ACC_RANGE, BMI088_ACC_RANGE_24G, BMI088_ACC_RANGE_ERROR},
+ 275:bsp/devices/Src/bsp_bmi088.c ****             {BMI088_ACC_PWR_CONF, BMI088_ACC_PWR_ACTIVE_MODE, BMI088_ACC_PWR_CONF_ERROR},
+ 276:bsp/devices/Src/bsp_bmi088.c ****             {BMI088_ACC_SELF_TEST, BMI088_ACC_SELF_TEST_POSITIVE_SIGNAL, BMI088_ACC_PWR_CONF_ERROR}
+ 277:bsp/devices/Src/bsp_bmi088.c ****             {BMI088_ACC_SELF_TEST, BMI088_ACC_SELF_TEST_NEGATIVE_SIGNAL, BMI088_ACC_PWR_CONF_ERROR}
+ 278:bsp/devices/Src/bsp_bmi088.c **** 
+ 279:bsp/devices/Src/bsp_bmi088.c ****         };
+ 280:bsp/devices/Src/bsp_bmi088.c **** 
+ 281:bsp/devices/Src/bsp_bmi088.c ****     // check commiunication is normal
+ 282:bsp/devices/Src/bsp_bmi088.c ****     BMI088_accel_read_single_reg(BMI088_ACC_CHIP_ID, res);
+ 825              		.loc 1 282 5 view .LVU201
+ 826 0012 E44C     		ldr	r4, .L53
+ 827 0014 2A46     		mov	r2, r5
+ 828 0016 1021     		movs	r1, #16
+ 829 0018 2046     		mov	r0, r4
+ 830 001a FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 831              	.LVL100:
+ 832              		.loc 1 282 5 discriminator 1 view .LVU202
+ 833              		.loc 1 282 5 discriminator 1 view .LVU203
+ 834 001e 8020     		movs	r0, #128
+ 835 0020 FFF7FEFF 		bl	BMI088_read_write_byte
+ 836              	.LVL101:
+ 837              		.loc 1 282 5 discriminator 2 view .LVU204
+ 838 0024 5520     		movs	r0, #85
+ 839 0026 FFF7FEFF 		bl	BMI088_read_write_byte
+ 840              	.LVL102:
+ 841              		.loc 1 282 5 discriminator 3 view .LVU205
+ 842 002a 5520     		movs	r0, #85
+ 843 002c FFF7FEFF 		bl	BMI088_read_write_byte
+ 844              	.LVL103:
+ 845              		.loc 1 282 5 is_stmt 0 discriminator 4 view .LVU206
+ 846 0030 8DF80300 		strb	r0, [sp, #3]
+ 847              		.loc 1 282 5 is_stmt 1 discriminator 4 view .LVU207
+ 848 0034 0122     		movs	r2, #1
+ 849 0036 1021     		movs	r1, #16
+ 850 0038 2046     		mov	r0, r4
+ 851 003a FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 852              	.LVL104:
+ 853              		.loc 1 282 5 discriminator 5 view .LVU208
+ 854              		.loc 1 282 58 discriminator 5 view .LVU209
+ 283:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 855              		.loc 1 283 5 view .LVU210
+ 856 003e 9620     		movs	r0, #150
+ 857 0040 FFF7FEFF 		bl	BMI088_delay_us
+ 858              	.LVL105:
+ 284:bsp/devices/Src/bsp_bmi088.c ****     BMI088_accel_read_single_reg(BMI088_ACC_CHIP_ID, res);
+ 859              		.loc 1 284 5 view .LVU211
+ 860 0044 2A46     		mov	r2, r5
+ARM GAS  /tmp/ccL25HbL.s 			page 21
+
+
+ 861 0046 1021     		movs	r1, #16
+ 862 0048 2046     		mov	r0, r4
+ 863 004a FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 864              	.LVL106:
+ 865              		.loc 1 284 5 discriminator 1 view .LVU212
+ 866              		.loc 1 284 5 discriminator 1 view .LVU213
+ 867 004e 8020     		movs	r0, #128
+ 868 0050 FFF7FEFF 		bl	BMI088_read_write_byte
+ 869              	.LVL107:
+ 870              		.loc 1 284 5 discriminator 2 view .LVU214
+ 871 0054 5520     		movs	r0, #85
+ 872 0056 FFF7FEFF 		bl	BMI088_read_write_byte
+ 873              	.LVL108:
+ 874              		.loc 1 284 5 discriminator 3 view .LVU215
+ 875 005a 5520     		movs	r0, #85
+ 876 005c FFF7FEFF 		bl	BMI088_read_write_byte
+ 877              	.LVL109:
+ 878              		.loc 1 284 5 is_stmt 0 discriminator 4 view .LVU216
+ 879 0060 8DF80300 		strb	r0, [sp, #3]
+ 880              		.loc 1 284 5 is_stmt 1 discriminator 4 view .LVU217
+ 881 0064 0122     		movs	r2, #1
+ 882 0066 1021     		movs	r1, #16
+ 883 0068 2046     		mov	r0, r4
+ 884 006a FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 885              	.LVL110:
+ 886              		.loc 1 284 5 discriminator 5 view .LVU218
+ 887              		.loc 1 284 58 discriminator 5 view .LVU219
+ 285:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 888              		.loc 1 285 5 view .LVU220
+ 889 006e 9620     		movs	r0, #150
+ 890 0070 FFF7FEFF 		bl	BMI088_delay_us
+ 891              	.LVL111:
+ 286:bsp/devices/Src/bsp_bmi088.c **** 
+ 287:bsp/devices/Src/bsp_bmi088.c ****     // reset  bmi088 accel sensor and wait for > 50ms
+ 288:bsp/devices/Src/bsp_bmi088.c ****     BMI088_accel_write_single_reg(BMI088_ACC_SOFTRESET, BMI088_ACC_SOFTRESET_VALUE);
+ 892              		.loc 1 288 5 view .LVU221
+ 893 0074 2A46     		mov	r2, r5
+ 894 0076 1021     		movs	r1, #16
+ 895 0078 2046     		mov	r0, r4
+ 896 007a FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 897              	.LVL112:
+ 898              		.loc 1 288 5 discriminator 1 view .LVU222
+ 899              		.loc 1 288 5 discriminator 1 view .LVU223
+ 900 007e B621     		movs	r1, #182
+ 901 0080 7E20     		movs	r0, #126
+ 902 0082 FFF7FEFF 		bl	BMI088_write_single_reg
+ 903              	.LVL113:
+ 904              		.loc 1 288 5 discriminator 2 view .LVU224
+ 905 0086 0122     		movs	r2, #1
+ 906 0088 1021     		movs	r1, #16
+ 907 008a 2046     		mov	r0, r4
+ 908 008c FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 909              	.LVL114:
+ 910              		.loc 1 288 5 discriminator 3 view .LVU225
+ 911              		.loc 1 288 84 discriminator 3 view .LVU226
+ 289:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_ms(BMI088_LONG_DELAY_TIME);
+ 912              		.loc 1 289 5 view .LVU227
+ARM GAS  /tmp/ccL25HbL.s 			page 22
+
+
+ 913 0090 5020     		movs	r0, #80
+ 914 0092 FFF7FEFF 		bl	BMI088_delay_ms
+ 915              	.LVL115:
+ 290:bsp/devices/Src/bsp_bmi088.c **** 
+ 291:bsp/devices/Src/bsp_bmi088.c ****     // check commiunication is normal
+ 292:bsp/devices/Src/bsp_bmi088.c ****     BMI088_accel_read_single_reg(BMI088_ACC_CHIP_ID, res);
+ 916              		.loc 1 292 5 view .LVU228
+ 917 0096 2A46     		mov	r2, r5
+ 918 0098 1021     		movs	r1, #16
+ 919 009a 2046     		mov	r0, r4
+ 920 009c FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 921              	.LVL116:
+ 922              		.loc 1 292 5 discriminator 1 view .LVU229
+ 923              		.loc 1 292 5 discriminator 1 view .LVU230
+ 924 00a0 8020     		movs	r0, #128
+ 925 00a2 FFF7FEFF 		bl	BMI088_read_write_byte
+ 926              	.LVL117:
+ 927              		.loc 1 292 5 discriminator 2 view .LVU231
+ 928 00a6 5520     		movs	r0, #85
+ 929 00a8 FFF7FEFF 		bl	BMI088_read_write_byte
+ 930              	.LVL118:
+ 931              		.loc 1 292 5 discriminator 3 view .LVU232
+ 932 00ac 5520     		movs	r0, #85
+ 933 00ae FFF7FEFF 		bl	BMI088_read_write_byte
+ 934              	.LVL119:
+ 935              		.loc 1 292 5 is_stmt 0 discriminator 4 view .LVU233
+ 936 00b2 8DF80300 		strb	r0, [sp, #3]
+ 937              		.loc 1 292 5 is_stmt 1 discriminator 4 view .LVU234
+ 938 00b6 0122     		movs	r2, #1
+ 939 00b8 1021     		movs	r1, #16
+ 940 00ba 2046     		mov	r0, r4
+ 941 00bc FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 942              	.LVL120:
+ 943              		.loc 1 292 5 discriminator 5 view .LVU235
+ 944              		.loc 1 292 58 discriminator 5 view .LVU236
+ 293:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 945              		.loc 1 293 5 view .LVU237
+ 946 00c0 9620     		movs	r0, #150
+ 947 00c2 FFF7FEFF 		bl	BMI088_delay_us
+ 948              	.LVL121:
+ 294:bsp/devices/Src/bsp_bmi088.c ****     BMI088_accel_read_single_reg(BMI088_ACC_CHIP_ID, res);
+ 949              		.loc 1 294 5 view .LVU238
+ 950 00c6 2A46     		mov	r2, r5
+ 951 00c8 1021     		movs	r1, #16
+ 952 00ca 2046     		mov	r0, r4
+ 953 00cc FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 954              	.LVL122:
+ 955              		.loc 1 294 5 discriminator 1 view .LVU239
+ 956              		.loc 1 294 5 discriminator 1 view .LVU240
+ 957 00d0 8020     		movs	r0, #128
+ 958 00d2 FFF7FEFF 		bl	BMI088_read_write_byte
+ 959              	.LVL123:
+ 960              		.loc 1 294 5 discriminator 2 view .LVU241
+ 961 00d6 5520     		movs	r0, #85
+ 962 00d8 FFF7FEFF 		bl	BMI088_read_write_byte
+ 963              	.LVL124:
+ 964              		.loc 1 294 5 discriminator 3 view .LVU242
+ARM GAS  /tmp/ccL25HbL.s 			page 23
+
+
+ 965 00dc 5520     		movs	r0, #85
+ 966 00de FFF7FEFF 		bl	BMI088_read_write_byte
+ 967              	.LVL125:
+ 968              		.loc 1 294 5 is_stmt 0 discriminator 4 view .LVU243
+ 969 00e2 8DF80300 		strb	r0, [sp, #3]
+ 970              		.loc 1 294 5 is_stmt 1 discriminator 4 view .LVU244
+ 971 00e6 0122     		movs	r2, #1
+ 972 00e8 1021     		movs	r1, #16
+ 973 00ea 2046     		mov	r0, r4
+ 974 00ec FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 975              	.LVL126:
+ 976              		.loc 1 294 5 discriminator 5 view .LVU245
+ 977              		.loc 1 294 58 discriminator 5 view .LVU246
+ 295:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 978              		.loc 1 295 5 view .LVU247
+ 979 00f0 9620     		movs	r0, #150
+ 980 00f2 FFF7FEFF 		bl	BMI088_delay_us
+ 981              	.LVL127:
+ 296:bsp/devices/Src/bsp_bmi088.c **** 
+ 297:bsp/devices/Src/bsp_bmi088.c ****     if (res != BMI088_ACC_CHIP_ID_VALUE)
+ 982              		.loc 1 297 5 view .LVU248
+ 983              		.loc 1 297 13 is_stmt 0 view .LVU249
+ 984 00f6 9DF80330 		ldrb	r3, [sp, #3]	@ zero_extendqisi2
+ 985 00fa DBB2     		uxtb	r3, r3
+ 986              		.loc 1 297 8 view .LVU250
+ 987 00fc 1E2B     		cmp	r3, #30
+ 988 00fe 40F05581 		bne	.L43
+ 298:bsp/devices/Src/bsp_bmi088.c ****     {
+ 299:bsp/devices/Src/bsp_bmi088.c ****         return BMI088_NO_SENSOR;
+ 300:bsp/devices/Src/bsp_bmi088.c ****     }
+ 301:bsp/devices/Src/bsp_bmi088.c **** 
+ 302:bsp/devices/Src/bsp_bmi088.c ****     // set the accel register
+ 303:bsp/devices/Src/bsp_bmi088.c ****     for (write_reg_num = 0; write_reg_num < 4; write_reg_num++)
+ 989              		.loc 1 303 24 view .LVU251
+ 990 0102 2C46     		mov	r4, r5
+ 991              	.LVL128:
+ 992              	.L37:
+ 993              		.loc 1 303 43 is_stmt 1 discriminator 1 view .LVU252
+ 994 0104 032C     		cmp	r4, #3
+ 995 0106 41D8     		bhi	.L49
+ 304:bsp/devices/Src/bsp_bmi088.c ****     {
+ 305:bsp/devices/Src/bsp_bmi088.c **** 
+ 306:bsp/devices/Src/bsp_bmi088.c ****         BMI088_accel_write_single_reg(write_BMI088_ACCEL_self_test_Reg_Data_Error[write_reg_num][0]
+ 996              		.loc 1 306 9 view .LVU253
+ 997 0108 A64D     		ldr	r5, .L53
+ 998 010a 0022     		movs	r2, #0
+ 999 010c 1021     		movs	r1, #16
+ 1000 010e 2846     		mov	r0, r5
+ 1001 0110 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1002              	.LVL129:
+ 1003              		.loc 1 306 9 discriminator 1 view .LVU254
+ 1004              		.loc 1 306 9 discriminator 1 view .LVU255
+ 1005 0114 A44A     		ldr	r2, .L53+4
+ 1006 0116 04EB4403 		add	r3, r4, r4, lsl #1
+ 1007 011a D118     		adds	r1, r2, r3
+ 1008 011c D75C     		ldrb	r7, [r2, r3]	@ zero_extendqisi2
+ 1009 011e 4E78     		ldrb	r6, [r1, #1]	@ zero_extendqisi2
+ARM GAS  /tmp/ccL25HbL.s 			page 24
+
+
+ 1010 0120 3146     		mov	r1, r6
+ 1011 0122 3846     		mov	r0, r7
+ 1012 0124 FFF7FEFF 		bl	BMI088_write_single_reg
+ 1013              	.LVL130:
+ 1014              		.loc 1 306 9 discriminator 2 view .LVU256
+ 1015 0128 0122     		movs	r2, #1
+ 1016 012a 1021     		movs	r1, #16
+ 1017 012c 2846     		mov	r0, r5
+ 1018 012e FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1019              	.LVL131:
+ 1020              		.loc 1 306 9 discriminator 3 view .LVU257
+ 1021              		.loc 1 306 164 discriminator 3 view .LVU258
+ 307:bsp/devices/Src/bsp_bmi088.c ****         BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 1022              		.loc 1 307 9 view .LVU259
+ 1023 0132 9620     		movs	r0, #150
+ 1024 0134 FFF7FEFF 		bl	BMI088_delay_us
+ 1025              	.LVL132:
+ 308:bsp/devices/Src/bsp_bmi088.c **** 
+ 309:bsp/devices/Src/bsp_bmi088.c ****         BMI088_accel_read_single_reg(write_BMI088_ACCEL_self_test_Reg_Data_Error[write_reg_num][0],
+ 1026              		.loc 1 309 9 view .LVU260
+ 1027 0138 0022     		movs	r2, #0
+ 1028 013a 1021     		movs	r1, #16
+ 1029 013c 2846     		mov	r0, r5
+ 1030 013e FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1031              	.LVL133:
+ 1032              		.loc 1 309 9 discriminator 1 view .LVU261
+ 1033              		.loc 1 309 9 discriminator 1 view .LVU262
+ 1034 0142 47F08000 		orr	r0, r7, #128
+ 1035 0146 FFF7FEFF 		bl	BMI088_read_write_byte
+ 1036              	.LVL134:
+ 1037              		.loc 1 309 9 discriminator 2 view .LVU263
+ 1038 014a 5520     		movs	r0, #85
+ 1039 014c FFF7FEFF 		bl	BMI088_read_write_byte
+ 1040              	.LVL135:
+ 1041              		.loc 1 309 9 discriminator 3 view .LVU264
+ 1042 0150 5520     		movs	r0, #85
+ 1043 0152 FFF7FEFF 		bl	BMI088_read_write_byte
+ 1044              	.LVL136:
+ 1045              		.loc 1 309 9 is_stmt 0 discriminator 4 view .LVU265
+ 1046 0156 8DF80300 		strb	r0, [sp, #3]
+ 1047              		.loc 1 309 9 is_stmt 1 discriminator 4 view .LVU266
+ 1048 015a 0122     		movs	r2, #1
+ 1049 015c 1021     		movs	r1, #16
+ 1050 015e 2846     		mov	r0, r5
+ 1051 0160 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1052              	.LVL137:
+ 1053              		.loc 1 309 9 discriminator 5 view .LVU267
+ 1054              		.loc 1 309 105 discriminator 5 view .LVU268
+ 310:bsp/devices/Src/bsp_bmi088.c ****         BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 1055              		.loc 1 310 9 view .LVU269
+ 1056 0164 9620     		movs	r0, #150
+ 1057 0166 FFF7FEFF 		bl	BMI088_delay_us
+ 1058              	.LVL138:
+ 311:bsp/devices/Src/bsp_bmi088.c **** 
+ 312:bsp/devices/Src/bsp_bmi088.c ****         if (res != write_BMI088_ACCEL_self_test_Reg_Data_Error[write_reg_num][1])
+ 1059              		.loc 1 312 9 view .LVU270
+ 1060              		.loc 1 312 17 is_stmt 0 view .LVU271
+ARM GAS  /tmp/ccL25HbL.s 			page 25
+
+
+ 1061 016a 9DF80330 		ldrb	r3, [sp, #3]	@ zero_extendqisi2
+ 1062 016e DBB2     		uxtb	r3, r3
+ 1063              		.loc 1 312 12 view .LVU272
+ 1064 0170 9E42     		cmp	r6, r3
+ 1065 0172 05D1     		bne	.L50
+ 313:bsp/devices/Src/bsp_bmi088.c ****         {
+ 314:bsp/devices/Src/bsp_bmi088.c ****             return write_BMI088_ACCEL_self_test_Reg_Data_Error[write_reg_num][2];
+ 315:bsp/devices/Src/bsp_bmi088.c ****         }
+ 316:bsp/devices/Src/bsp_bmi088.c ****         // accel conf and accel range  . the two register set need wait for > 50ms
+ 317:bsp/devices/Src/bsp_bmi088.c ****         BMI088_delay_ms(BMI088_LONG_DELAY_TIME);
+ 1066              		.loc 1 317 9 is_stmt 1 view .LVU273
+ 1067 0174 5020     		movs	r0, #80
+ 1068 0176 FFF7FEFF 		bl	BMI088_delay_ms
+ 1069              	.LVL139:
+ 303:bsp/devices/Src/bsp_bmi088.c ****     {
+ 1070              		.loc 1 303 61 discriminator 2 view .LVU274
+ 1071 017a 0134     		adds	r4, r4, #1
+ 1072              	.LVL140:
+ 303:bsp/devices/Src/bsp_bmi088.c ****     {
+ 1073              		.loc 1 303 61 is_stmt 0 discriminator 2 view .LVU275
+ 1074 017c E4B2     		uxtb	r4, r4
+ 1075              	.LVL141:
+ 303:bsp/devices/Src/bsp_bmi088.c ****     {
+ 1076              		.loc 1 303 61 discriminator 2 view .LVU276
+ 1077 017e C1E7     		b	.L37
+ 1078              	.L50:
+ 314:bsp/devices/Src/bsp_bmi088.c ****         }
+ 1079              		.loc 1 314 13 is_stmt 1 view .LVU277
+ 314:bsp/devices/Src/bsp_bmi088.c ****         }
+ 1080              		.loc 1 314 78 is_stmt 0 view .LVU278
+ 1081 0180 04EB4404 		add	r4, r4, r4, lsl #1
+ 1082              	.LVL142:
+ 314:bsp/devices/Src/bsp_bmi088.c ****         }
+ 1083              		.loc 1 314 78 view .LVU279
+ 1084 0184 884B     		ldr	r3, .L53+4
+ 1085 0186 2344     		add	r3, r3, r4
+ 1086 0188 9C78     		ldrb	r4, [r3, #2]	@ zero_extendqisi2
+ 1087 018a 10E1     		b	.L36
+ 1088              	.LVL143:
+ 1089              	.L49:
+ 318:bsp/devices/Src/bsp_bmi088.c ****     }
+ 319:bsp/devices/Src/bsp_bmi088.c **** 
+ 320:bsp/devices/Src/bsp_bmi088.c ****     // self test include postive and negative
+ 321:bsp/devices/Src/bsp_bmi088.c ****     for (write_reg_num = 0; write_reg_num < 2; write_reg_num++)
+ 1090              		.loc 1 321 24 view .LVU280
+ 1091 018c 0024     		movs	r4, #0
+ 1092              	.LVL144:
+ 1093              	.L40:
+ 1094              		.loc 1 321 43 is_stmt 1 discriminator 1 view .LVU281
+ 1095 018e 012C     		cmp	r4, #1
+ 1096 0190 7BD8     		bhi	.L51
+ 322:bsp/devices/Src/bsp_bmi088.c ****     {
+ 323:bsp/devices/Src/bsp_bmi088.c **** 
+ 324:bsp/devices/Src/bsp_bmi088.c ****         BMI088_accel_write_single_reg(write_BMI088_ACCEL_self_test_Reg_Data_Error[write_reg_num + 4
+ 1097              		.loc 1 324 9 view .LVU282
+ 1098 0192 844D     		ldr	r5, .L53
+ 1099 0194 0022     		movs	r2, #0
+ARM GAS  /tmp/ccL25HbL.s 			page 26
+
+
+ 1100 0196 1021     		movs	r1, #16
+ 1101 0198 2846     		mov	r0, r5
+ 1102 019a FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1103              	.LVL145:
+ 1104              		.loc 1 324 9 discriminator 1 view .LVU283
+ 1105              		.loc 1 324 9 discriminator 1 view .LVU284
+ 1106 019e 261D     		adds	r6, r4, #4
+ 1107 01a0 814A     		ldr	r2, .L53+4
+ 1108 01a2 06EB4603 		add	r3, r6, r6, lsl #1
+ 1109 01a6 D118     		adds	r1, r2, r3
+ 1110 01a8 12F80380 		ldrb	r8, [r2, r3]	@ zero_extendqisi2
+ 1111 01ac 4F78     		ldrb	r7, [r1, #1]	@ zero_extendqisi2
+ 1112 01ae 3946     		mov	r1, r7
+ 1113 01b0 4046     		mov	r0, r8
+ 1114 01b2 FFF7FEFF 		bl	BMI088_write_single_reg
+ 1115              	.LVL146:
+ 1116              		.loc 1 324 9 discriminator 2 view .LVU285
+ 1117 01b6 0122     		movs	r2, #1
+ 1118 01b8 1021     		movs	r1, #16
+ 1119 01ba 2846     		mov	r0, r5
+ 1120 01bc FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1121              	.LVL147:
+ 1122              		.loc 1 324 9 discriminator 3 view .LVU286
+ 1123              		.loc 1 324 172 discriminator 3 view .LVU287
+ 325:bsp/devices/Src/bsp_bmi088.c ****         BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 1124              		.loc 1 325 9 view .LVU288
+ 1125 01c0 9620     		movs	r0, #150
+ 1126 01c2 FFF7FEFF 		bl	BMI088_delay_us
+ 1127              	.LVL148:
+ 326:bsp/devices/Src/bsp_bmi088.c **** 
+ 327:bsp/devices/Src/bsp_bmi088.c ****         BMI088_accel_read_single_reg(write_BMI088_ACCEL_self_test_Reg_Data_Error[write_reg_num + 4]
+ 1128              		.loc 1 327 9 view .LVU289
+ 1129 01c6 0022     		movs	r2, #0
+ 1130 01c8 1021     		movs	r1, #16
+ 1131 01ca 2846     		mov	r0, r5
+ 1132 01cc FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1133              	.LVL149:
+ 1134              		.loc 1 327 9 discriminator 1 view .LVU290
+ 1135              		.loc 1 327 9 discriminator 1 view .LVU291
+ 1136 01d0 48F08000 		orr	r0, r8, #128
+ 1137 01d4 FFF7FEFF 		bl	BMI088_read_write_byte
+ 1138              	.LVL150:
+ 1139              		.loc 1 327 9 discriminator 2 view .LVU292
+ 1140 01d8 5520     		movs	r0, #85
+ 1141 01da FFF7FEFF 		bl	BMI088_read_write_byte
+ 1142              	.LVL151:
+ 1143              		.loc 1 327 9 discriminator 3 view .LVU293
+ 1144 01de 5520     		movs	r0, #85
+ 1145 01e0 FFF7FEFF 		bl	BMI088_read_write_byte
+ 1146              	.LVL152:
+ 1147              		.loc 1 327 9 is_stmt 0 discriminator 4 view .LVU294
+ 1148 01e4 8DF80300 		strb	r0, [sp, #3]
+ 1149              		.loc 1 327 9 is_stmt 1 discriminator 4 view .LVU295
+ 1150 01e8 0122     		movs	r2, #1
+ 1151 01ea 1021     		movs	r1, #16
+ 1152 01ec 2846     		mov	r0, r5
+ 1153 01ee FFF7FEFF 		bl	HAL_GPIO_WritePin
+ARM GAS  /tmp/ccL25HbL.s 			page 27
+
+
+ 1154              	.LVL153:
+ 1155              		.loc 1 327 9 discriminator 5 view .LVU296
+ 1156              		.loc 1 327 109 discriminator 5 view .LVU297
+ 328:bsp/devices/Src/bsp_bmi088.c ****         BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 1157              		.loc 1 328 9 view .LVU298
+ 1158 01f2 9620     		movs	r0, #150
+ 1159 01f4 FFF7FEFF 		bl	BMI088_delay_us
+ 1160              	.LVL154:
+ 329:bsp/devices/Src/bsp_bmi088.c **** 
+ 330:bsp/devices/Src/bsp_bmi088.c ****         if (res != write_BMI088_ACCEL_self_test_Reg_Data_Error[write_reg_num + 4][1])
+ 1161              		.loc 1 330 9 view .LVU299
+ 1162              		.loc 1 330 17 is_stmt 0 view .LVU300
+ 1163 01f8 9DF80330 		ldrb	r3, [sp, #3]	@ zero_extendqisi2
+ 1164 01fc DBB2     		uxtb	r3, r3
+ 1165              		.loc 1 330 12 view .LVU301
+ 1166 01fe 9F42     		cmp	r7, r3
+ 1167 0200 3DD1     		bne	.L52
+ 331:bsp/devices/Src/bsp_bmi088.c ****         {
+ 332:bsp/devices/Src/bsp_bmi088.c ****             return write_BMI088_ACCEL_self_test_Reg_Data_Error[write_reg_num + 4][2];
+ 333:bsp/devices/Src/bsp_bmi088.c ****         }
+ 334:bsp/devices/Src/bsp_bmi088.c ****         // accel conf and accel range  . the two register set need wait for > 50ms
+ 335:bsp/devices/Src/bsp_bmi088.c ****         BMI088_delay_ms(BMI088_LONG_DELAY_TIME);
+ 1168              		.loc 1 335 9 is_stmt 1 view .LVU302
+ 1169 0202 5020     		movs	r0, #80
+ 1170 0204 FFF7FEFF 		bl	BMI088_delay_ms
+ 1171              	.LVL155:
+ 336:bsp/devices/Src/bsp_bmi088.c **** 
+ 337:bsp/devices/Src/bsp_bmi088.c ****         // read response accel
+ 338:bsp/devices/Src/bsp_bmi088.c ****         BMI088_accel_read_muli_reg(BMI088_ACCEL_XOUT_L, buf, 6);
+ 1172              		.loc 1 338 9 view .LVU303
+ 1173 0208 664D     		ldr	r5, .L53
+ 1174 020a 0022     		movs	r2, #0
+ 1175 020c 1021     		movs	r1, #16
+ 1176 020e 2846     		mov	r0, r5
+ 1177 0210 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1178              	.LVL156:
+ 1179              		.loc 1 338 9 discriminator 1 view .LVU304
+ 1180              		.loc 1 338 9 discriminator 1 view .LVU305
+ 1181 0214 9220     		movs	r0, #146
+ 1182 0216 FFF7FEFF 		bl	BMI088_read_write_byte
+ 1183              	.LVL157:
+ 1184              		.loc 1 338 9 discriminator 2 view .LVU306
+ 1185 021a 0622     		movs	r2, #6
+ 1186 021c 01A9     		add	r1, sp, #4
+ 1187 021e 1220     		movs	r0, #18
+ 1188 0220 FFF7FEFF 		bl	BMI088_read_muli_reg
+ 1189              	.LVL158:
+ 1190              		.loc 1 338 9 discriminator 3 view .LVU307
+ 1191 0224 0122     		movs	r2, #1
+ 1192 0226 1021     		movs	r1, #16
+ 1193 0228 2846     		mov	r0, r5
+ 1194 022a FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1195              	.LVL159:
+ 1196              		.loc 1 338 9 discriminator 4 view .LVU308
+ 1197              		.loc 1 338 64 discriminator 4 view .LVU309
+ 339:bsp/devices/Src/bsp_bmi088.c **** 
+ 340:bsp/devices/Src/bsp_bmi088.c ****         self_test_accel[write_reg_num][0] = (int16_t)((buf[1]) << 8) | buf[0];
+ARM GAS  /tmp/ccL25HbL.s 			page 28
+
+
+ 1198              		.loc 1 340 9 view .LVU310
+ 1199              		.loc 1 340 59 is_stmt 0 view .LVU311
+ 1200 022e 9DF80530 		ldrb	r3, [sp, #5]	@ zero_extendqisi2
+ 1201              		.loc 1 340 45 view .LVU312
+ 1202 0232 1B02     		lsls	r3, r3, #8
+ 1203 0234 1BB2     		sxth	r3, r3
+ 1204              		.loc 1 340 75 view .LVU313
+ 1205 0236 9DF80420 		ldrb	r2, [sp, #4]	@ zero_extendqisi2
+ 1206              		.loc 1 340 70 view .LVU314
+ 1207 023a 1343     		orrs	r3, r3, r2
+ 1208              		.loc 1 340 43 view .LVU315
+ 1209 023c 04EB4402 		add	r2, r4, r4, lsl #1
+ 1210 0240 06A9     		add	r1, sp, #24
+ 1211 0242 01EB4202 		add	r2, r1, r2, lsl #1
+ 1212 0246 22F80C3C 		strh	r3, [r2, #-12]	@ movhi
+ 341:bsp/devices/Src/bsp_bmi088.c ****         self_test_accel[write_reg_num][1] = (int16_t)((buf[3]) << 8) | buf[2];
+ 1213              		.loc 1 341 9 is_stmt 1 view .LVU316
+ 1214              		.loc 1 341 59 is_stmt 0 view .LVU317
+ 1215 024a 9DF80730 		ldrb	r3, [sp, #7]	@ zero_extendqisi2
+ 1216              		.loc 1 341 45 view .LVU318
+ 1217 024e 1B02     		lsls	r3, r3, #8
+ 1218 0250 1BB2     		sxth	r3, r3
+ 1219              		.loc 1 341 75 view .LVU319
+ 1220 0252 9DF80610 		ldrb	r1, [sp, #6]	@ zero_extendqisi2
+ 1221              		.loc 1 341 70 view .LVU320
+ 1222 0256 0B43     		orrs	r3, r3, r1
+ 1223              		.loc 1 341 43 view .LVU321
+ 1224 0258 22F80A3C 		strh	r3, [r2, #-10]	@ movhi
+ 342:bsp/devices/Src/bsp_bmi088.c ****         self_test_accel[write_reg_num][2] = (int16_t)((buf[5]) << 8) | buf[4];
+ 1225              		.loc 1 342 9 is_stmt 1 view .LVU322
+ 1226              		.loc 1 342 59 is_stmt 0 view .LVU323
+ 1227 025c 9DF80930 		ldrb	r3, [sp, #9]	@ zero_extendqisi2
+ 1228              		.loc 1 342 45 view .LVU324
+ 1229 0260 1B02     		lsls	r3, r3, #8
+ 1230 0262 1BB2     		sxth	r3, r3
+ 1231              		.loc 1 342 75 view .LVU325
+ 1232 0264 9DF80820 		ldrb	r2, [sp, #8]	@ zero_extendqisi2
+ 1233              		.loc 1 342 70 view .LVU326
+ 1234 0268 1343     		orrs	r3, r3, r2
+ 1235              		.loc 1 342 43 view .LVU327
+ 1236 026a 04EB4402 		add	r2, r4, r4, lsl #1
+ 1237 026e 06A9     		add	r1, sp, #24
+ 1238 0270 01EB4202 		add	r2, r1, r2, lsl #1
+ 1239 0274 22F8083C 		strh	r3, [r2, #-8]	@ movhi
+ 321:bsp/devices/Src/bsp_bmi088.c ****     {
+ 1240              		.loc 1 321 61 is_stmt 1 discriminator 2 view .LVU328
+ 1241 0278 0134     		adds	r4, r4, #1
+ 1242              	.LVL160:
+ 321:bsp/devices/Src/bsp_bmi088.c ****     {
+ 1243              		.loc 1 321 61 is_stmt 0 discriminator 2 view .LVU329
+ 1244 027a E4B2     		uxtb	r4, r4
+ 1245              	.LVL161:
+ 321:bsp/devices/Src/bsp_bmi088.c ****     {
+ 1246              		.loc 1 321 61 discriminator 2 view .LVU330
+ 1247 027c 87E7     		b	.L40
+ 1248              	.L52:
+ 332:bsp/devices/Src/bsp_bmi088.c ****         }
+ARM GAS  /tmp/ccL25HbL.s 			page 29
+
+
+ 1249              		.loc 1 332 13 is_stmt 1 view .LVU331
+ 332:bsp/devices/Src/bsp_bmi088.c ****         }
+ 1250              		.loc 1 332 82 is_stmt 0 view .LVU332
+ 1251 027e 06EB4606 		add	r6, r6, r6, lsl #1
+ 1252 0282 494B     		ldr	r3, .L53+4
+ 1253 0284 3344     		add	r3, r3, r6
+ 1254 0286 9C78     		ldrb	r4, [r3, #2]	@ zero_extendqisi2
+ 1255              	.LVL162:
+ 332:bsp/devices/Src/bsp_bmi088.c ****         }
+ 1256              		.loc 1 332 82 view .LVU333
+ 1257 0288 91E0     		b	.L36
+ 1258              	.LVL163:
+ 1259              	.L51:
+ 343:bsp/devices/Src/bsp_bmi088.c ****     }
+ 344:bsp/devices/Src/bsp_bmi088.c **** 
+ 345:bsp/devices/Src/bsp_bmi088.c ****     // set self test off
+ 346:bsp/devices/Src/bsp_bmi088.c ****     BMI088_accel_write_single_reg(BMI088_ACC_SELF_TEST, BMI088_ACC_SELF_TEST_OFF);
+ 1260              		.loc 1 346 5 is_stmt 1 view .LVU334
+ 1261 028a 464C     		ldr	r4, .L53
+ 1262              	.LVL164:
+ 1263              		.loc 1 346 5 is_stmt 0 view .LVU335
+ 1264 028c 0022     		movs	r2, #0
+ 1265 028e 1021     		movs	r1, #16
+ 1266 0290 2046     		mov	r0, r4
+ 1267 0292 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1268              	.LVL165:
+ 1269              		.loc 1 346 5 is_stmt 1 discriminator 1 view .LVU336
+ 1270              		.loc 1 346 5 discriminator 1 view .LVU337
+ 1271 0296 0021     		movs	r1, #0
+ 1272 0298 6D20     		movs	r0, #109
+ 1273 029a FFF7FEFF 		bl	BMI088_write_single_reg
+ 1274              	.LVL166:
+ 1275              		.loc 1 346 5 discriminator 2 view .LVU338
+ 1276 029e 0122     		movs	r2, #1
+ 1277 02a0 1021     		movs	r1, #16
+ 1278 02a2 2046     		mov	r0, r4
+ 1279 02a4 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1280              	.LVL167:
+ 1281              		.loc 1 346 5 discriminator 3 view .LVU339
+ 1282              		.loc 1 346 82 discriminator 3 view .LVU340
+ 347:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 1283              		.loc 1 347 5 view .LVU341
+ 1284 02a8 9620     		movs	r0, #150
+ 1285 02aa FFF7FEFF 		bl	BMI088_delay_us
+ 1286              	.LVL168:
+ 348:bsp/devices/Src/bsp_bmi088.c ****     BMI088_accel_read_single_reg(BMI088_ACC_SELF_TEST, res);
+ 1287              		.loc 1 348 5 view .LVU342
+ 1288 02ae 0022     		movs	r2, #0
+ 1289 02b0 1021     		movs	r1, #16
+ 1290 02b2 2046     		mov	r0, r4
+ 1291 02b4 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1292              	.LVL169:
+ 1293              		.loc 1 348 5 discriminator 1 view .LVU343
+ 1294              		.loc 1 348 5 discriminator 1 view .LVU344
+ 1295 02b8 ED20     		movs	r0, #237
+ 1296 02ba FFF7FEFF 		bl	BMI088_read_write_byte
+ 1297              	.LVL170:
+ARM GAS  /tmp/ccL25HbL.s 			page 30
+
+
+ 1298              		.loc 1 348 5 discriminator 2 view .LVU345
+ 1299 02be 5520     		movs	r0, #85
+ 1300 02c0 FFF7FEFF 		bl	BMI088_read_write_byte
+ 1301              	.LVL171:
+ 1302              		.loc 1 348 5 discriminator 3 view .LVU346
+ 1303 02c4 5520     		movs	r0, #85
+ 1304 02c6 FFF7FEFF 		bl	BMI088_read_write_byte
+ 1305              	.LVL172:
+ 1306              		.loc 1 348 5 is_stmt 0 discriminator 4 view .LVU347
+ 1307 02ca 8DF80300 		strb	r0, [sp, #3]
+ 1308              		.loc 1 348 5 is_stmt 1 discriminator 4 view .LVU348
+ 1309 02ce 0122     		movs	r2, #1
+ 1310 02d0 1021     		movs	r1, #16
+ 1311 02d2 2046     		mov	r0, r4
+ 1312 02d4 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1313              	.LVL173:
+ 1314              		.loc 1 348 5 discriminator 5 view .LVU349
+ 1315              		.loc 1 348 60 discriminator 5 view .LVU350
+ 349:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 1316              		.loc 1 349 5 view .LVU351
+ 1317 02d8 9620     		movs	r0, #150
+ 1318 02da FFF7FEFF 		bl	BMI088_delay_us
+ 1319              	.LVL174:
+ 350:bsp/devices/Src/bsp_bmi088.c **** 
+ 351:bsp/devices/Src/bsp_bmi088.c ****     if (res != (BMI088_ACC_SELF_TEST_OFF))
+ 1320              		.loc 1 351 5 view .LVU352
+ 1321              		.loc 1 351 13 is_stmt 0 view .LVU353
+ 1322 02de 9DF80330 		ldrb	r3, [sp, #3]	@ zero_extendqisi2
+ 1323              		.loc 1 351 8 view .LVU354
+ 1324 02e2 03F0FF04 		and	r4, r3, #255
+ 1325 02e6 002B     		cmp	r3, #0
+ 1326 02e8 65D1     		bne	.L44
+ 352:bsp/devices/Src/bsp_bmi088.c ****     {
+ 353:bsp/devices/Src/bsp_bmi088.c ****         return BMI088_ACC_SELF_TEST_ERROR;
+ 354:bsp/devices/Src/bsp_bmi088.c ****     }
+ 355:bsp/devices/Src/bsp_bmi088.c **** 
+ 356:bsp/devices/Src/bsp_bmi088.c ****     // reset the accel sensor
+ 357:bsp/devices/Src/bsp_bmi088.c ****     BMI088_accel_write_single_reg(BMI088_ACC_SOFTRESET, BMI088_ACC_SOFTRESET_VALUE);
+ 1327              		.loc 1 357 5 is_stmt 1 view .LVU355
+ 1328 02ea 2E4D     		ldr	r5, .L53
+ 1329 02ec 0022     		movs	r2, #0
+ 1330 02ee 1021     		movs	r1, #16
+ 1331 02f0 2846     		mov	r0, r5
+ 1332 02f2 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1333              	.LVL175:
+ 1334              		.loc 1 357 5 discriminator 1 view .LVU356
+ 1335              		.loc 1 357 5 discriminator 1 view .LVU357
+ 1336 02f6 B621     		movs	r1, #182
+ 1337 02f8 7E20     		movs	r0, #126
+ 1338 02fa FFF7FEFF 		bl	BMI088_write_single_reg
+ 1339              	.LVL176:
+ 1340              		.loc 1 357 5 discriminator 2 view .LVU358
+ 1341 02fe 0122     		movs	r2, #1
+ 1342 0300 1021     		movs	r1, #16
+ 1343 0302 2846     		mov	r0, r5
+ 1344 0304 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1345              	.LVL177:
+ARM GAS  /tmp/ccL25HbL.s 			page 31
+
+
+ 1346              		.loc 1 357 5 discriminator 3 view .LVU359
+ 1347              		.loc 1 357 84 discriminator 3 view .LVU360
+ 358:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_ms(BMI088_LONG_DELAY_TIME);
+ 1348              		.loc 1 358 5 view .LVU361
+ 1349 0308 5020     		movs	r0, #80
+ 1350 030a FFF7FEFF 		bl	BMI088_delay_ms
+ 1351              	.LVL178:
+ 359:bsp/devices/Src/bsp_bmi088.c **** 
+ 360:bsp/devices/Src/bsp_bmi088.c ****     if ((self_test_accel[0][0] - self_test_accel[1][0] < 1365) || (self_test_accel[0][1] - self_tes
+ 1352              		.loc 1 360 5 view .LVU362
+ 1353              		.loc 1 360 28 is_stmt 0 view .LVU363
+ 1354 030e BDF90C30 		ldrsh	r3, [sp, #12]
+ 1355              		.loc 1 360 52 view .LVU364
+ 1356 0312 BDF91220 		ldrsh	r2, [sp, #18]
+ 1357              		.loc 1 360 32 view .LVU365
+ 1358 0316 9B1A     		subs	r3, r3, r2
+ 1359              		.loc 1 360 8 view .LVU366
+ 1360 0318 40F25452 		movw	r2, #1364
+ 1361 031c 9342     		cmp	r3, r2
+ 1362 031e 4CDD     		ble	.L45
+ 1363              		.loc 1 360 86 discriminator 1 view .LVU367
+ 1364 0320 BDF90E30 		ldrsh	r3, [sp, #14]
+ 1365              		.loc 1 360 110 discriminator 1 view .LVU368
+ 1366 0324 BDF91420 		ldrsh	r2, [sp, #20]
+ 1367              		.loc 1 360 90 discriminator 1 view .LVU369
+ 1368 0328 9B1A     		subs	r3, r3, r2
+ 1369              		.loc 1 360 64 discriminator 1 view .LVU370
+ 1370 032a 40F25452 		movw	r2, #1364
+ 1371 032e 9342     		cmp	r3, r2
+ 1372 0330 45DD     		ble	.L46
+ 1373              		.loc 1 360 144 discriminator 2 view .LVU371
+ 1374 0332 BDF91030 		ldrsh	r3, [sp, #16]
+ 1375              		.loc 1 360 168 discriminator 2 view .LVU372
+ 1376 0336 BDF91620 		ldrsh	r2, [sp, #22]
+ 1377              		.loc 1 360 148 discriminator 2 view .LVU373
+ 1378 033a 9B1A     		subs	r3, r3, r2
+ 1379              		.loc 1 360 122 discriminator 2 view .LVU374
+ 1380 033c B3F52A7F 		cmp	r3, #680
+ 1381 0340 3FDB     		blt	.L47
+ 361:bsp/devices/Src/bsp_bmi088.c ****     {
+ 362:bsp/devices/Src/bsp_bmi088.c ****         return BMI088_SELF_TEST_ACCEL_ERROR;
+ 363:bsp/devices/Src/bsp_bmi088.c ****     }
+ 364:bsp/devices/Src/bsp_bmi088.c **** 
+ 365:bsp/devices/Src/bsp_bmi088.c ****     BMI088_accel_read_single_reg(BMI088_ACC_CHIP_ID, res);
+ 1382              		.loc 1 365 5 is_stmt 1 view .LVU375
+ 1383 0342 0022     		movs	r2, #0
+ 1384 0344 1021     		movs	r1, #16
+ 1385 0346 2846     		mov	r0, r5
+ 1386 0348 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1387              	.LVL179:
+ 1388              		.loc 1 365 5 discriminator 1 view .LVU376
+ 1389              		.loc 1 365 5 discriminator 1 view .LVU377
+ 1390 034c 8020     		movs	r0, #128
+ 1391 034e FFF7FEFF 		bl	BMI088_read_write_byte
+ 1392              	.LVL180:
+ 1393              		.loc 1 365 5 discriminator 2 view .LVU378
+ 1394 0352 5520     		movs	r0, #85
+ARM GAS  /tmp/ccL25HbL.s 			page 32
+
+
+ 1395 0354 FFF7FEFF 		bl	BMI088_read_write_byte
+ 1396              	.LVL181:
+ 1397              		.loc 1 365 5 discriminator 3 view .LVU379
+ 1398 0358 5520     		movs	r0, #85
+ 1399 035a FFF7FEFF 		bl	BMI088_read_write_byte
+ 1400              	.LVL182:
+ 1401              		.loc 1 365 5 is_stmt 0 discriminator 4 view .LVU380
+ 1402 035e 8DF80300 		strb	r0, [sp, #3]
+ 1403              		.loc 1 365 5 is_stmt 1 discriminator 4 view .LVU381
+ 1404 0362 0122     		movs	r2, #1
+ 1405 0364 1021     		movs	r1, #16
+ 1406 0366 2846     		mov	r0, r5
+ 1407 0368 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1408              	.LVL183:
+ 1409              		.loc 1 365 5 discriminator 5 view .LVU382
+ 1410              		.loc 1 365 58 discriminator 5 view .LVU383
+ 366:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 1411              		.loc 1 366 5 view .LVU384
+ 1412 036c 9620     		movs	r0, #150
+ 1413 036e FFF7FEFF 		bl	BMI088_delay_us
+ 1414              	.LVL184:
+ 367:bsp/devices/Src/bsp_bmi088.c ****     BMI088_accel_read_single_reg(BMI088_ACC_CHIP_ID, res);
+ 1415              		.loc 1 367 5 view .LVU385
+ 1416 0372 0022     		movs	r2, #0
+ 1417 0374 1021     		movs	r1, #16
+ 1418 0376 2846     		mov	r0, r5
+ 1419 0378 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1420              	.LVL185:
+ 1421              		.loc 1 367 5 discriminator 1 view .LVU386
+ 1422              		.loc 1 367 5 discriminator 1 view .LVU387
+ 1423 037c 8020     		movs	r0, #128
+ 1424 037e FFF7FEFF 		bl	BMI088_read_write_byte
+ 1425              	.LVL186:
+ 1426              		.loc 1 367 5 discriminator 2 view .LVU388
+ 1427 0382 5520     		movs	r0, #85
+ 1428 0384 FFF7FEFF 		bl	BMI088_read_write_byte
+ 1429              	.LVL187:
+ 1430              		.loc 1 367 5 discriminator 3 view .LVU389
+ 1431 0388 5520     		movs	r0, #85
+ 1432 038a FFF7FEFF 		bl	BMI088_read_write_byte
+ 1433              	.LVL188:
+ 1434              		.loc 1 367 5 is_stmt 0 discriminator 4 view .LVU390
+ 1435 038e 8DF80300 		strb	r0, [sp, #3]
+ 1436              		.loc 1 367 5 is_stmt 1 discriminator 4 view .LVU391
+ 1437 0392 0122     		movs	r2, #1
+ 1438 0394 1021     		movs	r1, #16
+ 1439 0396 2846     		mov	r0, r5
+ 1440 0398 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1441              	.LVL189:
+ 1442              		.loc 1 367 5 discriminator 5 view .LVU392
+ 1443              		.loc 1 367 58 discriminator 5 view .LVU393
+ 368:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 1444              		.loc 1 368 5 view .LVU394
+ 1445 039c 9620     		movs	r0, #150
+ 1446 039e FFF7FEFF 		bl	BMI088_delay_us
+ 1447              	.LVL190:
+ 369:bsp/devices/Src/bsp_bmi088.c **** 
+ARM GAS  /tmp/ccL25HbL.s 			page 33
+
+
+ 370:bsp/devices/Src/bsp_bmi088.c ****     return BMI088_NO_ERROR;
+ 1448              		.loc 1 370 5 view .LVU395
+ 1449              		.loc 1 370 12 is_stmt 0 view .LVU396
+ 1450 03a2 04E0     		b	.L36
+ 1451              	.L54:
+ 1452              		.align	2
+ 1453              	.L53:
+ 1454 03a4 00000240 		.word	1073872896
+ 1455 03a8 00000000 		.word	write_BMI088_ACCEL_self_test_Reg_Data_Error.0
+ 1456              	.LVL191:
+ 1457              	.L43:
+ 299:bsp/devices/Src/bsp_bmi088.c ****     }
+ 1458              		.loc 1 299 16 view .LVU397
+ 1459 03ac FF24     		movs	r4, #255
+ 1460              	.LVL192:
+ 1461              	.L36:
+ 371:bsp/devices/Src/bsp_bmi088.c **** }
+ 1462              		.loc 1 371 1 view .LVU398
+ 1463 03ae 2046     		mov	r0, r4
+ 1464 03b0 06B0     		add	sp, sp, #24
+ 1465              	.LCFI16:
+ 1466              		.cfi_remember_state
+ 1467              		.cfi_def_cfa_offset 24
+ 1468              		@ sp needed
+ 1469 03b2 BDE8F081 		pop	{r4, r5, r6, r7, r8, pc}
+ 1470              	.LVL193:
+ 1471              	.L44:
+ 1472              	.LCFI17:
+ 1473              		.cfi_restore_state
+ 353:bsp/devices/Src/bsp_bmi088.c ****     }
+ 1474              		.loc 1 353 16 view .LVU399
+ 1475 03b6 0424     		movs	r4, #4
+ 1476 03b8 F9E7     		b	.L36
+ 1477              	.L45:
+ 362:bsp/devices/Src/bsp_bmi088.c ****     }
+ 1478              		.loc 1 362 16 view .LVU400
+ 1479 03ba 8024     		movs	r4, #128
+ 1480 03bc F7E7     		b	.L36
+ 1481              	.L46:
+ 1482 03be 8024     		movs	r4, #128
+ 1483 03c0 F5E7     		b	.L36
+ 1484              	.L47:
+ 1485 03c2 8024     		movs	r4, #128
+ 1486 03c4 F3E7     		b	.L36
+ 1487              		.cfi_endproc
+ 1488              	.LFE140:
+ 1490 03c6 00BF     		.section	.text.bmi088_gyro_self_test,"ax",%progbits
+ 1491              		.align	1
+ 1492              		.global	bmi088_gyro_self_test
+ 1493              		.syntax unified
+ 1494              		.thumb
+ 1495              		.thumb_func
+ 1497              	bmi088_gyro_self_test:
+ 1498              	.LFB141:
+ 372:bsp/devices/Src/bsp_bmi088.c **** bool_t bmi088_gyro_self_test(void)
+ 373:bsp/devices/Src/bsp_bmi088.c **** {
+ 1499              		.loc 1 373 1 is_stmt 1 view -0
+ARM GAS  /tmp/ccL25HbL.s 			page 34
+
+
+ 1500              		.cfi_startproc
+ 1501              		@ args = 0, pretend = 0, frame = 8
+ 1502              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1503 0000 30B5     		push	{r4, r5, lr}
+ 1504              	.LCFI18:
+ 1505              		.cfi_def_cfa_offset 12
+ 1506              		.cfi_offset 4, -12
+ 1507              		.cfi_offset 5, -8
+ 1508              		.cfi_offset 14, -4
+ 1509 0002 83B0     		sub	sp, sp, #12
+ 1510              	.LCFI19:
+ 1511              		.cfi_def_cfa_offset 24
+ 374:bsp/devices/Src/bsp_bmi088.c ****     uint8_t res = 0;
+ 1512              		.loc 1 374 5 view .LVU402
+ 1513              		.loc 1 374 13 is_stmt 0 view .LVU403
+ 1514 0004 0024     		movs	r4, #0
+ 1515 0006 8DF80740 		strb	r4, [sp, #7]
+ 375:bsp/devices/Src/bsp_bmi088.c ****     uint8_t retry = 0;
+ 1516              		.loc 1 375 5 is_stmt 1 view .LVU404
+ 1517              	.LVL194:
+ 376:bsp/devices/Src/bsp_bmi088.c ****     // check commiunication is normal
+ 377:bsp/devices/Src/bsp_bmi088.c ****     BMI088_gyro_read_single_reg(BMI088_GYRO_CHIP_ID, res);
+ 1518              		.loc 1 377 5 view .LVU405
+ 1519 000a 494D     		ldr	r5, .L63
+ 1520 000c 2246     		mov	r2, r4
+ 1521 000e 0121     		movs	r1, #1
+ 1522 0010 2846     		mov	r0, r5
+ 1523 0012 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1524              	.LVL195:
+ 1525              		.loc 1 377 5 discriminator 1 view .LVU406
+ 1526              		.loc 1 377 5 discriminator 1 view .LVU407
+ 1527 0016 0DF10701 		add	r1, sp, #7
+ 1528 001a 2046     		mov	r0, r4
+ 1529 001c FFF7FEFF 		bl	BMI088_read_single_reg
+ 1530              	.LVL196:
+ 1531              		.loc 1 377 5 discriminator 2 view .LVU408
+ 1532 0020 0122     		movs	r2, #1
+ 1533 0022 1146     		mov	r1, r2
+ 1534 0024 2846     		mov	r0, r5
+ 1535 0026 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1536              	.LVL197:
+ 1537              		.loc 1 377 5 discriminator 3 view .LVU409
+ 1538              		.loc 1 377 58 discriminator 3 view .LVU410
+ 378:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 1539              		.loc 1 378 5 view .LVU411
+ 1540 002a 9620     		movs	r0, #150
+ 1541 002c FFF7FEFF 		bl	BMI088_delay_us
+ 1542              	.LVL198:
+ 379:bsp/devices/Src/bsp_bmi088.c ****     BMI088_gyro_read_single_reg(BMI088_GYRO_CHIP_ID, res);
+ 1543              		.loc 1 379 5 view .LVU412
+ 1544 0030 2246     		mov	r2, r4
+ 1545 0032 0121     		movs	r1, #1
+ 1546 0034 2846     		mov	r0, r5
+ 1547 0036 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1548              	.LVL199:
+ 1549              		.loc 1 379 5 discriminator 1 view .LVU413
+ 1550              		.loc 1 379 5 discriminator 1 view .LVU414
+ARM GAS  /tmp/ccL25HbL.s 			page 35
+
+
+ 1551 003a 0DF10701 		add	r1, sp, #7
+ 1552 003e 2046     		mov	r0, r4
+ 1553 0040 FFF7FEFF 		bl	BMI088_read_single_reg
+ 1554              	.LVL200:
+ 1555              		.loc 1 379 5 discriminator 2 view .LVU415
+ 1556 0044 0122     		movs	r2, #1
+ 1557 0046 1146     		mov	r1, r2
+ 1558 0048 2846     		mov	r0, r5
+ 1559 004a FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1560              	.LVL201:
+ 1561              		.loc 1 379 5 discriminator 3 view .LVU416
+ 1562              		.loc 1 379 58 discriminator 3 view .LVU417
+ 380:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 1563              		.loc 1 380 5 view .LVU418
+ 1564 004e 9620     		movs	r0, #150
+ 1565 0050 FFF7FEFF 		bl	BMI088_delay_us
+ 1566              	.LVL202:
+ 381:bsp/devices/Src/bsp_bmi088.c ****     // reset the gyro sensor
+ 382:bsp/devices/Src/bsp_bmi088.c ****     BMI088_gyro_write_single_reg(BMI088_GYRO_SOFTRESET, BMI088_GYRO_SOFTRESET_VALUE);
+ 1567              		.loc 1 382 5 view .LVU419
+ 1568 0054 2246     		mov	r2, r4
+ 1569 0056 0121     		movs	r1, #1
+ 1570 0058 2846     		mov	r0, r5
+ 1571 005a FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1572              	.LVL203:
+ 1573              		.loc 1 382 5 discriminator 1 view .LVU420
+ 1574              		.loc 1 382 5 discriminator 1 view .LVU421
+ 1575 005e B621     		movs	r1, #182
+ 1576 0060 1420     		movs	r0, #20
+ 1577 0062 FFF7FEFF 		bl	BMI088_write_single_reg
+ 1578              	.LVL204:
+ 1579              		.loc 1 382 5 discriminator 2 view .LVU422
+ 1580 0066 0122     		movs	r2, #1
+ 1581 0068 1146     		mov	r1, r2
+ 1582 006a 2846     		mov	r0, r5
+ 1583 006c FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1584              	.LVL205:
+ 1585              		.loc 1 382 5 discriminator 3 view .LVU423
+ 1586              		.loc 1 382 85 discriminator 3 view .LVU424
+ 383:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_ms(BMI088_LONG_DELAY_TIME);
+ 1587              		.loc 1 383 5 view .LVU425
+ 1588 0070 5020     		movs	r0, #80
+ 1589 0072 FFF7FEFF 		bl	BMI088_delay_ms
+ 1590              	.LVL206:
+ 384:bsp/devices/Src/bsp_bmi088.c ****     // check commiunication is normal after reset
+ 385:bsp/devices/Src/bsp_bmi088.c ****     BMI088_gyro_read_single_reg(BMI088_GYRO_CHIP_ID, res);
+ 1591              		.loc 1 385 5 view .LVU426
+ 1592 0076 2246     		mov	r2, r4
+ 1593 0078 0121     		movs	r1, #1
+ 1594 007a 2846     		mov	r0, r5
+ 1595 007c FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1596              	.LVL207:
+ 1597              		.loc 1 385 5 discriminator 1 view .LVU427
+ 1598              		.loc 1 385 5 discriminator 1 view .LVU428
+ 1599 0080 0DF10701 		add	r1, sp, #7
+ 1600 0084 2046     		mov	r0, r4
+ 1601 0086 FFF7FEFF 		bl	BMI088_read_single_reg
+ARM GAS  /tmp/ccL25HbL.s 			page 36
+
+
+ 1602              	.LVL208:
+ 1603              		.loc 1 385 5 discriminator 2 view .LVU429
+ 1604 008a 0122     		movs	r2, #1
+ 1605 008c 1146     		mov	r1, r2
+ 1606 008e 2846     		mov	r0, r5
+ 1607 0090 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1608              	.LVL209:
+ 1609              		.loc 1 385 5 discriminator 3 view .LVU430
+ 1610              		.loc 1 385 58 discriminator 3 view .LVU431
+ 386:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 1611              		.loc 1 386 5 view .LVU432
+ 1612 0094 9620     		movs	r0, #150
+ 1613 0096 FFF7FEFF 		bl	BMI088_delay_us
+ 1614              	.LVL210:
+ 387:bsp/devices/Src/bsp_bmi088.c ****     BMI088_gyro_read_single_reg(BMI088_GYRO_CHIP_ID, res);
+ 1615              		.loc 1 387 5 view .LVU433
+ 1616 009a 2246     		mov	r2, r4
+ 1617 009c 0121     		movs	r1, #1
+ 1618 009e 2846     		mov	r0, r5
+ 1619 00a0 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1620              	.LVL211:
+ 1621              		.loc 1 387 5 discriminator 1 view .LVU434
+ 1622              		.loc 1 387 5 discriminator 1 view .LVU435
+ 1623 00a4 0DF10701 		add	r1, sp, #7
+ 1624 00a8 2046     		mov	r0, r4
+ 1625 00aa FFF7FEFF 		bl	BMI088_read_single_reg
+ 1626              	.LVL212:
+ 1627              		.loc 1 387 5 discriminator 2 view .LVU436
+ 1628 00ae 0122     		movs	r2, #1
+ 1629 00b0 1146     		mov	r1, r2
+ 1630 00b2 2846     		mov	r0, r5
+ 1631 00b4 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1632              	.LVL213:
+ 1633              		.loc 1 387 5 discriminator 3 view .LVU437
+ 1634              		.loc 1 387 58 discriminator 3 view .LVU438
+ 388:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 1635              		.loc 1 388 5 view .LVU439
+ 1636 00b8 9620     		movs	r0, #150
+ 1637 00ba FFF7FEFF 		bl	BMI088_delay_us
+ 1638              	.LVL214:
+ 389:bsp/devices/Src/bsp_bmi088.c **** 
+ 390:bsp/devices/Src/bsp_bmi088.c ****     BMI088_gyro_write_single_reg(BMI088_GYRO_SELF_TEST, BMI088_GYRO_TRIG_BIST);
+ 1639              		.loc 1 390 5 view .LVU440
+ 1640 00be 2246     		mov	r2, r4
+ 1641 00c0 0121     		movs	r1, #1
+ 1642 00c2 2846     		mov	r0, r5
+ 1643 00c4 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1644              	.LVL215:
+ 1645              		.loc 1 390 5 discriminator 1 view .LVU441
+ 1646              		.loc 1 390 5 discriminator 1 view .LVU442
+ 1647 00c8 0121     		movs	r1, #1
+ 1648 00ca 3C20     		movs	r0, #60
+ 1649 00cc FFF7FEFF 		bl	BMI088_write_single_reg
+ 1650              	.LVL216:
+ 1651              		.loc 1 390 5 discriminator 2 view .LVU443
+ 1652 00d0 0122     		movs	r2, #1
+ 1653 00d2 1146     		mov	r1, r2
+ARM GAS  /tmp/ccL25HbL.s 			page 37
+
+
+ 1654 00d4 2846     		mov	r0, r5
+ 1655 00d6 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1656              	.LVL217:
+ 1657              		.loc 1 390 5 discriminator 3 view .LVU444
+ 1658              		.loc 1 390 79 discriminator 3 view .LVU445
+ 391:bsp/devices/Src/bsp_bmi088.c ****     BMI088_delay_ms(BMI088_LONG_DELAY_TIME);
+ 1659              		.loc 1 391 5 view .LVU446
+ 1660 00da 5020     		movs	r0, #80
+ 1661 00dc FFF7FEFF 		bl	BMI088_delay_ms
+ 1662              	.LVL218:
+ 1663              	.L57:
+ 392:bsp/devices/Src/bsp_bmi088.c **** 
+ 393:bsp/devices/Src/bsp_bmi088.c ****     do
+ 1664              		.loc 1 393 5 view .LVU447
+ 394:bsp/devices/Src/bsp_bmi088.c ****     {
+ 395:bsp/devices/Src/bsp_bmi088.c **** 
+ 396:bsp/devices/Src/bsp_bmi088.c ****         BMI088_gyro_read_single_reg(BMI088_GYRO_SELF_TEST, res);
+ 1665              		.loc 1 396 9 view .LVU448
+ 1666 00e0 134D     		ldr	r5, .L63
+ 1667 00e2 0022     		movs	r2, #0
+ 1668 00e4 0121     		movs	r1, #1
+ 1669 00e6 2846     		mov	r0, r5
+ 1670 00e8 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1671              	.LVL219:
+ 1672              		.loc 1 396 9 discriminator 1 view .LVU449
+ 1673              		.loc 1 396 9 discriminator 1 view .LVU450
+ 1674 00ec 0DF10701 		add	r1, sp, #7
+ 1675 00f0 3C20     		movs	r0, #60
+ 1676 00f2 FFF7FEFF 		bl	BMI088_read_single_reg
+ 1677              	.LVL220:
+ 1678              		.loc 1 396 9 discriminator 2 view .LVU451
+ 1679 00f6 0122     		movs	r2, #1
+ 1680 00f8 1146     		mov	r1, r2
+ 1681 00fa 2846     		mov	r0, r5
+ 1682 00fc FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1683              	.LVL221:
+ 1684              		.loc 1 396 9 discriminator 3 view .LVU452
+ 1685              		.loc 1 396 64 discriminator 3 view .LVU453
+ 397:bsp/devices/Src/bsp_bmi088.c ****         BMI088_delay_us(BMI088_COM_WAIT_SENSOR_TIME);
+ 1686              		.loc 1 397 9 view .LVU454
+ 1687 0100 9620     		movs	r0, #150
+ 1688 0102 FFF7FEFF 		bl	BMI088_delay_us
+ 1689              	.LVL222:
+ 398:bsp/devices/Src/bsp_bmi088.c ****         retry++;
+ 1690              		.loc 1 398 9 view .LVU455
+ 1691              		.loc 1 398 14 is_stmt 0 view .LVU456
+ 1692 0106 0134     		adds	r4, r4, #1
+ 1693              	.LVL223:
+ 1694              		.loc 1 398 14 view .LVU457
+ 1695 0108 E4B2     		uxtb	r4, r4
+ 1696              	.LVL224:
+ 399:bsp/devices/Src/bsp_bmi088.c ****     } while (!(res & BMI088_GYRO_BIST_RDY) && retry < 10);
+ 1697              		.loc 1 399 44 is_stmt 1 discriminator 2 view .LVU458
+ 1698              		.loc 1 399 20 is_stmt 0 discriminator 2 view .LVU459
+ 1699 010a 9DF80700 		ldrb	r0, [sp, #7]	@ zero_extendqisi2
+ 1700              		.loc 1 399 44 discriminator 2 view .LVU460
+ 1701 010e 10F0020F 		tst	r0, #2
+ARM GAS  /tmp/ccL25HbL.s 			page 38
+
+
+ 1702 0112 01D1     		bne	.L56
+ 1703              		.loc 1 399 44 discriminator 1 view .LVU461
+ 1704 0114 092C     		cmp	r4, #9
+ 1705 0116 E3D9     		bls	.L57
+ 1706              	.L56:
+ 400:bsp/devices/Src/bsp_bmi088.c **** 
+ 401:bsp/devices/Src/bsp_bmi088.c ****     if (retry == 10)
+ 1707              		.loc 1 401 5 is_stmt 1 view .LVU462
+ 1708              		.loc 1 401 8 is_stmt 0 view .LVU463
+ 1709 0118 0A2C     		cmp	r4, #10
+ 1710 011a 04D0     		beq	.L59
+ 402:bsp/devices/Src/bsp_bmi088.c ****     {
+ 403:bsp/devices/Src/bsp_bmi088.c ****         return BMI088_SELF_TEST_GYRO_ERROR;
+ 404:bsp/devices/Src/bsp_bmi088.c ****     }
+ 405:bsp/devices/Src/bsp_bmi088.c **** 
+ 406:bsp/devices/Src/bsp_bmi088.c ****     if (res & BMI088_GYRO_BIST_FAIL)
+ 1711              		.loc 1 406 5 is_stmt 1 view .LVU464
+ 1712              		.loc 1 406 8 is_stmt 0 view .LVU465
+ 1713 011c 10F00400 		ands	r0, r0, #4
+ 1714 0120 03D1     		bne	.L62
+ 1715              	.L58:
+ 407:bsp/devices/Src/bsp_bmi088.c ****     {
+ 408:bsp/devices/Src/bsp_bmi088.c ****         return BMI088_SELF_TEST_GYRO_ERROR;
+ 409:bsp/devices/Src/bsp_bmi088.c ****     }
+ 410:bsp/devices/Src/bsp_bmi088.c **** 
+ 411:bsp/devices/Src/bsp_bmi088.c ****     return BMI088_NO_ERROR;
+ 412:bsp/devices/Src/bsp_bmi088.c **** }
+ 1716              		.loc 1 412 1 view .LVU466
+ 1717 0122 03B0     		add	sp, sp, #12
+ 1718              	.LCFI20:
+ 1719              		.cfi_remember_state
+ 1720              		.cfi_def_cfa_offset 12
+ 1721              		@ sp needed
+ 1722 0124 30BD     		pop	{r4, r5, pc}
+ 1723              	.LVL225:
+ 1724              	.L59:
+ 1725              	.LCFI21:
+ 1726              		.cfi_restore_state
+ 403:bsp/devices/Src/bsp_bmi088.c ****     }
+ 1727              		.loc 1 403 16 view .LVU467
+ 1728 0126 4020     		movs	r0, #64
+ 1729 0128 FBE7     		b	.L58
+ 1730              	.L62:
+ 408:bsp/devices/Src/bsp_bmi088.c ****     }
+ 1731              		.loc 1 408 16 view .LVU468
+ 1732 012a 4020     		movs	r0, #64
+ 1733 012c F9E7     		b	.L58
+ 1734              	.L64:
+ 1735 012e 00BF     		.align	2
+ 1736              	.L63:
+ 1737 0130 00040240 		.word	1073873920
+ 1738              		.cfi_endproc
+ 1739              	.LFE141:
+ 1741              		.section	.text.BMI088_read_gyro_who_am_i,"ax",%progbits
+ 1742              		.align	1
+ 1743              		.global	BMI088_read_gyro_who_am_i
+ 1744              		.syntax unified
+ARM GAS  /tmp/ccL25HbL.s 			page 39
+
+
+ 1745              		.thumb
+ 1746              		.thumb_func
+ 1748              	BMI088_read_gyro_who_am_i:
+ 1749              	.LFB142:
+ 413:bsp/devices/Src/bsp_bmi088.c **** 
+ 414:bsp/devices/Src/bsp_bmi088.c **** //
+ 415:bsp/devices/Src/bsp_bmi088.c **** void BMI088_read_gyro_who_am_i(void)
+ 416:bsp/devices/Src/bsp_bmi088.c **** {
+ 1750              		.loc 1 416 1 is_stmt 1 view -0
+ 1751              		.cfi_startproc
+ 1752              		@ args = 0, pretend = 0, frame = 8
+ 1753              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1754 0000 10B5     		push	{r4, lr}
+ 1755              	.LCFI22:
+ 1756              		.cfi_def_cfa_offset 8
+ 1757              		.cfi_offset 4, -8
+ 1758              		.cfi_offset 14, -4
+ 1759 0002 82B0     		sub	sp, sp, #8
+ 1760              	.LCFI23:
+ 1761              		.cfi_def_cfa_offset 16
+ 417:bsp/devices/Src/bsp_bmi088.c ****     uint8_t buf;
+ 1762              		.loc 1 417 5 view .LVU470
+ 418:bsp/devices/Src/bsp_bmi088.c ****     BMI088_gyro_read_single_reg(BMI088_GYRO_CHIP_ID, buf);
+ 1763              		.loc 1 418 5 view .LVU471
+ 1764 0004 084C     		ldr	r4, .L67
+ 1765 0006 0022     		movs	r2, #0
+ 1766 0008 0121     		movs	r1, #1
+ 1767 000a 2046     		mov	r0, r4
+ 1768 000c FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1769              	.LVL226:
+ 1770              		.loc 1 418 5 discriminator 1 view .LVU472
+ 1771              		.loc 1 418 5 discriminator 1 view .LVU473
+ 1772 0010 0DF10701 		add	r1, sp, #7
+ 1773 0014 0020     		movs	r0, #0
+ 1774 0016 FFF7FEFF 		bl	BMI088_read_single_reg
+ 1775              	.LVL227:
+ 1776              		.loc 1 418 5 discriminator 2 view .LVU474
+ 1777 001a 0122     		movs	r2, #1
+ 1778 001c 1146     		mov	r1, r2
+ 1779 001e 2046     		mov	r0, r4
+ 1780 0020 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1781              	.LVL228:
+ 1782              		.loc 1 418 5 discriminator 3 view .LVU475
+ 1783              		.loc 1 418 58 discriminator 3 view .LVU476
+ 419:bsp/devices/Src/bsp_bmi088.c **** }
+ 1784              		.loc 1 419 1 is_stmt 0 view .LVU477
+ 1785 0024 02B0     		add	sp, sp, #8
+ 1786              	.LCFI24:
+ 1787              		.cfi_def_cfa_offset 8
+ 1788              		@ sp needed
+ 1789 0026 10BD     		pop	{r4, pc}
+ 1790              	.L68:
+ 1791              		.align	2
+ 1792              	.L67:
+ 1793 0028 00040240 		.word	1073873920
+ 1794              		.cfi_endproc
+ 1795              	.LFE142:
+ARM GAS  /tmp/ccL25HbL.s 			page 40
+
+
+ 1797              		.section	.text.BMI088_read_accel_who_am_i,"ax",%progbits
+ 1798              		.align	1
+ 1799              		.global	BMI088_read_accel_who_am_i
+ 1800              		.syntax unified
+ 1801              		.thumb
+ 1802              		.thumb_func
+ 1804              	BMI088_read_accel_who_am_i:
+ 1805              	.LFB143:
+ 420:bsp/devices/Src/bsp_bmi088.c **** 
+ 421:bsp/devices/Src/bsp_bmi088.c **** void BMI088_read_accel_who_am_i(void)
+ 422:bsp/devices/Src/bsp_bmi088.c **** {
+ 1806              		.loc 1 422 1 is_stmt 1 view -0
+ 1807              		.cfi_startproc
+ 1808              		@ args = 0, pretend = 0, frame = 8
+ 1809              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1810 0000 10B5     		push	{r4, lr}
+ 1811              	.LCFI25:
+ 1812              		.cfi_def_cfa_offset 8
+ 1813              		.cfi_offset 4, -8
+ 1814              		.cfi_offset 14, -4
+ 1815 0002 82B0     		sub	sp, sp, #8
+ 1816              	.LCFI26:
+ 1817              		.cfi_def_cfa_offset 16
+ 423:bsp/devices/Src/bsp_bmi088.c ****     volatile uint8_t buf;
+ 1818              		.loc 1 423 5 view .LVU479
+ 424:bsp/devices/Src/bsp_bmi088.c ****     BMI088_accel_read_single_reg(BMI088_ACC_CHIP_ID, buf);
+ 1819              		.loc 1 424 5 view .LVU480
+ 1820 0004 0D4C     		ldr	r4, .L71
+ 1821 0006 0022     		movs	r2, #0
+ 1822 0008 1021     		movs	r1, #16
+ 1823 000a 2046     		mov	r0, r4
+ 1824 000c FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1825              	.LVL229:
+ 1826              		.loc 1 424 5 discriminator 1 view .LVU481
+ 1827              		.loc 1 424 5 discriminator 1 view .LVU482
+ 1828 0010 8020     		movs	r0, #128
+ 1829 0012 FFF7FEFF 		bl	BMI088_read_write_byte
+ 1830              	.LVL230:
+ 1831              		.loc 1 424 5 discriminator 2 view .LVU483
+ 1832 0016 5520     		movs	r0, #85
+ 1833 0018 FFF7FEFF 		bl	BMI088_read_write_byte
+ 1834              	.LVL231:
+ 1835              		.loc 1 424 5 discriminator 3 view .LVU484
+ 1836 001c 5520     		movs	r0, #85
+ 1837 001e FFF7FEFF 		bl	BMI088_read_write_byte
+ 1838              	.LVL232:
+ 1839              		.loc 1 424 5 is_stmt 0 discriminator 4 view .LVU485
+ 1840 0022 8DF80700 		strb	r0, [sp, #7]
+ 1841              		.loc 1 424 5 is_stmt 1 discriminator 4 view .LVU486
+ 1842 0026 0122     		movs	r2, #1
+ 1843 0028 1021     		movs	r1, #16
+ 1844 002a 2046     		mov	r0, r4
+ 1845 002c FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 1846              	.LVL233:
+ 1847              		.loc 1 424 5 discriminator 5 view .LVU487
+ 1848              		.loc 1 424 58 discriminator 5 view .LVU488
+ 425:bsp/devices/Src/bsp_bmi088.c ****     buf = 0;
+ARM GAS  /tmp/ccL25HbL.s 			page 41
+
+
+ 1849              		.loc 1 425 5 view .LVU489
+ 1850              		.loc 1 425 9 is_stmt 0 view .LVU490
+ 1851 0030 0023     		movs	r3, #0
+ 1852 0032 8DF80730 		strb	r3, [sp, #7]
+ 426:bsp/devices/Src/bsp_bmi088.c **** }
+ 1853              		.loc 1 426 1 view .LVU491
+ 1854 0036 02B0     		add	sp, sp, #8
+ 1855              	.LCFI27:
+ 1856              		.cfi_def_cfa_offset 8
+ 1857              		@ sp needed
+ 1858 0038 10BD     		pop	{r4, pc}
+ 1859              	.L72:
+ 1860 003a 00BF     		.align	2
+ 1861              	.L71:
+ 1862 003c 00000240 		.word	1073872896
+ 1863              		.cfi_endproc
+ 1864              	.LFE143:
+ 1866              		.section	.text.BMI088_temperature_read_over,"ax",%progbits
+ 1867              		.align	1
+ 1868              		.global	BMI088_temperature_read_over
+ 1869              		.syntax unified
+ 1870              		.thumb
+ 1871              		.thumb_func
+ 1873              	BMI088_temperature_read_over:
+ 1874              	.LVL234:
+ 1875              	.LFB144:
+ 427:bsp/devices/Src/bsp_bmi088.c **** 
+ 428:bsp/devices/Src/bsp_bmi088.c **** //
+ 429:bsp/devices/Src/bsp_bmi088.c **** void BMI088_temperature_read_over(uint8_t *rx_buf, fp32 *temperate)
+ 430:bsp/devices/Src/bsp_bmi088.c **** {
+ 1876              		.loc 1 430 1 is_stmt 1 view -0
+ 1877              		.cfi_startproc
+ 1878              		@ args = 0, pretend = 0, frame = 0
+ 1879              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1880              		@ link register save eliminated.
+ 431:bsp/devices/Src/bsp_bmi088.c ****     int16_t bmi088_raw_temp;
+ 1881              		.loc 1 431 5 view .LVU493
+ 432:bsp/devices/Src/bsp_bmi088.c ****     bmi088_raw_temp = (int16_t)((rx_buf[0] << 3) | (rx_buf[1] >> 5));
+ 1882              		.loc 1 432 5 view .LVU494
+ 1883              		.loc 1 432 40 is_stmt 0 view .LVU495
+ 1884 0000 0278     		ldrb	r2, [r0]	@ zero_extendqisi2
+ 1885              		.loc 1 432 59 view .LVU496
+ 1886 0002 4378     		ldrb	r3, [r0, #1]	@ zero_extendqisi2
+ 1887              		.loc 1 432 23 view .LVU497
+ 1888 0004 5B09     		lsrs	r3, r3, #5
+ 1889              		.loc 1 432 21 view .LVU498
+ 1890 0006 43EAC203 		orr	r3, r3, r2, lsl #3
+ 1891              	.LVL235:
+ 433:bsp/devices/Src/bsp_bmi088.c **** 
+ 434:bsp/devices/Src/bsp_bmi088.c ****     if (bmi088_raw_temp > 1023)
+ 1892              		.loc 1 434 5 is_stmt 1 view .LVU499
+ 1893              		.loc 1 434 8 is_stmt 0 view .LVU500
+ 1894 000a B3F5806F 		cmp	r3, #1024
+ 1895 000e 01DB     		blt	.L74
+ 435:bsp/devices/Src/bsp_bmi088.c ****     {
+ 436:bsp/devices/Src/bsp_bmi088.c ****         bmi088_raw_temp -= 2048;
+ 1896              		.loc 1 436 9 is_stmt 1 view .LVU501
+ARM GAS  /tmp/ccL25HbL.s 			page 42
+
+
+ 1897              		.loc 1 436 25 is_stmt 0 view .LVU502
+ 1898 0010 A3F50063 		sub	r3, r3, #2048
+ 1899              	.LVL236:
+ 1900              	.L74:
+ 437:bsp/devices/Src/bsp_bmi088.c ****     }
+ 438:bsp/devices/Src/bsp_bmi088.c ****     *temperate = bmi088_raw_temp * BMI088_TEMP_FACTOR + BMI088_TEMP_OFFSET;
+ 1901              		.loc 1 438 5 is_stmt 1 view .LVU503
+ 1902              		.loc 1 438 34 is_stmt 0 view .LVU504
+ 1903 0014 07EE903A 		vmov	s15, r3	@ int
+ 1904 0018 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 1905 001c B4EE007A 		vmov.f32	s14, #1.25e-1
+ 1906 0020 67EE877A 		vmul.f32	s15, s15, s14
+ 1907              		.loc 1 438 55 view .LVU505
+ 1908 0024 B3EE077A 		vmov.f32	s14, #2.3e+1
+ 1909 0028 77EE877A 		vadd.f32	s15, s15, s14
+ 1910              		.loc 1 438 16 view .LVU506
+ 1911 002c C1ED007A 		vstr.32	s15, [r1]
+ 439:bsp/devices/Src/bsp_bmi088.c **** }
+ 1912              		.loc 1 439 1 view .LVU507
+ 1913 0030 7047     		bx	lr
+ 1914              		.cfi_endproc
+ 1915              	.LFE144:
+ 1917              		.section	.text.BMI088_accel_read_over,"ax",%progbits
+ 1918              		.align	1
+ 1919              		.global	BMI088_accel_read_over
+ 1920              		.syntax unified
+ 1921              		.thumb
+ 1922              		.thumb_func
+ 1924              	BMI088_accel_read_over:
+ 1925              	.LVL237:
+ 1926              	.LFB145:
+ 440:bsp/devices/Src/bsp_bmi088.c **** 
+ 441:bsp/devices/Src/bsp_bmi088.c **** void BMI088_accel_read_over(uint8_t *rx_buf, fp32 accel[3], fp32 *time)
+ 442:bsp/devices/Src/bsp_bmi088.c **** {
+ 1927              		.loc 1 442 1 is_stmt 1 view -0
+ 1928              		.cfi_startproc
+ 1929              		@ args = 0, pretend = 0, frame = 0
+ 1930              		@ frame_needed = 0, uses_anonymous_args = 0
+ 1931              		@ link register save eliminated.
+ 1932              		.loc 1 442 1 is_stmt 0 view .LVU509
+ 1933 0000 10B4     		push	{r4}
+ 1934              	.LCFI28:
+ 1935              		.cfi_def_cfa_offset 4
+ 1936              		.cfi_offset 4, -4
+ 443:bsp/devices/Src/bsp_bmi088.c ****     int16_t bmi088_raw_temp;
+ 1937              		.loc 1 443 5 is_stmt 1 view .LVU510
+ 444:bsp/devices/Src/bsp_bmi088.c ****     uint32_t sensor_time;
+ 1938              		.loc 1 444 5 view .LVU511
+ 445:bsp/devices/Src/bsp_bmi088.c ****     bmi088_raw_temp = (int16_t)((rx_buf[1]) << 8) | rx_buf[0];
+ 1939              		.loc 1 445 5 view .LVU512
+ 1940              		.loc 1 445 40 is_stmt 0 view .LVU513
+ 1941 0002 4378     		ldrb	r3, [r0, #1]	@ zero_extendqisi2
+ 1942              		.loc 1 445 23 view .LVU514
+ 1943 0004 1B02     		lsls	r3, r3, #8
+ 1944 0006 1BB2     		sxth	r3, r3
+ 1945              		.loc 1 445 59 view .LVU515
+ 1946 0008 0478     		ldrb	r4, [r0]	@ zero_extendqisi2
+ARM GAS  /tmp/ccL25HbL.s 			page 43
+
+
+ 1947              		.loc 1 445 21 view .LVU516
+ 1948 000a 2343     		orrs	r3, r3, r4
+ 1949 000c 07EE903A 		vmov	s15, r3	@ int
+ 1950              	.LVL238:
+ 446:bsp/devices/Src/bsp_bmi088.c ****     accel[0] = bmi088_raw_temp * BMI088_ACCEL_SEN;
+ 1951              		.loc 1 446 5 is_stmt 1 view .LVU517
+ 1952              		.loc 1 446 32 is_stmt 0 view .LVU518
+ 1953 0010 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 1954              	.LVL239:
+ 1955              		.loc 1 446 32 view .LVU519
+ 1956 0014 1C4C     		ldr	r4, .L77
+ 1957 0016 94ED007A 		vldr.32	s14, [r4]
+ 1958 001a 67EE877A 		vmul.f32	s15, s15, s14
+ 1959              		.loc 1 446 14 view .LVU520
+ 1960 001e C1ED007A 		vstr.32	s15, [r1]
+ 447:bsp/devices/Src/bsp_bmi088.c ****     bmi088_raw_temp = (int16_t)((rx_buf[3]) << 8) | rx_buf[2];
+ 1961              		.loc 1 447 5 is_stmt 1 view .LVU521
+ 1962              		.loc 1 447 40 is_stmt 0 view .LVU522
+ 1963 0022 C378     		ldrb	r3, [r0, #3]	@ zero_extendqisi2
+ 1964              	.LVL240:
+ 1965              		.loc 1 447 23 view .LVU523
+ 1966 0024 1B02     		lsls	r3, r3, #8
+ 1967 0026 1BB2     		sxth	r3, r3
+ 1968              		.loc 1 447 59 view .LVU524
+ 1969 0028 90F802C0 		ldrb	ip, [r0, #2]	@ zero_extendqisi2
+ 1970              		.loc 1 447 21 view .LVU525
+ 1971 002c 43EA0C03 		orr	r3, r3, ip
+ 1972 0030 07EE903A 		vmov	s15, r3	@ int
+ 1973              	.LVL241:
+ 448:bsp/devices/Src/bsp_bmi088.c ****     accel[1] = bmi088_raw_temp * BMI088_ACCEL_SEN;
+ 1974              		.loc 1 448 5 is_stmt 1 view .LVU526
+ 1975              		.loc 1 448 32 is_stmt 0 view .LVU527
+ 1976 0034 94ED007A 		vldr.32	s14, [r4]
+ 1977 0038 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 1978              	.LVL242:
+ 1979              		.loc 1 448 32 view .LVU528
+ 1980 003c 67EE877A 		vmul.f32	s15, s15, s14
+ 1981              		.loc 1 448 14 view .LVU529
+ 1982 0040 C1ED017A 		vstr.32	s15, [r1, #4]
+ 449:bsp/devices/Src/bsp_bmi088.c ****     bmi088_raw_temp = (int16_t)((rx_buf[5]) << 8) | rx_buf[4];
+ 1983              		.loc 1 449 5 is_stmt 1 view .LVU530
+ 1984              		.loc 1 449 40 is_stmt 0 view .LVU531
+ 1985 0044 4379     		ldrb	r3, [r0, #5]	@ zero_extendqisi2
+ 1986              	.LVL243:
+ 1987              		.loc 1 449 23 view .LVU532
+ 1988 0046 1B02     		lsls	r3, r3, #8
+ 1989 0048 1BB2     		sxth	r3, r3
+ 1990              		.loc 1 449 59 view .LVU533
+ 1991 004a 0479     		ldrb	r4, [r0, #4]	@ zero_extendqisi2
+ 1992              		.loc 1 449 21 view .LVU534
+ 1993 004c 2343     		orrs	r3, r3, r4
+ 1994 004e 07EE903A 		vmov	s15, r3	@ int
+ 1995              	.LVL244:
+ 450:bsp/devices/Src/bsp_bmi088.c ****     accel[2] = bmi088_raw_temp * BMI088_ACCEL_SEN;
+ 1996              		.loc 1 450 5 is_stmt 1 view .LVU535
+ 1997              		.loc 1 450 32 is_stmt 0 view .LVU536
+ 1998 0052 F8EEE77A 		vcvt.f32.s32	s15, s15
+ARM GAS  /tmp/ccL25HbL.s 			page 44
+
+
+ 1999              	.LVL245:
+ 2000              		.loc 1 450 32 view .LVU537
+ 2001 0056 67EE877A 		vmul.f32	s15, s15, s14
+ 2002              		.loc 1 450 14 view .LVU538
+ 2003 005a C1ED027A 		vstr.32	s15, [r1, #8]
+ 451:bsp/devices/Src/bsp_bmi088.c ****     sensor_time = (uint32_t)((rx_buf[8] << 16) | (rx_buf[7] << 8) | rx_buf[6]);
+ 2004              		.loc 1 451 5 is_stmt 1 view .LVU539
+ 2005              		.loc 1 451 37 is_stmt 0 view .LVU540
+ 2006 005e 017A     		ldrb	r1, [r0, #8]	@ zero_extendqisi2
+ 2007              	.LVL246:
+ 2008              		.loc 1 451 57 view .LVU541
+ 2009 0060 C379     		ldrb	r3, [r0, #7]	@ zero_extendqisi2
+ 2010              	.LVL247:
+ 2011              		.loc 1 451 61 view .LVU542
+ 2012 0062 1B02     		lsls	r3, r3, #8
+ 2013              		.loc 1 451 48 view .LVU543
+ 2014 0064 43EA0143 		orr	r3, r3, r1, lsl #16
+ 2015              		.loc 1 451 75 view .LVU544
+ 2016 0068 8179     		ldrb	r1, [r0, #6]	@ zero_extendqisi2
+ 2017              		.loc 1 451 67 view .LVU545
+ 2018 006a 0B43     		orrs	r3, r3, r1
+ 2019 006c 07EE903A 		vmov	s15, r3	@ int
+ 2020              	.LVL248:
+ 452:bsp/devices/Src/bsp_bmi088.c ****     *time = sensor_time * 39.0625f;
+ 2021              		.loc 1 452 5 is_stmt 1 view .LVU546
+ 2022              		.loc 1 452 25 is_stmt 0 view .LVU547
+ 2023 0070 F8EE677A 		vcvt.f32.u32	s15, s15
+ 2024 0074 9FED057A 		vldr.32	s14, .L77+4
+ 2025 0078 67EE877A 		vmul.f32	s15, s15, s14
+ 2026              		.loc 1 452 11 view .LVU548
+ 2027 007c C2ED007A 		vstr.32	s15, [r2]
+ 453:bsp/devices/Src/bsp_bmi088.c **** }
+ 2028              		.loc 1 453 1 view .LVU549
+ 2029 0080 5DF8044B 		ldr	r4, [sp], #4
+ 2030              	.LCFI29:
+ 2031              		.cfi_restore 4
+ 2032              		.cfi_def_cfa_offset 0
+ 2033 0084 7047     		bx	lr
+ 2034              	.L78:
+ 2035 0086 00BF     		.align	2
+ 2036              	.L77:
+ 2037 0088 00000000 		.word	BMI088_ACCEL_SEN
+ 2038 008c 00401C42 		.word	1109147648
+ 2039              		.cfi_endproc
+ 2040              	.LFE145:
+ 2042              		.section	.text.BMI088_gyro_read_over,"ax",%progbits
+ 2043              		.align	1
+ 2044              		.global	BMI088_gyro_read_over
+ 2045              		.syntax unified
+ 2046              		.thumb
+ 2047              		.thumb_func
+ 2049              	BMI088_gyro_read_over:
+ 2050              	.LVL249:
+ 2051              	.LFB146:
+ 454:bsp/devices/Src/bsp_bmi088.c **** 
+ 455:bsp/devices/Src/bsp_bmi088.c **** void BMI088_gyro_read_over(uint8_t *rx_buf, fp32 gyro[3])
+ 456:bsp/devices/Src/bsp_bmi088.c **** {
+ARM GAS  /tmp/ccL25HbL.s 			page 45
+
+
+ 2052              		.loc 1 456 1 is_stmt 1 view -0
+ 2053              		.cfi_startproc
+ 2054              		@ args = 0, pretend = 0, frame = 0
+ 2055              		@ frame_needed = 0, uses_anonymous_args = 0
+ 2056              		@ link register save eliminated.
+ 457:bsp/devices/Src/bsp_bmi088.c ****     int16_t bmi088_raw_temp;
+ 2057              		.loc 1 457 5 view .LVU551
+ 458:bsp/devices/Src/bsp_bmi088.c ****     bmi088_raw_temp = (int16_t)((rx_buf[1]) << 8) | rx_buf[0];
+ 2058              		.loc 1 458 5 view .LVU552
+ 2059              		.loc 1 458 40 is_stmt 0 view .LVU553
+ 2060 0000 4378     		ldrb	r3, [r0, #1]	@ zero_extendqisi2
+ 2061              		.loc 1 458 23 view .LVU554
+ 2062 0002 1B02     		lsls	r3, r3, #8
+ 2063 0004 1BB2     		sxth	r3, r3
+ 2064              		.loc 1 458 59 view .LVU555
+ 2065 0006 0278     		ldrb	r2, [r0]	@ zero_extendqisi2
+ 2066              		.loc 1 458 21 view .LVU556
+ 2067 0008 1343     		orrs	r3, r3, r2
+ 2068 000a 07EE903A 		vmov	s15, r3	@ int
+ 2069              	.LVL250:
+ 459:bsp/devices/Src/bsp_bmi088.c ****     gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 2070              		.loc 1 459 5 is_stmt 1 view .LVU557
+ 2071              		.loc 1 459 31 is_stmt 0 view .LVU558
+ 2072 000e F8EEE77A 		vcvt.f32.s32	s15, s15
+ 2073              	.LVL251:
+ 2074              		.loc 1 459 31 view .LVU559
+ 2075 0012 134A     		ldr	r2, .L80
+ 2076 0014 92ED007A 		vldr.32	s14, [r2]
+ 2077 0018 67EE877A 		vmul.f32	s15, s15, s14
+ 2078              		.loc 1 459 13 view .LVU560
+ 2079 001c C1ED007A 		vstr.32	s15, [r1]
+ 460:bsp/devices/Src/bsp_bmi088.c ****     bmi088_raw_temp = (int16_t)((rx_buf[3]) << 8) | rx_buf[2];
+ 2080              		.loc 1 460 5 is_stmt 1 view .LVU561
+ 2081              		.loc 1 460 40 is_stmt 0 view .LVU562
+ 2082 0020 C378     		ldrb	r3, [r0, #3]	@ zero_extendqisi2
+ 2083              	.LVL252:
+ 2084              		.loc 1 460 23 view .LVU563
+ 2085 0022 1B02     		lsls	r3, r3, #8
+ 2086 0024 1BB2     		sxth	r3, r3
+ 2087              		.loc 1 460 59 view .LVU564
+ 2088 0026 90F802C0 		ldrb	ip, [r0, #2]	@ zero_extendqisi2
+ 2089              		.loc 1 460 21 view .LVU565
+ 2090 002a 43EA0C03 		orr	r3, r3, ip
+ 2091 002e 07EE903A 		vmov	s15, r3	@ int
+ 2092              	.LVL253:
+ 461:bsp/devices/Src/bsp_bmi088.c ****     gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 2093              		.loc 1 461 5 is_stmt 1 view .LVU566
+ 2094              		.loc 1 461 31 is_stmt 0 view .LVU567
+ 2095 0032 92ED007A 		vldr.32	s14, [r2]
+ 2096 0036 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 2097              	.LVL254:
+ 2098              		.loc 1 461 31 view .LVU568
+ 2099 003a 67EE877A 		vmul.f32	s15, s15, s14
+ 2100              		.loc 1 461 13 view .LVU569
+ 2101 003e C1ED017A 		vstr.32	s15, [r1, #4]
+ 462:bsp/devices/Src/bsp_bmi088.c ****     bmi088_raw_temp = (int16_t)((rx_buf[5]) << 8) | rx_buf[4];
+ 2102              		.loc 1 462 5 is_stmt 1 view .LVU570
+ARM GAS  /tmp/ccL25HbL.s 			page 46
+
+
+ 2103              		.loc 1 462 40 is_stmt 0 view .LVU571
+ 2104 0042 4379     		ldrb	r3, [r0, #5]	@ zero_extendqisi2
+ 2105              	.LVL255:
+ 2106              		.loc 1 462 23 view .LVU572
+ 2107 0044 1B02     		lsls	r3, r3, #8
+ 2108 0046 1BB2     		sxth	r3, r3
+ 2109              		.loc 1 462 59 view .LVU573
+ 2110 0048 0279     		ldrb	r2, [r0, #4]	@ zero_extendqisi2
+ 2111              		.loc 1 462 21 view .LVU574
+ 2112 004a 1343     		orrs	r3, r3, r2
+ 2113 004c 07EE903A 		vmov	s15, r3	@ int
+ 2114              	.LVL256:
+ 463:bsp/devices/Src/bsp_bmi088.c ****     gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 2115              		.loc 1 463 5 is_stmt 1 view .LVU575
+ 2116              		.loc 1 463 31 is_stmt 0 view .LVU576
+ 2117 0050 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 2118              	.LVL257:
+ 2119              		.loc 1 463 31 view .LVU577
+ 2120 0054 67EE877A 		vmul.f32	s15, s15, s14
+ 2121              		.loc 1 463 13 view .LVU578
+ 2122 0058 C1ED027A 		vstr.32	s15, [r1, #8]
+ 464:bsp/devices/Src/bsp_bmi088.c **** }
+ 2123              		.loc 1 464 1 view .LVU579
+ 2124 005c 7047     		bx	lr
+ 2125              	.L81:
+ 2126 005e 00BF     		.align	2
+ 2127              	.L80:
+ 2128 0060 00000000 		.word	BMI088_GYRO_SEN
+ 2129              		.cfi_endproc
+ 2130              	.LFE146:
+ 2132              		.section	.text.BMI088_init,"ax",%progbits
+ 2133              		.align	1
+ 2134              		.global	BMI088_init
+ 2135              		.syntax unified
+ 2136              		.thumb
+ 2137              		.thumb_func
+ 2139              	BMI088_init:
+ 2140              	.LFB147:
+ 465:bsp/devices/Src/bsp_bmi088.c **** 
+ 466:bsp/devices/Src/bsp_bmi088.c **** //=================================================================================================
+ 467:bsp/devices/Src/bsp_bmi088.c **** 
+ 468:bsp/devices/Src/bsp_bmi088.c **** /*----------------- app functions
+ 469:bsp/devices/Src/bsp_bmi088.c **** --------------------------------------------------------
+ 470:bsp/devices/Src/bsp_bmi088.c **** @brief:
+ 471:bsp/devices/Src/bsp_bmi088.c **** */
+ 472:bsp/devices/Src/bsp_bmi088.c **** //
+ 473:bsp/devices/Src/bsp_bmi088.c **** uint8_t BMI088_init(void)
+ 474:bsp/devices/Src/bsp_bmi088.c **** {
+ 2141              		.loc 1 474 1 is_stmt 1 view -0
+ 2142              		.cfi_startproc
+ 2143              		@ args = 0, pretend = 0, frame = 0
+ 2144              		@ frame_needed = 0, uses_anonymous_args = 0
+ 2145 0000 10B5     		push	{r4, lr}
+ 2146              	.LCFI30:
+ 2147              		.cfi_def_cfa_offset 8
+ 2148              		.cfi_offset 4, -8
+ 2149              		.cfi_offset 14, -4
+ARM GAS  /tmp/ccL25HbL.s 			page 47
+
+
+ 475:bsp/devices/Src/bsp_bmi088.c ****     uint8_t error = BMI088_NO_ERROR;
+ 2150              		.loc 1 475 5 view .LVU581
+ 2151              	.LVL258:
+ 476:bsp/devices/Src/bsp_bmi088.c ****     // GPIO and SPI  Init .
+ 477:bsp/devices/Src/bsp_bmi088.c ****     BMI088_GPIO_init();
+ 2152              		.loc 1 477 5 view .LVU582
+ 2153 0002 FFF7FEFF 		bl	BMI088_GPIO_init
+ 2154              	.LVL259:
+ 478:bsp/devices/Src/bsp_bmi088.c ****     BMI088_com_init();
+ 2155              		.loc 1 478 5 view .LVU583
+ 2156 0006 FFF7FEFF 		bl	BMI088_com_init
+ 2157              	.LVL260:
+ 479:bsp/devices/Src/bsp_bmi088.c **** 
+ 480:bsp/devices/Src/bsp_bmi088.c ****     // self test pass and init
+ 481:bsp/devices/Src/bsp_bmi088.c ****     if (bmi088_accel_self_test() != BMI088_NO_ERROR)
+ 2158              		.loc 1 481 5 view .LVU584
+ 2159              		.loc 1 481 9 is_stmt 0 view .LVU585
+ 2160 000a FFF7FEFF 		bl	bmi088_accel_self_test
+ 2161              	.LVL261:
+ 2162              		.loc 1 481 8 discriminator 1 view .LVU586
+ 2163 000e 38B1     		cbz	r0, .L88
+ 482:bsp/devices/Src/bsp_bmi088.c ****     {
+ 483:bsp/devices/Src/bsp_bmi088.c ****         error |= BMI088_SELF_TEST_ACCEL_ERROR;
+ 2164              		.loc 1 483 15 view .LVU587
+ 2165 0010 8024     		movs	r4, #128
+ 2166              	.LVL262:
+ 2167              	.L83:
+ 484:bsp/devices/Src/bsp_bmi088.c ****     }
+ 485:bsp/devices/Src/bsp_bmi088.c ****     else
+ 486:bsp/devices/Src/bsp_bmi088.c ****     {
+ 487:bsp/devices/Src/bsp_bmi088.c ****         error |= bmi088_accel_init();
+ 488:bsp/devices/Src/bsp_bmi088.c ****     }
+ 489:bsp/devices/Src/bsp_bmi088.c **** 
+ 490:bsp/devices/Src/bsp_bmi088.c ****     if (bmi088_gyro_self_test() != BMI088_NO_ERROR)
+ 2168              		.loc 1 490 5 is_stmt 1 view .LVU588
+ 2169              		.loc 1 490 9 is_stmt 0 view .LVU589
+ 2170 0012 FFF7FEFF 		bl	bmi088_gyro_self_test
+ 2171              	.LVL263:
+ 2172              		.loc 1 490 8 discriminator 1 view .LVU590
+ 2173 0016 38B1     		cbz	r0, .L84
+ 491:bsp/devices/Src/bsp_bmi088.c ****     {
+ 492:bsp/devices/Src/bsp_bmi088.c ****         error |= BMI088_SELF_TEST_GYRO_ERROR;
+ 2174              		.loc 1 492 9 is_stmt 1 view .LVU591
+ 2175              		.loc 1 492 15 is_stmt 0 view .LVU592
+ 2176 0018 44F04000 		orr	r0, r4, #64
+ 2177 001c C0B2     		uxtb	r0, r0
+ 2178              	.LVL264:
+ 2179              	.L85:
+ 493:bsp/devices/Src/bsp_bmi088.c ****     }
+ 494:bsp/devices/Src/bsp_bmi088.c ****     else
+ 495:bsp/devices/Src/bsp_bmi088.c ****     {
+ 496:bsp/devices/Src/bsp_bmi088.c ****         error |= bmi088_gyro_init();
+ 497:bsp/devices/Src/bsp_bmi088.c ****     }
+ 498:bsp/devices/Src/bsp_bmi088.c **** 
+ 499:bsp/devices/Src/bsp_bmi088.c ****     return error;
+ 2180              		.loc 1 499 5 is_stmt 1 view .LVU593
+ 500:bsp/devices/Src/bsp_bmi088.c **** }
+ARM GAS  /tmp/ccL25HbL.s 			page 48
+
+
+ 2181              		.loc 1 500 1 is_stmt 0 view .LVU594
+ 2182 001e 10BD     		pop	{r4, pc}
+ 2183              	.LVL265:
+ 2184              	.L88:
+ 487:bsp/devices/Src/bsp_bmi088.c ****     }
+ 2185              		.loc 1 487 9 is_stmt 1 view .LVU595
+ 487:bsp/devices/Src/bsp_bmi088.c ****     }
+ 2186              		.loc 1 487 18 is_stmt 0 view .LVU596
+ 2187 0020 FFF7FEFF 		bl	bmi088_accel_init
+ 2188              	.LVL266:
+ 2189 0024 0446     		mov	r4, r0
+ 2190              	.LVL267:
+ 487:bsp/devices/Src/bsp_bmi088.c ****     }
+ 2191              		.loc 1 487 18 view .LVU597
+ 2192 0026 F4E7     		b	.L83
+ 2193              	.L84:
+ 496:bsp/devices/Src/bsp_bmi088.c ****     }
+ 2194              		.loc 1 496 9 is_stmt 1 view .LVU598
+ 496:bsp/devices/Src/bsp_bmi088.c ****     }
+ 2195              		.loc 1 496 18 is_stmt 0 view .LVU599
+ 2196 0028 FFF7FEFF 		bl	bmi088_gyro_init
+ 2197              	.LVL268:
+ 496:bsp/devices/Src/bsp_bmi088.c ****     }
+ 2198              		.loc 1 496 15 discriminator 1 view .LVU600
+ 2199 002c 2043     		orrs	r0, r0, r4
+ 2200 002e C0B2     		uxtb	r0, r0
+ 2201              	.LVL269:
+ 496:bsp/devices/Src/bsp_bmi088.c ****     }
+ 2202              		.loc 1 496 15 discriminator 1 view .LVU601
+ 2203 0030 F5E7     		b	.L85
+ 2204              		.cfi_endproc
+ 2205              	.LFE147:
+ 2207              		.section	.text.get_BMI088_sensor_time,"ax",%progbits
+ 2208              		.align	1
+ 2209              		.global	get_BMI088_sensor_time
+ 2210              		.syntax unified
+ 2211              		.thumb
+ 2212              		.thumb_func
+ 2214              	get_BMI088_sensor_time:
+ 2215              	.LFB148:
+ 501:bsp/devices/Src/bsp_bmi088.c **** 
+ 502:bsp/devices/Src/bsp_bmi088.c **** //
+ 503:bsp/devices/Src/bsp_bmi088.c **** uint32_t get_BMI088_sensor_time(void)
+ 504:bsp/devices/Src/bsp_bmi088.c **** {
+ 2216              		.loc 1 504 1 is_stmt 1 view -0
+ 2217              		.cfi_startproc
+ 2218              		@ args = 0, pretend = 0, frame = 8
+ 2219              		@ frame_needed = 0, uses_anonymous_args = 0
+ 2220 0000 10B5     		push	{r4, lr}
+ 2221              	.LCFI31:
+ 2222              		.cfi_def_cfa_offset 8
+ 2223              		.cfi_offset 4, -8
+ 2224              		.cfi_offset 14, -4
+ 2225 0002 82B0     		sub	sp, sp, #8
+ 2226              	.LCFI32:
+ 2227              		.cfi_def_cfa_offset 16
+ 505:bsp/devices/Src/bsp_bmi088.c ****     uint32_t sensor_time = 0;
+ARM GAS  /tmp/ccL25HbL.s 			page 49
+
+
+ 2228              		.loc 1 505 5 view .LVU603
+ 2229              	.LVL270:
+ 506:bsp/devices/Src/bsp_bmi088.c ****     uint8_t buf[3];
+ 2230              		.loc 1 506 5 view .LVU604
+ 507:bsp/devices/Src/bsp_bmi088.c ****     BMI088_accel_read_muli_reg(BMI088_SENSORTIME_DATA_L, buf, 3);
+ 2231              		.loc 1 507 5 view .LVU605
+ 2232 0004 0F4C     		ldr	r4, .L91
+ 2233 0006 0022     		movs	r2, #0
+ 2234 0008 1021     		movs	r1, #16
+ 2235 000a 2046     		mov	r0, r4
+ 2236 000c FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 2237              	.LVL271:
+ 2238              		.loc 1 507 5 discriminator 1 view .LVU606
+ 2239              		.loc 1 507 5 discriminator 1 view .LVU607
+ 2240 0010 9820     		movs	r0, #152
+ 2241 0012 FFF7FEFF 		bl	BMI088_read_write_byte
+ 2242              	.LVL272:
+ 2243              		.loc 1 507 5 discriminator 2 view .LVU608
+ 2244 0016 0322     		movs	r2, #3
+ 2245 0018 01A9     		add	r1, sp, #4
+ 2246 001a 1820     		movs	r0, #24
+ 2247 001c FFF7FEFF 		bl	BMI088_read_muli_reg
+ 2248              	.LVL273:
+ 2249              		.loc 1 507 5 discriminator 3 view .LVU609
+ 2250 0020 0122     		movs	r2, #1
+ 2251 0022 1021     		movs	r1, #16
+ 2252 0024 2046     		mov	r0, r4
+ 2253 0026 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 2254              	.LVL274:
+ 2255              		.loc 1 507 5 discriminator 4 view .LVU610
+ 2256              		.loc 1 507 65 discriminator 4 view .LVU611
+ 508:bsp/devices/Src/bsp_bmi088.c **** 
+ 509:bsp/devices/Src/bsp_bmi088.c ****     sensor_time = (uint32_t)((buf[2] << 16) | (buf[1] << 8) | (buf[0]));
+ 2257              		.loc 1 509 5 view .LVU612
+ 2258              		.loc 1 509 34 is_stmt 0 view .LVU613
+ 2259 002a 9DF80620 		ldrb	r2, [sp, #6]	@ zero_extendqisi2
+ 2260              		.loc 1 509 51 view .LVU614
+ 2261 002e 9DF80530 		ldrb	r3, [sp, #5]	@ zero_extendqisi2
+ 2262              		.loc 1 509 55 view .LVU615
+ 2263 0032 1B02     		lsls	r3, r3, #8
+ 2264              		.loc 1 509 45 view .LVU616
+ 2265 0034 43EA0243 		orr	r3, r3, r2, lsl #16
+ 2266              		.loc 1 509 67 view .LVU617
+ 2267 0038 9DF80400 		ldrb	r0, [sp, #4]	@ zero_extendqisi2
+ 2268              	.LVL275:
+ 510:bsp/devices/Src/bsp_bmi088.c **** 
+ 511:bsp/devices/Src/bsp_bmi088.c ****     return sensor_time;
+ 2269              		.loc 1 511 5 is_stmt 1 view .LVU618
+ 512:bsp/devices/Src/bsp_bmi088.c **** }
+ 2270              		.loc 1 512 1 is_stmt 0 view .LVU619
+ 2271 003c 1843     		orrs	r0, r0, r3
+ 2272              	.LVL276:
+ 2273              		.loc 1 512 1 view .LVU620
+ 2274 003e 02B0     		add	sp, sp, #8
+ 2275              	.LCFI33:
+ 2276              		.cfi_def_cfa_offset 8
+ 2277              		@ sp needed
+ARM GAS  /tmp/ccL25HbL.s 			page 50
+
+
+ 2278 0040 10BD     		pop	{r4, pc}
+ 2279              	.L92:
+ 2280 0042 00BF     		.align	2
+ 2281              	.L91:
+ 2282 0044 00000240 		.word	1073872896
+ 2283              		.cfi_endproc
+ 2284              	.LFE148:
+ 2286              		.section	.text.get_BMI088_temperate,"ax",%progbits
+ 2287              		.align	1
+ 2288              		.global	get_BMI088_temperate
+ 2289              		.syntax unified
+ 2290              		.thumb
+ 2291              		.thumb_func
+ 2293              	get_BMI088_temperate:
+ 2294              	.LFB149:
+ 513:bsp/devices/Src/bsp_bmi088.c **** 
+ 514:bsp/devices/Src/bsp_bmi088.c **** fp32 get_BMI088_temperate(void)
+ 515:bsp/devices/Src/bsp_bmi088.c **** {
+ 2295              		.loc 1 515 1 is_stmt 1 view -0
+ 2296              		.cfi_startproc
+ 2297              		@ args = 0, pretend = 0, frame = 8
+ 2298              		@ frame_needed = 0, uses_anonymous_args = 0
+ 2299 0000 10B5     		push	{r4, lr}
+ 2300              	.LCFI34:
+ 2301              		.cfi_def_cfa_offset 8
+ 2302              		.cfi_offset 4, -8
+ 2303              		.cfi_offset 14, -4
+ 2304 0002 82B0     		sub	sp, sp, #8
+ 2305              	.LCFI35:
+ 2306              		.cfi_def_cfa_offset 16
+ 516:bsp/devices/Src/bsp_bmi088.c ****     uint8_t buf[2];
+ 2307              		.loc 1 516 5 view .LVU622
+ 517:bsp/devices/Src/bsp_bmi088.c ****     fp32 temperate;
+ 2308              		.loc 1 517 5 view .LVU623
+ 518:bsp/devices/Src/bsp_bmi088.c ****     int16_t temperate_raw_temp;
+ 2309              		.loc 1 518 5 view .LVU624
+ 519:bsp/devices/Src/bsp_bmi088.c **** 
+ 520:bsp/devices/Src/bsp_bmi088.c ****     BMI088_accel_read_muli_reg(BMI088_TEMP_M, buf, 2);
+ 2310              		.loc 1 520 5 view .LVU625
+ 2311 0004 164C     		ldr	r4, .L96
+ 2312 0006 0022     		movs	r2, #0
+ 2313 0008 1021     		movs	r1, #16
+ 2314 000a 2046     		mov	r0, r4
+ 2315 000c FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 2316              	.LVL277:
+ 2317              		.loc 1 520 5 discriminator 1 view .LVU626
+ 2318              		.loc 1 520 5 discriminator 1 view .LVU627
+ 2319 0010 A220     		movs	r0, #162
+ 2320 0012 FFF7FEFF 		bl	BMI088_read_write_byte
+ 2321              	.LVL278:
+ 2322              		.loc 1 520 5 discriminator 2 view .LVU628
+ 2323 0016 0222     		movs	r2, #2
+ 2324 0018 01A9     		add	r1, sp, #4
+ 2325 001a 2220     		movs	r0, #34
+ 2326 001c FFF7FEFF 		bl	BMI088_read_muli_reg
+ 2327              	.LVL279:
+ 2328              		.loc 1 520 5 discriminator 3 view .LVU629
+ARM GAS  /tmp/ccL25HbL.s 			page 51
+
+
+ 2329 0020 0122     		movs	r2, #1
+ 2330 0022 1021     		movs	r1, #16
+ 2331 0024 2046     		mov	r0, r4
+ 2332 0026 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 2333              	.LVL280:
+ 2334              		.loc 1 520 5 discriminator 4 view .LVU630
+ 2335              		.loc 1 520 54 discriminator 4 view .LVU631
+ 521:bsp/devices/Src/bsp_bmi088.c **** 
+ 522:bsp/devices/Src/bsp_bmi088.c ****     temperate_raw_temp = (int16_t)((buf[0] << 3) | (buf[1] >> 5));
+ 2336              		.loc 1 522 5 view .LVU632
+ 2337              		.loc 1 522 40 is_stmt 0 view .LVU633
+ 2338 002a 9DF80420 		ldrb	r2, [sp, #4]	@ zero_extendqisi2
+ 2339              		.loc 1 522 56 view .LVU634
+ 2340 002e 9DF80530 		ldrb	r3, [sp, #5]	@ zero_extendqisi2
+ 2341              		.loc 1 522 26 view .LVU635
+ 2342 0032 5B09     		lsrs	r3, r3, #5
+ 2343              		.loc 1 522 24 view .LVU636
+ 2344 0034 43EAC203 		orr	r3, r3, r2, lsl #3
+ 2345              	.LVL281:
+ 523:bsp/devices/Src/bsp_bmi088.c **** 
+ 524:bsp/devices/Src/bsp_bmi088.c ****     if (temperate_raw_temp > 1023)
+ 2346              		.loc 1 524 5 is_stmt 1 view .LVU637
+ 2347              		.loc 1 524 8 is_stmt 0 view .LVU638
+ 2348 0038 B3F5806F 		cmp	r3, #1024
+ 2349 003c 01DB     		blt	.L94
+ 525:bsp/devices/Src/bsp_bmi088.c ****     {
+ 526:bsp/devices/Src/bsp_bmi088.c ****         temperate_raw_temp -= 2048;
+ 2350              		.loc 1 526 9 is_stmt 1 view .LVU639
+ 2351              		.loc 1 526 28 is_stmt 0 view .LVU640
+ 2352 003e A3F50063 		sub	r3, r3, #2048
+ 2353              	.LVL282:
+ 2354              	.L94:
+ 527:bsp/devices/Src/bsp_bmi088.c ****     }
+ 528:bsp/devices/Src/bsp_bmi088.c **** 
+ 529:bsp/devices/Src/bsp_bmi088.c ****     temperate = temperate_raw_temp * BMI088_TEMP_FACTOR + BMI088_TEMP_OFFSET;
+ 2355              		.loc 1 529 5 is_stmt 1 view .LVU641
+ 2356              		.loc 1 529 36 is_stmt 0 view .LVU642
+ 2357 0042 07EE903A 		vmov	s15, r3	@ int
+ 2358 0046 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 2359 004a B4EE007A 		vmov.f32	s14, #1.25e-1
+ 2360 004e 67EE877A 		vmul.f32	s15, s15, s14
+ 2361              	.LVL283:
+ 530:bsp/devices/Src/bsp_bmi088.c **** 
+ 531:bsp/devices/Src/bsp_bmi088.c ****     return temperate;
+ 2362              		.loc 1 531 5 is_stmt 1 view .LVU643
+ 532:bsp/devices/Src/bsp_bmi088.c **** }
+ 2363              		.loc 1 532 1 is_stmt 0 view .LVU644
+ 2364 0052 B3EE070A 		vmov.f32	s0, #2.3e+1
+ 2365 0056 37EE800A 		vadd.f32	s0, s15, s0
+ 2366              	.LVL284:
+ 2367              		.loc 1 532 1 view .LVU645
+ 2368 005a 02B0     		add	sp, sp, #8
+ 2369              	.LCFI36:
+ 2370              		.cfi_def_cfa_offset 8
+ 2371              		@ sp needed
+ 2372 005c 10BD     		pop	{r4, pc}
+ 2373              	.L97:
+ARM GAS  /tmp/ccL25HbL.s 			page 52
+
+
+ 2374 005e 00BF     		.align	2
+ 2375              	.L96:
+ 2376 0060 00000240 		.word	1073872896
+ 2377              		.cfi_endproc
+ 2378              	.LFE149:
+ 2380              		.section	.text.get_BMI088_gyro,"ax",%progbits
+ 2381              		.align	1
+ 2382              		.global	get_BMI088_gyro
+ 2383              		.syntax unified
+ 2384              		.thumb
+ 2385              		.thumb_func
+ 2387              	get_BMI088_gyro:
+ 2388              	.LVL285:
+ 2389              	.LFB150:
+ 533:bsp/devices/Src/bsp_bmi088.c **** 
+ 534:bsp/devices/Src/bsp_bmi088.c **** //
+ 535:bsp/devices/Src/bsp_bmi088.c **** void get_BMI088_gyro(int16_t gyro[3])
+ 536:bsp/devices/Src/bsp_bmi088.c **** {
+ 2390              		.loc 1 536 1 is_stmt 1 view -0
+ 2391              		.cfi_startproc
+ 2392              		@ args = 0, pretend = 0, frame = 8
+ 2393              		@ frame_needed = 0, uses_anonymous_args = 0
+ 2394              		.loc 1 536 1 is_stmt 0 view .LVU647
+ 2395 0000 30B5     		push	{r4, r5, lr}
+ 2396              	.LCFI37:
+ 2397              		.cfi_def_cfa_offset 12
+ 2398              		.cfi_offset 4, -12
+ 2399              		.cfi_offset 5, -8
+ 2400              		.cfi_offset 14, -4
+ 2401 0002 83B0     		sub	sp, sp, #12
+ 2402              	.LCFI38:
+ 2403              		.cfi_def_cfa_offset 24
+ 2404 0004 0446     		mov	r4, r0
+ 537:bsp/devices/Src/bsp_bmi088.c ****     uint8_t buf[6] = {0, 0, 0, 0, 0, 0};
+ 2405              		.loc 1 537 5 is_stmt 1 view .LVU648
+ 2406              		.loc 1 537 13 is_stmt 0 view .LVU649
+ 2407 0006 0022     		movs	r2, #0
+ 2408 0008 0092     		str	r2, [sp]
+ 2409 000a ADF80420 		strh	r2, [sp, #4]	@ movhi
+ 538:bsp/devices/Src/bsp_bmi088.c ****     int16_t gyro_raw_temp;
+ 2410              		.loc 1 538 5 is_stmt 1 view .LVU650
+ 539:bsp/devices/Src/bsp_bmi088.c **** 
+ 540:bsp/devices/Src/bsp_bmi088.c ****     BMI088_gyro_read_muli_reg(BMI088_GYRO_X_L, buf, 6);
+ 2411              		.loc 1 540 5 view .LVU651
+ 2412 000e 144D     		ldr	r5, .L100
+ 2413 0010 0121     		movs	r1, #1
+ 2414 0012 2846     		mov	r0, r5
+ 2415              	.LVL286:
+ 2416              		.loc 1 540 5 is_stmt 0 view .LVU652
+ 2417 0014 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 2418              	.LVL287:
+ 2419              		.loc 1 540 5 is_stmt 1 discriminator 1 view .LVU653
+ 2420              		.loc 1 540 5 discriminator 1 view .LVU654
+ 2421 0018 0622     		movs	r2, #6
+ 2422 001a 6946     		mov	r1, sp
+ 2423 001c 0220     		movs	r0, #2
+ 2424 001e FFF7FEFF 		bl	BMI088_read_muli_reg
+ARM GAS  /tmp/ccL25HbL.s 			page 53
+
+
+ 2425              	.LVL288:
+ 2426              		.loc 1 540 5 discriminator 2 view .LVU655
+ 2427 0022 0122     		movs	r2, #1
+ 2428 0024 1146     		mov	r1, r2
+ 2429 0026 2846     		mov	r0, r5
+ 2430 0028 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 2431              	.LVL289:
+ 2432              		.loc 1 540 5 discriminator 3 view .LVU656
+ 2433              		.loc 1 540 55 discriminator 3 view .LVU657
+ 541:bsp/devices/Src/bsp_bmi088.c **** 
+ 542:bsp/devices/Src/bsp_bmi088.c ****     gyro_raw_temp = (int16_t)((buf[1]) << 8) | buf[0];
+ 2434              		.loc 1 542 5 view .LVU658
+ 2435              		.loc 1 542 35 is_stmt 0 view .LVU659
+ 2436 002c 9DF80130 		ldrb	r3, [sp, #1]	@ zero_extendqisi2
+ 2437              		.loc 1 542 21 view .LVU660
+ 2438 0030 1B02     		lsls	r3, r3, #8
+ 2439 0032 1BB2     		sxth	r3, r3
+ 2440              		.loc 1 542 51 view .LVU661
+ 2441 0034 9DF80020 		ldrb	r2, [sp]	@ zero_extendqisi2
+ 2442              		.loc 1 542 19 view .LVU662
+ 2443 0038 1343     		orrs	r3, r3, r2
+ 2444              	.LVL290:
+ 543:bsp/devices/Src/bsp_bmi088.c ****     gyro[0] = gyro_raw_temp;
+ 2445              		.loc 1 543 5 is_stmt 1 view .LVU663
+ 2446              		.loc 1 543 13 is_stmt 0 view .LVU664
+ 2447 003a 2380     		strh	r3, [r4]	@ movhi
+ 544:bsp/devices/Src/bsp_bmi088.c ****     gyro_raw_temp = (int16_t)((buf[3]) << 8) | buf[2];
+ 2448              		.loc 1 544 5 is_stmt 1 view .LVU665
+ 2449              		.loc 1 544 35 is_stmt 0 view .LVU666
+ 2450 003c 9DF80330 		ldrb	r3, [sp, #3]	@ zero_extendqisi2
+ 2451              	.LVL291:
+ 2452              		.loc 1 544 21 view .LVU667
+ 2453 0040 1B02     		lsls	r3, r3, #8
+ 2454 0042 1BB2     		sxth	r3, r3
+ 2455              		.loc 1 544 51 view .LVU668
+ 2456 0044 9DF80220 		ldrb	r2, [sp, #2]	@ zero_extendqisi2
+ 2457              		.loc 1 544 19 view .LVU669
+ 2458 0048 1343     		orrs	r3, r3, r2
+ 2459              	.LVL292:
+ 545:bsp/devices/Src/bsp_bmi088.c ****     gyro[1] = gyro_raw_temp;
+ 2460              		.loc 1 545 5 is_stmt 1 view .LVU670
+ 2461              		.loc 1 545 13 is_stmt 0 view .LVU671
+ 2462 004a 6380     		strh	r3, [r4, #2]	@ movhi
+ 546:bsp/devices/Src/bsp_bmi088.c ****     gyro_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 2463              		.loc 1 546 5 is_stmt 1 view .LVU672
+ 2464              		.loc 1 546 35 is_stmt 0 view .LVU673
+ 2465 004c 9DF80530 		ldrb	r3, [sp, #5]	@ zero_extendqisi2
+ 2466              	.LVL293:
+ 2467              		.loc 1 546 21 view .LVU674
+ 2468 0050 1B02     		lsls	r3, r3, #8
+ 2469 0052 1BB2     		sxth	r3, r3
+ 2470              		.loc 1 546 51 view .LVU675
+ 2471 0054 9DF80420 		ldrb	r2, [sp, #4]	@ zero_extendqisi2
+ 2472              		.loc 1 546 19 view .LVU676
+ 2473 0058 1343     		orrs	r3, r3, r2
+ 2474              	.LVL294:
+ 547:bsp/devices/Src/bsp_bmi088.c ****     gyro[2] = gyro_raw_temp;
+ARM GAS  /tmp/ccL25HbL.s 			page 54
+
+
+ 2475              		.loc 1 547 5 is_stmt 1 view .LVU677
+ 2476              		.loc 1 547 13 is_stmt 0 view .LVU678
+ 2477 005a A380     		strh	r3, [r4, #4]	@ movhi
+ 548:bsp/devices/Src/bsp_bmi088.c **** }
+ 2478              		.loc 1 548 1 view .LVU679
+ 2479 005c 03B0     		add	sp, sp, #12
+ 2480              	.LCFI39:
+ 2481              		.cfi_def_cfa_offset 12
+ 2482              		@ sp needed
+ 2483 005e 30BD     		pop	{r4, r5, pc}
+ 2484              	.LVL295:
+ 2485              	.L101:
+ 2486              		.loc 1 548 1 view .LVU680
+ 2487              		.align	2
+ 2488              	.L100:
+ 2489 0060 00040240 		.word	1073873920
+ 2490              		.cfi_endproc
+ 2491              	.LFE150:
+ 2493              		.section	.text.get_BMI088_accel,"ax",%progbits
+ 2494              		.align	1
+ 2495              		.global	get_BMI088_accel
+ 2496              		.syntax unified
+ 2497              		.thumb
+ 2498              		.thumb_func
+ 2500              	get_BMI088_accel:
+ 2501              	.LVL296:
+ 2502              	.LFB151:
+ 549:bsp/devices/Src/bsp_bmi088.c **** 
+ 550:bsp/devices/Src/bsp_bmi088.c **** //
+ 551:bsp/devices/Src/bsp_bmi088.c **** void get_BMI088_accel(fp32 accel[3])
+ 552:bsp/devices/Src/bsp_bmi088.c **** {
+ 2503              		.loc 1 552 1 is_stmt 1 view -0
+ 2504              		.cfi_startproc
+ 2505              		@ args = 0, pretend = 0, frame = 8
+ 2506              		@ frame_needed = 0, uses_anonymous_args = 0
+ 2507              		.loc 1 552 1 is_stmt 0 view .LVU682
+ 2508 0000 30B5     		push	{r4, r5, lr}
+ 2509              	.LCFI40:
+ 2510              		.cfi_def_cfa_offset 12
+ 2511              		.cfi_offset 4, -12
+ 2512              		.cfi_offset 5, -8
+ 2513              		.cfi_offset 14, -4
+ 2514 0002 83B0     		sub	sp, sp, #12
+ 2515              	.LCFI41:
+ 2516              		.cfi_def_cfa_offset 24
+ 2517 0004 0446     		mov	r4, r0
+ 553:bsp/devices/Src/bsp_bmi088.c ****     uint8_t buf[6] = {0, 0, 0, 0, 0, 0};
+ 2518              		.loc 1 553 5 is_stmt 1 view .LVU683
+ 2519              		.loc 1 553 13 is_stmt 0 view .LVU684
+ 2520 0006 0022     		movs	r2, #0
+ 2521 0008 0092     		str	r2, [sp]
+ 2522 000a ADF80420 		strh	r2, [sp, #4]	@ movhi
+ 554:bsp/devices/Src/bsp_bmi088.c ****     int16_t accel_raw_temp;
+ 2523              		.loc 1 554 5 is_stmt 1 view .LVU685
+ 555:bsp/devices/Src/bsp_bmi088.c **** 
+ 556:bsp/devices/Src/bsp_bmi088.c ****     BMI088_accel_read_muli_reg(BMI088_ACCEL_XOUT_L, buf, 6);
+ 2524              		.loc 1 556 5 view .LVU686
+ARM GAS  /tmp/ccL25HbL.s 			page 55
+
+
+ 2525 000e 234D     		ldr	r5, .L104
+ 2526 0010 1021     		movs	r1, #16
+ 2527 0012 2846     		mov	r0, r5
+ 2528              	.LVL297:
+ 2529              		.loc 1 556 5 is_stmt 0 view .LVU687
+ 2530 0014 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 2531              	.LVL298:
+ 2532              		.loc 1 556 5 is_stmt 1 discriminator 1 view .LVU688
+ 2533              		.loc 1 556 5 discriminator 1 view .LVU689
+ 2534 0018 9220     		movs	r0, #146
+ 2535 001a FFF7FEFF 		bl	BMI088_read_write_byte
+ 2536              	.LVL299:
+ 2537              		.loc 1 556 5 discriminator 2 view .LVU690
+ 2538 001e 0622     		movs	r2, #6
+ 2539 0020 6946     		mov	r1, sp
+ 2540 0022 1220     		movs	r0, #18
+ 2541 0024 FFF7FEFF 		bl	BMI088_read_muli_reg
+ 2542              	.LVL300:
+ 2543              		.loc 1 556 5 discriminator 3 view .LVU691
+ 2544 0028 0122     		movs	r2, #1
+ 2545 002a 1021     		movs	r1, #16
+ 2546 002c 2846     		mov	r0, r5
+ 2547 002e FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 2548              	.LVL301:
+ 2549              		.loc 1 556 5 discriminator 4 view .LVU692
+ 2550              		.loc 1 556 60 discriminator 4 view .LVU693
+ 557:bsp/devices/Src/bsp_bmi088.c **** 
+ 558:bsp/devices/Src/bsp_bmi088.c ****     accel_raw_temp = (int16_t)((buf[1]) << 8) | buf[0];
+ 2551              		.loc 1 558 5 view .LVU694
+ 2552              		.loc 1 558 36 is_stmt 0 view .LVU695
+ 2553 0032 9DF80130 		ldrb	r3, [sp, #1]	@ zero_extendqisi2
+ 2554              		.loc 1 558 22 view .LVU696
+ 2555 0036 1B02     		lsls	r3, r3, #8
+ 2556 0038 1BB2     		sxth	r3, r3
+ 2557              		.loc 1 558 52 view .LVU697
+ 2558 003a 9DF80020 		ldrb	r2, [sp]	@ zero_extendqisi2
+ 2559              		.loc 1 558 20 view .LVU698
+ 2560 003e 1343     		orrs	r3, r3, r2
+ 2561 0040 07EE903A 		vmov	s15, r3	@ int
+ 2562              	.LVL302:
+ 559:bsp/devices/Src/bsp_bmi088.c ****     accel[0] = accel_raw_temp * BMI088_ACCEL_SEN;
+ 2563              		.loc 1 559 5 is_stmt 1 view .LVU699
+ 2564              		.loc 1 559 31 is_stmt 0 view .LVU700
+ 2565 0044 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 2566              	.LVL303:
+ 2567              		.loc 1 559 31 view .LVU701
+ 2568 0048 154A     		ldr	r2, .L104+4
+ 2569 004a 92ED007A 		vldr.32	s14, [r2]
+ 2570 004e 67EE877A 		vmul.f32	s15, s15, s14
+ 2571              		.loc 1 559 14 view .LVU702
+ 2572 0052 C4ED007A 		vstr.32	s15, [r4]
+ 560:bsp/devices/Src/bsp_bmi088.c ****     accel_raw_temp = (int16_t)((buf[3]) << 8) | buf[2];
+ 2573              		.loc 1 560 5 is_stmt 1 view .LVU703
+ 2574              		.loc 1 560 36 is_stmt 0 view .LVU704
+ 2575 0056 9DF80330 		ldrb	r3, [sp, #3]	@ zero_extendqisi2
+ 2576              	.LVL304:
+ 2577              		.loc 1 560 22 view .LVU705
+ARM GAS  /tmp/ccL25HbL.s 			page 56
+
+
+ 2578 005a 1B02     		lsls	r3, r3, #8
+ 2579 005c 1BB2     		sxth	r3, r3
+ 2580              		.loc 1 560 52 view .LVU706
+ 2581 005e 9DF80210 		ldrb	r1, [sp, #2]	@ zero_extendqisi2
+ 2582              		.loc 1 560 20 view .LVU707
+ 2583 0062 0B43     		orrs	r3, r3, r1
+ 2584 0064 07EE903A 		vmov	s15, r3	@ int
+ 2585              	.LVL305:
+ 561:bsp/devices/Src/bsp_bmi088.c ****     accel[1] = accel_raw_temp * BMI088_ACCEL_SEN;
+ 2586              		.loc 1 561 5 is_stmt 1 view .LVU708
+ 2587              		.loc 1 561 31 is_stmt 0 view .LVU709
+ 2588 0068 92ED007A 		vldr.32	s14, [r2]
+ 2589 006c F8EEE77A 		vcvt.f32.s32	s15, s15
+ 2590              	.LVL306:
+ 2591              		.loc 1 561 31 view .LVU710
+ 2592 0070 67EE877A 		vmul.f32	s15, s15, s14
+ 2593              		.loc 1 561 14 view .LVU711
+ 2594 0074 C4ED017A 		vstr.32	s15, [r4, #4]
+ 562:bsp/devices/Src/bsp_bmi088.c ****     accel_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 2595              		.loc 1 562 5 is_stmt 1 view .LVU712
+ 2596              		.loc 1 562 36 is_stmt 0 view .LVU713
+ 2597 0078 9DF80530 		ldrb	r3, [sp, #5]	@ zero_extendqisi2
+ 2598              	.LVL307:
+ 2599              		.loc 1 562 22 view .LVU714
+ 2600 007c 1B02     		lsls	r3, r3, #8
+ 2601 007e 1BB2     		sxth	r3, r3
+ 2602              		.loc 1 562 52 view .LVU715
+ 2603 0080 9DF80420 		ldrb	r2, [sp, #4]	@ zero_extendqisi2
+ 2604              		.loc 1 562 20 view .LVU716
+ 2605 0084 1343     		orrs	r3, r3, r2
+ 2606 0086 07EE903A 		vmov	s15, r3	@ int
+ 2607              	.LVL308:
+ 563:bsp/devices/Src/bsp_bmi088.c ****     accel[2] = accel_raw_temp * BMI088_ACCEL_SEN;
+ 2608              		.loc 1 563 5 is_stmt 1 view .LVU717
+ 2609              		.loc 1 563 31 is_stmt 0 view .LVU718
+ 2610 008a F8EEE77A 		vcvt.f32.s32	s15, s15
+ 2611              	.LVL309:
+ 2612              		.loc 1 563 31 view .LVU719
+ 2613 008e 67EE877A 		vmul.f32	s15, s15, s14
+ 2614              		.loc 1 563 14 view .LVU720
+ 2615 0092 C4ED027A 		vstr.32	s15, [r4, #8]
+ 564:bsp/devices/Src/bsp_bmi088.c **** }
+ 2616              		.loc 1 564 1 view .LVU721
+ 2617 0096 03B0     		add	sp, sp, #12
+ 2618              	.LCFI42:
+ 2619              		.cfi_def_cfa_offset 12
+ 2620              		@ sp needed
+ 2621 0098 30BD     		pop	{r4, r5, pc}
+ 2622              	.LVL310:
+ 2623              	.L105:
+ 2624              		.loc 1 564 1 view .LVU722
+ 2625 009a 00BF     		.align	2
+ 2626              	.L104:
+ 2627 009c 00000240 		.word	1073872896
+ 2628 00a0 00000000 		.word	BMI088_ACCEL_SEN
+ 2629              		.cfi_endproc
+ 2630              	.LFE151:
+ARM GAS  /tmp/ccL25HbL.s 			page 57
+
+
+ 2632              		.section	.text.BMI088_read,"ax",%progbits
+ 2633              		.align	1
+ 2634              		.global	BMI088_read
+ 2635              		.syntax unified
+ 2636              		.thumb
+ 2637              		.thumb_func
+ 2639              	BMI088_read:
+ 2640              	.LVL311:
+ 2641              	.LFB152:
+ 565:bsp/devices/Src/bsp_bmi088.c **** 
+ 566:bsp/devices/Src/bsp_bmi088.c **** //
+ 567:bsp/devices/Src/bsp_bmi088.c **** void BMI088_read(fp32 gyro[3], fp32 accel[3], fp32 *temperate)
+ 568:bsp/devices/Src/bsp_bmi088.c **** {
+ 2642              		.loc 1 568 1 is_stmt 1 view -0
+ 2643              		.cfi_startproc
+ 2644              		@ args = 0, pretend = 0, frame = 8
+ 2645              		@ frame_needed = 0, uses_anonymous_args = 0
+ 2646              		.loc 1 568 1 is_stmt 0 view .LVU724
+ 2647 0000 2DE9F041 		push	{r4, r5, r6, r7, r8, lr}
+ 2648              	.LCFI43:
+ 2649              		.cfi_def_cfa_offset 24
+ 2650              		.cfi_offset 4, -24
+ 2651              		.cfi_offset 5, -20
+ 2652              		.cfi_offset 6, -16
+ 2653              		.cfi_offset 7, -12
+ 2654              		.cfi_offset 8, -8
+ 2655              		.cfi_offset 14, -4
+ 2656 0004 82B0     		sub	sp, sp, #8
+ 2657              	.LCFI44:
+ 2658              		.cfi_def_cfa_offset 32
+ 2659 0006 0746     		mov	r7, r0
+ 2660 0008 0E46     		mov	r6, r1
+ 2661 000a 1446     		mov	r4, r2
+ 569:bsp/devices/Src/bsp_bmi088.c ****     uint8_t buf[8] = {0, 0, 0, 0, 0, 0};
+ 2662              		.loc 1 569 5 is_stmt 1 view .LVU725
+ 2663              		.loc 1 569 13 is_stmt 0 view .LVU726
+ 2664 000c 0025     		movs	r5, #0
+ 2665 000e 0095     		str	r5, [sp]
+ 2666 0010 0195     		str	r5, [sp, #4]
+ 570:bsp/devices/Src/bsp_bmi088.c ****     int16_t bmi088_raw_temp;
+ 2667              		.loc 1 570 5 is_stmt 1 view .LVU727
+ 571:bsp/devices/Src/bsp_bmi088.c **** 
+ 572:bsp/devices/Src/bsp_bmi088.c ****     BMI088_accel_read_muli_reg(BMI088_ACCEL_XOUT_L, buf, 6);
+ 2668              		.loc 1 572 5 view .LVU728
+ 2669 0012 DFF88081 		ldr	r8, .L111+8
+ 2670 0016 2A46     		mov	r2, r5
+ 2671              	.LVL312:
+ 2672              		.loc 1 572 5 is_stmt 0 view .LVU729
+ 2673 0018 1021     		movs	r1, #16
+ 2674              	.LVL313:
+ 2675              		.loc 1 572 5 view .LVU730
+ 2676 001a 4046     		mov	r0, r8
+ 2677              	.LVL314:
+ 2678              		.loc 1 572 5 view .LVU731
+ 2679 001c FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 2680              	.LVL315:
+ 2681              		.loc 1 572 5 is_stmt 1 discriminator 1 view .LVU732
+ARM GAS  /tmp/ccL25HbL.s 			page 58
+
+
+ 2682              		.loc 1 572 5 discriminator 1 view .LVU733
+ 2683 0020 9220     		movs	r0, #146
+ 2684 0022 FFF7FEFF 		bl	BMI088_read_write_byte
+ 2685              	.LVL316:
+ 2686              		.loc 1 572 5 discriminator 2 view .LVU734
+ 2687 0026 0622     		movs	r2, #6
+ 2688 0028 6946     		mov	r1, sp
+ 2689 002a 1220     		movs	r0, #18
+ 2690 002c FFF7FEFF 		bl	BMI088_read_muli_reg
+ 2691              	.LVL317:
+ 2692              		.loc 1 572 5 discriminator 3 view .LVU735
+ 2693 0030 0122     		movs	r2, #1
+ 2694 0032 1021     		movs	r1, #16
+ 2695 0034 4046     		mov	r0, r8
+ 2696 0036 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 2697              	.LVL318:
+ 2698              		.loc 1 572 5 discriminator 4 view .LVU736
+ 2699              		.loc 1 572 60 discriminator 4 view .LVU737
+ 573:bsp/devices/Src/bsp_bmi088.c **** 
+ 574:bsp/devices/Src/bsp_bmi088.c ****     bmi088_raw_temp = (int16_t)((buf[1]) << 8) | buf[0];
+ 2700              		.loc 1 574 5 view .LVU738
+ 2701              		.loc 1 574 37 is_stmt 0 view .LVU739
+ 2702 003a 9DF80130 		ldrb	r3, [sp, #1]	@ zero_extendqisi2
+ 2703              		.loc 1 574 23 view .LVU740
+ 2704 003e 1B02     		lsls	r3, r3, #8
+ 2705 0040 1BB2     		sxth	r3, r3
+ 2706              		.loc 1 574 53 view .LVU741
+ 2707 0042 9DF80020 		ldrb	r2, [sp]	@ zero_extendqisi2
+ 2708              		.loc 1 574 21 view .LVU742
+ 2709 0046 1343     		orrs	r3, r3, r2
+ 2710 0048 07EE903A 		vmov	s15, r3	@ int
+ 2711              	.LVL319:
+ 575:bsp/devices/Src/bsp_bmi088.c ****     accel[0] = bmi088_raw_temp * BMI088_ACCEL_SEN;
+ 2712              		.loc 1 575 5 is_stmt 1 view .LVU743
+ 2713              		.loc 1 575 32 is_stmt 0 view .LVU744
+ 2714 004c F8EEE77A 		vcvt.f32.s32	s15, s15
+ 2715              	.LVL320:
+ 2716              		.loc 1 575 32 view .LVU745
+ 2717 0050 4E4A     		ldr	r2, .L111
+ 2718 0052 92ED007A 		vldr.32	s14, [r2]
+ 2719 0056 67EE877A 		vmul.f32	s15, s15, s14
+ 2720              		.loc 1 575 14 view .LVU746
+ 2721 005a C6ED007A 		vstr.32	s15, [r6]
+ 576:bsp/devices/Src/bsp_bmi088.c ****     bmi088_raw_temp = (int16_t)((buf[3]) << 8) | buf[2];
+ 2722              		.loc 1 576 5 is_stmt 1 view .LVU747
+ 2723              		.loc 1 576 37 is_stmt 0 view .LVU748
+ 2724 005e 9DF80330 		ldrb	r3, [sp, #3]	@ zero_extendqisi2
+ 2725              	.LVL321:
+ 2726              		.loc 1 576 23 view .LVU749
+ 2727 0062 1B02     		lsls	r3, r3, #8
+ 2728 0064 1BB2     		sxth	r3, r3
+ 2729              		.loc 1 576 53 view .LVU750
+ 2730 0066 9DF80210 		ldrb	r1, [sp, #2]	@ zero_extendqisi2
+ 2731              		.loc 1 576 21 view .LVU751
+ 2732 006a 0B43     		orrs	r3, r3, r1
+ 2733 006c 07EE903A 		vmov	s15, r3	@ int
+ 2734              	.LVL322:
+ARM GAS  /tmp/ccL25HbL.s 			page 59
+
+
+ 577:bsp/devices/Src/bsp_bmi088.c ****     accel[1] = bmi088_raw_temp * BMI088_ACCEL_SEN;
+ 2735              		.loc 1 577 5 is_stmt 1 view .LVU752
+ 2736              		.loc 1 577 32 is_stmt 0 view .LVU753
+ 2737 0070 92ED007A 		vldr.32	s14, [r2]
+ 2738 0074 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 2739              	.LVL323:
+ 2740              		.loc 1 577 32 view .LVU754
+ 2741 0078 67EE877A 		vmul.f32	s15, s15, s14
+ 2742              		.loc 1 577 14 view .LVU755
+ 2743 007c C6ED017A 		vstr.32	s15, [r6, #4]
+ 578:bsp/devices/Src/bsp_bmi088.c ****     bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 2744              		.loc 1 578 5 is_stmt 1 view .LVU756
+ 2745              		.loc 1 578 37 is_stmt 0 view .LVU757
+ 2746 0080 9DF80530 		ldrb	r3, [sp, #5]	@ zero_extendqisi2
+ 2747              	.LVL324:
+ 2748              		.loc 1 578 23 view .LVU758
+ 2749 0084 1B02     		lsls	r3, r3, #8
+ 2750 0086 1BB2     		sxth	r3, r3
+ 2751              		.loc 1 578 53 view .LVU759
+ 2752 0088 9DF80420 		ldrb	r2, [sp, #4]	@ zero_extendqisi2
+ 2753              		.loc 1 578 21 view .LVU760
+ 2754 008c 1343     		orrs	r3, r3, r2
+ 2755 008e 07EE903A 		vmov	s15, r3	@ int
+ 2756              	.LVL325:
+ 579:bsp/devices/Src/bsp_bmi088.c ****     accel[2] = bmi088_raw_temp * BMI088_ACCEL_SEN;
+ 2757              		.loc 1 579 5 is_stmt 1 view .LVU761
+ 2758              		.loc 1 579 32 is_stmt 0 view .LVU762
+ 2759 0092 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 2760              	.LVL326:
+ 2761              		.loc 1 579 32 view .LVU763
+ 2762 0096 67EE877A 		vmul.f32	s15, s15, s14
+ 2763              		.loc 1 579 14 view .LVU764
+ 2764 009a C6ED027A 		vstr.32	s15, [r6, #8]
+ 580:bsp/devices/Src/bsp_bmi088.c **** 
+ 581:bsp/devices/Src/bsp_bmi088.c ****     BMI088_gyro_read_muli_reg(BMI088_GYRO_CHIP_ID, buf, 8);
+ 2765              		.loc 1 581 5 is_stmt 1 view .LVU765
+ 2766 009e 3C4E     		ldr	r6, .L111+4
+ 2767              	.LVL327:
+ 2768              		.loc 1 581 5 is_stmt 0 view .LVU766
+ 2769 00a0 2A46     		mov	r2, r5
+ 2770 00a2 0121     		movs	r1, #1
+ 2771 00a4 3046     		mov	r0, r6
+ 2772 00a6 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 2773              	.LVL328:
+ 2774              		.loc 1 581 5 is_stmt 1 discriminator 1 view .LVU767
+ 2775              		.loc 1 581 5 discriminator 1 view .LVU768
+ 2776 00aa 0822     		movs	r2, #8
+ 2777 00ac 6946     		mov	r1, sp
+ 2778 00ae 2846     		mov	r0, r5
+ 2779 00b0 FFF7FEFF 		bl	BMI088_read_muli_reg
+ 2780              	.LVL329:
+ 2781              		.loc 1 581 5 discriminator 2 view .LVU769
+ 2782 00b4 0122     		movs	r2, #1
+ 2783 00b6 1146     		mov	r1, r2
+ 2784 00b8 3046     		mov	r0, r6
+ 2785 00ba FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 2786              	.LVL330:
+ARM GAS  /tmp/ccL25HbL.s 			page 60
+
+
+ 2787              		.loc 1 581 5 discriminator 3 view .LVU770
+ 2788              		.loc 1 581 59 discriminator 3 view .LVU771
+ 582:bsp/devices/Src/bsp_bmi088.c ****     if (buf[0] == BMI088_GYRO_CHIP_ID_VALUE)
+ 2789              		.loc 1 582 5 view .LVU772
+ 2790              		.loc 1 582 12 is_stmt 0 view .LVU773
+ 2791 00be 9DF80030 		ldrb	r3, [sp]	@ zero_extendqisi2
+ 2792              		.loc 1 582 8 view .LVU774
+ 2793 00c2 0F2B     		cmp	r3, #15
+ 2794 00c4 2FD0     		beq	.L110
+ 2795              	.LVL331:
+ 2796              	.L107:
+ 583:bsp/devices/Src/bsp_bmi088.c ****     {
+ 584:bsp/devices/Src/bsp_bmi088.c ****         bmi088_raw_temp = (int16_t)((buf[3]) << 8) | buf[2];
+ 585:bsp/devices/Src/bsp_bmi088.c ****         gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 586:bsp/devices/Src/bsp_bmi088.c ****         bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 587:bsp/devices/Src/bsp_bmi088.c ****         gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 588:bsp/devices/Src/bsp_bmi088.c ****         bmi088_raw_temp = (int16_t)((buf[7]) << 8) | buf[6];
+ 589:bsp/devices/Src/bsp_bmi088.c ****         gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 590:bsp/devices/Src/bsp_bmi088.c ****     }
+ 591:bsp/devices/Src/bsp_bmi088.c ****     BMI088_accel_read_muli_reg(BMI088_TEMP_M, buf, 2);
+ 2797              		.loc 1 591 5 is_stmt 1 view .LVU775
+ 2798 00c6 334D     		ldr	r5, .L111+8
+ 2799 00c8 0022     		movs	r2, #0
+ 2800 00ca 1021     		movs	r1, #16
+ 2801 00cc 2846     		mov	r0, r5
+ 2802 00ce FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 2803              	.LVL332:
+ 2804              		.loc 1 591 5 discriminator 1 view .LVU776
+ 2805              		.loc 1 591 5 discriminator 1 view .LVU777
+ 2806 00d2 A220     		movs	r0, #162
+ 2807 00d4 FFF7FEFF 		bl	BMI088_read_write_byte
+ 2808              	.LVL333:
+ 2809              		.loc 1 591 5 discriminator 2 view .LVU778
+ 2810 00d8 0222     		movs	r2, #2
+ 2811 00da 6946     		mov	r1, sp
+ 2812 00dc 2220     		movs	r0, #34
+ 2813 00de FFF7FEFF 		bl	BMI088_read_muli_reg
+ 2814              	.LVL334:
+ 2815              		.loc 1 591 5 discriminator 3 view .LVU779
+ 2816 00e2 0122     		movs	r2, #1
+ 2817 00e4 1021     		movs	r1, #16
+ 2818 00e6 2846     		mov	r0, r5
+ 2819 00e8 FFF7FEFF 		bl	HAL_GPIO_WritePin
+ 2820              	.LVL335:
+ 2821              		.loc 1 591 5 discriminator 4 view .LVU780
+ 2822              		.loc 1 591 54 discriminator 4 view .LVU781
+ 592:bsp/devices/Src/bsp_bmi088.c **** 
+ 593:bsp/devices/Src/bsp_bmi088.c ****     bmi088_raw_temp = (int16_t)((buf[0] << 3) | (buf[1] >> 5));
+ 2823              		.loc 1 593 5 view .LVU782
+ 2824              		.loc 1 593 37 is_stmt 0 view .LVU783
+ 2825 00ec 9DF80020 		ldrb	r2, [sp]	@ zero_extendqisi2
+ 2826              		.loc 1 593 53 view .LVU784
+ 2827 00f0 9DF80130 		ldrb	r3, [sp, #1]	@ zero_extendqisi2
+ 2828              		.loc 1 593 23 view .LVU785
+ 2829 00f4 5B09     		lsrs	r3, r3, #5
+ 2830              		.loc 1 593 21 view .LVU786
+ 2831 00f6 43EAC203 		orr	r3, r3, r2, lsl #3
+ARM GAS  /tmp/ccL25HbL.s 			page 61
+
+
+ 2832              	.LVL336:
+ 594:bsp/devices/Src/bsp_bmi088.c **** 
+ 595:bsp/devices/Src/bsp_bmi088.c ****     if (bmi088_raw_temp > 1023)
+ 2833              		.loc 1 595 5 is_stmt 1 view .LVU787
+ 2834              		.loc 1 595 8 is_stmt 0 view .LVU788
+ 2835 00fa B3F5806F 		cmp	r3, #1024
+ 2836 00fe 01DB     		blt	.L108
+ 596:bsp/devices/Src/bsp_bmi088.c ****     {
+ 597:bsp/devices/Src/bsp_bmi088.c ****         bmi088_raw_temp -= 2048;
+ 2837              		.loc 1 597 9 is_stmt 1 view .LVU789
+ 2838              		.loc 1 597 25 is_stmt 0 view .LVU790
+ 2839 0100 A3F50063 		sub	r3, r3, #2048
+ 2840              	.LVL337:
+ 2841              	.L108:
+ 598:bsp/devices/Src/bsp_bmi088.c ****     }
+ 599:bsp/devices/Src/bsp_bmi088.c **** 
+ 600:bsp/devices/Src/bsp_bmi088.c ****     *temperate = bmi088_raw_temp * BMI088_TEMP_FACTOR + BMI088_TEMP_OFFSET;
+ 2842              		.loc 1 600 5 is_stmt 1 view .LVU791
+ 2843              		.loc 1 600 34 is_stmt 0 view .LVU792
+ 2844 0104 07EE903A 		vmov	s15, r3	@ int
+ 2845 0108 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 2846 010c B4EE007A 		vmov.f32	s14, #1.25e-1
+ 2847 0110 67EE877A 		vmul.f32	s15, s15, s14
+ 2848              		.loc 1 600 55 view .LVU793
+ 2849 0114 B3EE077A 		vmov.f32	s14, #2.3e+1
+ 2850 0118 77EE877A 		vadd.f32	s15, s15, s14
+ 2851              		.loc 1 600 16 view .LVU794
+ 2852 011c C4ED007A 		vstr.32	s15, [r4]
+ 601:bsp/devices/Src/bsp_bmi088.c **** }
+ 2853              		.loc 1 601 1 view .LVU795
+ 2854 0120 02B0     		add	sp, sp, #8
+ 2855              	.LCFI45:
+ 2856              		.cfi_remember_state
+ 2857              		.cfi_def_cfa_offset 24
+ 2858              		@ sp needed
+ 2859 0122 BDE8F081 		pop	{r4, r5, r6, r7, r8, pc}
+ 2860              	.LVL338:
+ 2861              	.L110:
+ 2862              	.LCFI46:
+ 2863              		.cfi_restore_state
+ 584:bsp/devices/Src/bsp_bmi088.c ****         gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 2864              		.loc 1 584 9 is_stmt 1 view .LVU796
+ 584:bsp/devices/Src/bsp_bmi088.c ****         gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 2865              		.loc 1 584 41 is_stmt 0 view .LVU797
+ 2866 0126 9DF80330 		ldrb	r3, [sp, #3]	@ zero_extendqisi2
+ 584:bsp/devices/Src/bsp_bmi088.c ****         gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 2867              		.loc 1 584 27 view .LVU798
+ 2868 012a 1B02     		lsls	r3, r3, #8
+ 2869 012c 1BB2     		sxth	r3, r3
+ 584:bsp/devices/Src/bsp_bmi088.c ****         gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 2870              		.loc 1 584 57 view .LVU799
+ 2871 012e 9DF80220 		ldrb	r2, [sp, #2]	@ zero_extendqisi2
+ 584:bsp/devices/Src/bsp_bmi088.c ****         gyro[0] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 2872              		.loc 1 584 25 view .LVU800
+ 2873 0132 1343     		orrs	r3, r3, r2
+ 2874 0134 07EE903A 		vmov	s15, r3	@ int
+ 2875              	.LVL339:
+ARM GAS  /tmp/ccL25HbL.s 			page 62
+
+
+ 585:bsp/devices/Src/bsp_bmi088.c ****         bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 2876              		.loc 1 585 9 is_stmt 1 view .LVU801
+ 585:bsp/devices/Src/bsp_bmi088.c ****         bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 2877              		.loc 1 585 35 is_stmt 0 view .LVU802
+ 2878 0138 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 2879              	.LVL340:
+ 585:bsp/devices/Src/bsp_bmi088.c ****         bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 2880              		.loc 1 585 35 view .LVU803
+ 2881 013c 164A     		ldr	r2, .L111+12
+ 2882 013e 92ED007A 		vldr.32	s14, [r2]
+ 2883 0142 67EE877A 		vmul.f32	s15, s15, s14
+ 585:bsp/devices/Src/bsp_bmi088.c ****         bmi088_raw_temp = (int16_t)((buf[5]) << 8) | buf[4];
+ 2884              		.loc 1 585 17 view .LVU804
+ 2885 0146 C7ED007A 		vstr.32	s15, [r7]
+ 586:bsp/devices/Src/bsp_bmi088.c ****         gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 2886              		.loc 1 586 9 is_stmt 1 view .LVU805
+ 586:bsp/devices/Src/bsp_bmi088.c ****         gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 2887              		.loc 1 586 41 is_stmt 0 view .LVU806
+ 2888 014a 9DF80530 		ldrb	r3, [sp, #5]	@ zero_extendqisi2
+ 2889              	.LVL341:
+ 586:bsp/devices/Src/bsp_bmi088.c ****         gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 2890              		.loc 1 586 27 view .LVU807
+ 2891 014e 1B02     		lsls	r3, r3, #8
+ 2892 0150 1BB2     		sxth	r3, r3
+ 586:bsp/devices/Src/bsp_bmi088.c ****         gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 2893              		.loc 1 586 57 view .LVU808
+ 2894 0152 9DF80410 		ldrb	r1, [sp, #4]	@ zero_extendqisi2
+ 586:bsp/devices/Src/bsp_bmi088.c ****         gyro[1] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 2895              		.loc 1 586 25 view .LVU809
+ 2896 0156 0B43     		orrs	r3, r3, r1
+ 2897 0158 07EE903A 		vmov	s15, r3	@ int
+ 2898              	.LVL342:
+ 587:bsp/devices/Src/bsp_bmi088.c ****         bmi088_raw_temp = (int16_t)((buf[7]) << 8) | buf[6];
+ 2899              		.loc 1 587 9 is_stmt 1 view .LVU810
+ 587:bsp/devices/Src/bsp_bmi088.c ****         bmi088_raw_temp = (int16_t)((buf[7]) << 8) | buf[6];
+ 2900              		.loc 1 587 35 is_stmt 0 view .LVU811
+ 2901 015c 92ED007A 		vldr.32	s14, [r2]
+ 2902 0160 F8EEE77A 		vcvt.f32.s32	s15, s15
+ 2903              	.LVL343:
+ 587:bsp/devices/Src/bsp_bmi088.c ****         bmi088_raw_temp = (int16_t)((buf[7]) << 8) | buf[6];
+ 2904              		.loc 1 587 35 view .LVU812
+ 2905 0164 67EE877A 		vmul.f32	s15, s15, s14
+ 587:bsp/devices/Src/bsp_bmi088.c ****         bmi088_raw_temp = (int16_t)((buf[7]) << 8) | buf[6];
+ 2906              		.loc 1 587 17 view .LVU813
+ 2907 0168 C7ED017A 		vstr.32	s15, [r7, #4]
+ 588:bsp/devices/Src/bsp_bmi088.c ****         gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 2908              		.loc 1 588 9 is_stmt 1 view .LVU814
+ 588:bsp/devices/Src/bsp_bmi088.c ****         gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 2909              		.loc 1 588 41 is_stmt 0 view .LVU815
+ 2910 016c 9DF80730 		ldrb	r3, [sp, #7]	@ zero_extendqisi2
+ 2911              	.LVL344:
+ 588:bsp/devices/Src/bsp_bmi088.c ****         gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 2912              		.loc 1 588 27 view .LVU816
+ 2913 0170 1B02     		lsls	r3, r3, #8
+ 2914 0172 1BB2     		sxth	r3, r3
+ 588:bsp/devices/Src/bsp_bmi088.c ****         gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 2915              		.loc 1 588 57 view .LVU817
+ARM GAS  /tmp/ccL25HbL.s 			page 63
+
+
+ 2916 0174 9DF80620 		ldrb	r2, [sp, #6]	@ zero_extendqisi2
+ 588:bsp/devices/Src/bsp_bmi088.c ****         gyro[2] = bmi088_raw_temp * BMI088_GYRO_SEN;
+ 2917              		.loc 1 588 25 view .LVU818
+ 2918 0178 1343     		orrs	r3, r3, r2
+ 2919 017a 07EE903A 		vmov	s15, r3	@ int
+ 2920              	.LVL345:
+ 589:bsp/devices/Src/bsp_bmi088.c ****     }
+ 2921              		.loc 1 589 9 is_stmt 1 view .LVU819
+ 589:bsp/devices/Src/bsp_bmi088.c ****     }
+ 2922              		.loc 1 589 35 is_stmt 0 view .LVU820
+ 2923 017e F8EEE77A 		vcvt.f32.s32	s15, s15
+ 2924              	.LVL346:
+ 589:bsp/devices/Src/bsp_bmi088.c ****     }
+ 2925              		.loc 1 589 35 view .LVU821
+ 2926 0182 67EE877A 		vmul.f32	s15, s15, s14
+ 589:bsp/devices/Src/bsp_bmi088.c ****     }
+ 2927              		.loc 1 589 17 view .LVU822
+ 2928 0186 C7ED027A 		vstr.32	s15, [r7, #8]
+ 2929 018a 9CE7     		b	.L107
+ 2930              	.L112:
+ 2931              		.align	2
+ 2932              	.L111:
+ 2933 018c 00000000 		.word	BMI088_ACCEL_SEN
+ 2934 0190 00040240 		.word	1073873920
+ 2935 0194 00000240 		.word	1073872896
+ 2936 0198 00000000 		.word	BMI088_GYRO_SEN
+ 2937              		.cfi_endproc
+ 2938              	.LFE152:
+ 2940              		.section	.rodata.write_BMI088_ACCEL_self_test_Reg_Data_Error.0,"a"
+ 2941              		.align	2
+ 2944              	write_BMI088_ACCEL_self_test_Reg_Data_Error.0:
+ 2945 0000 40AC03   		.ascii	"@\254\003"
+ 2946 0003 7D0401   		.ascii	"}\004\001"
+ 2947 0006 410305   		.ascii	"A\003\005"
+ 2948 0009 7C0002   		.ascii	"|\000\002"
+ 2949 000c 6D0D02   		.ascii	"m\015\002"
+ 2950 000f 6D0902   		.ascii	"m\011\002"
+ 2951              		.section	.rodata.write_BMI088_gyro_reg_data_error,"a"
+ 2952              		.align	2
+ 2955              	write_BMI088_gyro_reg_data_error:
+ 2956 0000 0F0008   		.ascii	"\017\000\010"
+ 2957 0003 108209   		.ascii	"\020\202\011"
+ 2958 0006 11000A   		.ascii	"\021\000\012"
+ 2959 0009 15800B   		.ascii	"\025\200\013"
+ 2960 000c 16000C   		.ascii	"\026\000\014"
+ 2961 000f 18010D   		.ascii	"\030\001\015"
+ 2962              		.section	.rodata.write_BMI088_accel_reg_data_error,"a"
+ 2963              		.align	2
+ 2966              	write_BMI088_accel_reg_data_error:
+ 2967 0000 7D0401   		.ascii	"}\004\001"
+ 2968 0003 7C0002   		.ascii	"|\000\002"
+ 2969 0006 40AB03   		.ascii	"@\253\003"
+ 2970 0009 410005   		.ascii	"A\000\005"
+ 2971 000c 530806   		.ascii	"S\010\006"
+ 2972 000f 580407   		.ascii	"X\004\007"
+ 2973              		.global	BMI088_GYRO_SEN
+ 2974              		.section	.data.BMI088_GYRO_SEN,"aw"
+ARM GAS  /tmp/ccL25HbL.s 			page 64
+
+
+ 2975              		.align	2
+ 2978              	BMI088_GYRO_SEN:
+ 2979 0000 58A08B3A 		.word	982229080
+ 2980              		.global	BMI088_ACCEL_SEN
+ 2981              		.section	.data.BMI088_ACCEL_SEN,"aw"
+ 2982              		.align	2
+ 2985              	BMI088_ACCEL_SEN:
+ 2986 0000 E7416B3A 		.word	980107751
+ 2987              		.text
+ 2988              	.Letext0:
+ 2989              		.file 2 "/usr/lib/gcc/arm-none-eabi/13.2.1/include/stdint.h"
+ 2990              		.file 3 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
+ 2991              		.file 4 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 2992              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h"
+ 2993              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
+ 2994              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_spi.h"
+ 2995              		.file 8 "components/surpport/struct_typedef.h"
+ 2996              		.file 9 "bsp/devices/Inc/bsp_bmi088.h"
+ 2997              		.file 10 "Core/Inc/spi.h"
+ARM GAS  /tmp/ccL25HbL.s 			page 65
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 bsp_bmi088.c
+     /tmp/ccL25HbL.s:21     .text.BMI088_read_write_byte:00000000 $t
+     /tmp/ccL25HbL.s:27     .text.BMI088_read_write_byte:00000000 BMI088_read_write_byte
+     /tmp/ccL25HbL.s:66     .text.BMI088_read_write_byte:00000028 $d
+     /tmp/ccL25HbL.s:71     .text.BMI088_write_single_reg:00000000 $t
+     /tmp/ccL25HbL.s:76     .text.BMI088_write_single_reg:00000000 BMI088_write_single_reg
+     /tmp/ccL25HbL.s:104    .text.BMI088_read_single_reg:00000000 $t
+     /tmp/ccL25HbL.s:109    .text.BMI088_read_single_reg:00000000 BMI088_read_single_reg
+     /tmp/ccL25HbL.s:143    .text.BMI088_read_muli_reg:00000000 $t
+     /tmp/ccL25HbL.s:148    .text.BMI088_read_muli_reg:00000000 BMI088_read_muli_reg
+     /tmp/ccL25HbL.s:202    .text.bmi088_accel_init:00000000 $t
+     /tmp/ccL25HbL.s:208    .text.bmi088_accel_init:00000000 bmi088_accel_init
+     /tmp/ccL25HbL.s:513    .text.bmi088_accel_init:00000188 $d
+     /tmp/ccL25HbL.s:2966   .rodata.write_BMI088_accel_reg_data_error:00000000 write_BMI088_accel_reg_data_error
+     /tmp/ccL25HbL.s:519    .text.bmi088_gyro_init:00000000 $t
+     /tmp/ccL25HbL.s:525    .text.bmi088_gyro_init:00000000 bmi088_gyro_init
+     /tmp/ccL25HbL.s:783    .text.bmi088_gyro_init:00000144 $d
+     /tmp/ccL25HbL.s:2955   .rodata.write_BMI088_gyro_reg_data_error:00000000 write_BMI088_gyro_reg_data_error
+     /tmp/ccL25HbL.s:789    .text.bmi088_accel_self_test:00000000 $t
+     /tmp/ccL25HbL.s:795    .text.bmi088_accel_self_test:00000000 bmi088_accel_self_test
+     /tmp/ccL25HbL.s:1454   .text.bmi088_accel_self_test:000003a4 $d
+     /tmp/ccL25HbL.s:2944   .rodata.write_BMI088_ACCEL_self_test_Reg_Data_Error.0:00000000 write_BMI088_ACCEL_self_test_Reg_Data_Error.0
+     /tmp/ccL25HbL.s:1459   .text.bmi088_accel_self_test:000003ac $t
+     /tmp/ccL25HbL.s:1491   .text.bmi088_gyro_self_test:00000000 $t
+     /tmp/ccL25HbL.s:1497   .text.bmi088_gyro_self_test:00000000 bmi088_gyro_self_test
+     /tmp/ccL25HbL.s:1737   .text.bmi088_gyro_self_test:00000130 $d
+     /tmp/ccL25HbL.s:1742   .text.BMI088_read_gyro_who_am_i:00000000 $t
+     /tmp/ccL25HbL.s:1748   .text.BMI088_read_gyro_who_am_i:00000000 BMI088_read_gyro_who_am_i
+     /tmp/ccL25HbL.s:1793   .text.BMI088_read_gyro_who_am_i:00000028 $d
+     /tmp/ccL25HbL.s:1798   .text.BMI088_read_accel_who_am_i:00000000 $t
+     /tmp/ccL25HbL.s:1804   .text.BMI088_read_accel_who_am_i:00000000 BMI088_read_accel_who_am_i
+     /tmp/ccL25HbL.s:1862   .text.BMI088_read_accel_who_am_i:0000003c $d
+     /tmp/ccL25HbL.s:1867   .text.BMI088_temperature_read_over:00000000 $t
+     /tmp/ccL25HbL.s:1873   .text.BMI088_temperature_read_over:00000000 BMI088_temperature_read_over
+     /tmp/ccL25HbL.s:1918   .text.BMI088_accel_read_over:00000000 $t
+     /tmp/ccL25HbL.s:1924   .text.BMI088_accel_read_over:00000000 BMI088_accel_read_over
+     /tmp/ccL25HbL.s:2037   .text.BMI088_accel_read_over:00000088 $d
+     /tmp/ccL25HbL.s:2985   .data.BMI088_ACCEL_SEN:00000000 BMI088_ACCEL_SEN
+     /tmp/ccL25HbL.s:2043   .text.BMI088_gyro_read_over:00000000 $t
+     /tmp/ccL25HbL.s:2049   .text.BMI088_gyro_read_over:00000000 BMI088_gyro_read_over
+     /tmp/ccL25HbL.s:2128   .text.BMI088_gyro_read_over:00000060 $d
+     /tmp/ccL25HbL.s:2978   .data.BMI088_GYRO_SEN:00000000 BMI088_GYRO_SEN
+     /tmp/ccL25HbL.s:2133   .text.BMI088_init:00000000 $t
+     /tmp/ccL25HbL.s:2139   .text.BMI088_init:00000000 BMI088_init
+     /tmp/ccL25HbL.s:2208   .text.get_BMI088_sensor_time:00000000 $t
+     /tmp/ccL25HbL.s:2214   .text.get_BMI088_sensor_time:00000000 get_BMI088_sensor_time
+     /tmp/ccL25HbL.s:2282   .text.get_BMI088_sensor_time:00000044 $d
+     /tmp/ccL25HbL.s:2287   .text.get_BMI088_temperate:00000000 $t
+     /tmp/ccL25HbL.s:2293   .text.get_BMI088_temperate:00000000 get_BMI088_temperate
+     /tmp/ccL25HbL.s:2376   .text.get_BMI088_temperate:00000060 $d
+     /tmp/ccL25HbL.s:2381   .text.get_BMI088_gyro:00000000 $t
+     /tmp/ccL25HbL.s:2387   .text.get_BMI088_gyro:00000000 get_BMI088_gyro
+     /tmp/ccL25HbL.s:2489   .text.get_BMI088_gyro:00000060 $d
+     /tmp/ccL25HbL.s:2494   .text.get_BMI088_accel:00000000 $t
+     /tmp/ccL25HbL.s:2500   .text.get_BMI088_accel:00000000 get_BMI088_accel
+     /tmp/ccL25HbL.s:2627   .text.get_BMI088_accel:0000009c $d
+ARM GAS  /tmp/ccL25HbL.s 			page 66
+
+
+     /tmp/ccL25HbL.s:2633   .text.BMI088_read:00000000 $t
+     /tmp/ccL25HbL.s:2639   .text.BMI088_read:00000000 BMI088_read
+     /tmp/ccL25HbL.s:2933   .text.BMI088_read:0000018c $d
+     /tmp/ccL25HbL.s:2941   .rodata.write_BMI088_ACCEL_self_test_Reg_Data_Error.0:00000000 $d
+     /tmp/ccL25HbL.s:2952   .rodata.write_BMI088_gyro_reg_data_error:00000000 $d
+     /tmp/ccL25HbL.s:2963   .rodata.write_BMI088_accel_reg_data_error:00000000 $d
+     /tmp/ccL25HbL.s:2975   .data.BMI088_GYRO_SEN:00000000 $d
+     /tmp/ccL25HbL.s:2982   .data.BMI088_ACCEL_SEN:00000000 $d
+
+UNDEFINED SYMBOLS
+HAL_SPI_TransmitReceive
+hspi1
+HAL_GPIO_WritePin
+BMI088_delay_us
+BMI088_delay_ms
+BMI088_GPIO_init
+BMI088_com_init

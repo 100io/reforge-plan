@@ -1,0 +1,1448 @@
+ARM GAS  /tmp/ccpZnPz2.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"bsp_buzzer.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "bsp/devices/Src/bsp_buzzer.c"
+  20              		.section	.text.buzzer_on,"ax",%progbits
+  21              		.align	1
+  22              		.global	buzzer_on
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	buzzer_on:
+  28              	.LVL0:
+  29              	.LFB134:
+   1:bsp/devices/Src/bsp_buzzer.c **** /*------------------------------------------------------
+   2:bsp/devices/Src/bsp_buzzer.c ****                 bsp层板载蜂鸣器驱动函数
+   3:bsp/devices/Src/bsp_buzzer.c **** @brief functions:
+   4:bsp/devices/Src/bsp_buzzer.c **** .
+   5:bsp/devices/Src/bsp_buzzer.c **** .
+   6:bsp/devices/Src/bsp_buzzer.c **** .
+   7:bsp/devices/Src/bsp_buzzer.c **** .
+   8:bsp/devices/Src/bsp_buzzer.c **** 
+   9:bsp/devices/Src/bsp_buzzer.c **** @attention:
+  10:bsp/devices/Src/bsp_buzzer.c **** 
+  11:bsp/devices/Src/bsp_buzzer.c **** @auther:Cherno
+  12:bsp/devices/Src/bsp_buzzer.c **** --------------------------------------------------------*/
+  13:bsp/devices/Src/bsp_buzzer.c **** #include <main.h>
+  14:bsp/devices/Src/bsp_buzzer.c **** #include "bsp_buzzer.h"
+  15:bsp/devices/Src/bsp_buzzer.c **** #include "music_notes.h"
+  16:bsp/devices/Src/bsp_buzzer.c **** #include "bsp_delay.h"
+  17:bsp/devices/Src/bsp_buzzer.c **** //=================================================================================================
+  18:bsp/devices/Src/bsp_buzzer.c **** static uint16_t music[255][3] = {0};
+  19:bsp/devices/Src/bsp_buzzer.c **** /*-----------------base communication functions
+  20:bsp/devices/Src/bsp_buzzer.c **** --------------------------------------------------------
+  21:bsp/devices/Src/bsp_buzzer.c **** @brief:
+  22:bsp/devices/Src/bsp_buzzer.c **** */
+  23:bsp/devices/Src/bsp_buzzer.c **** //
+  24:bsp/devices/Src/bsp_buzzer.c **** #if RTOS_MODE == 1
+  25:bsp/devices/Src/bsp_buzzer.c **** #define buzzer_delay(ms) \
+  26:bsp/devices/Src/bsp_buzzer.c ****     osdelay(ms)
+  27:bsp/devices/Src/bsp_buzzer.c **** #else
+  28:bsp/devices/Src/bsp_buzzer.c **** #define buzzer_delay(ms) \
+  29:bsp/devices/Src/bsp_buzzer.c ****     delay_ms(ms)
+ARM GAS  /tmp/ccpZnPz2.s 			page 2
+
+
+  30:bsp/devices/Src/bsp_buzzer.c **** #endif
+  31:bsp/devices/Src/bsp_buzzer.c **** /*----------------- base functions
+  32:bsp/devices/Src/bsp_buzzer.c **** --------------------------------------------------------
+  33:bsp/devices/Src/bsp_buzzer.c **** @brief:
+  34:bsp/devices/Src/bsp_buzzer.c **** */
+  35:bsp/devices/Src/bsp_buzzer.c **** //
+  36:bsp/devices/Src/bsp_buzzer.c **** void buzzer_on(uint16_t psc, uint16_t pwm)
+  37:bsp/devices/Src/bsp_buzzer.c **** {
+  30              		.loc 1 37 1 view -0
+  31              		.cfi_startproc
+  32              		@ args = 0, pretend = 0, frame = 0
+  33              		@ frame_needed = 0, uses_anonymous_args = 0
+  34              		@ link register save eliminated.
+  38:bsp/devices/Src/bsp_buzzer.c ****     __HAL_TIM_PRESCALER(BUZZER_TIMHANDLE, psc);
+  35              		.loc 1 38 5 view .LVU1
+  36 0000 024B     		ldr	r3, .L2
+  37 0002 1B68     		ldr	r3, [r3]
+  38 0004 9862     		str	r0, [r3, #40]
+  39:bsp/devices/Src/bsp_buzzer.c ****     __HAL_TIM_SetCompare(BUZZER_TIMHANDLE, BUZZER_CHANNEL, pwm);
+  39              		.loc 1 39 5 view .LVU2
+  40 0006 D963     		str	r1, [r3, #60]
+  40:bsp/devices/Src/bsp_buzzer.c **** }
+  41              		.loc 1 40 1 is_stmt 0 view .LVU3
+  42 0008 7047     		bx	lr
+  43              	.L3:
+  44 000a 00BF     		.align	2
+  45              	.L2:
+  46 000c 00000000 		.word	htim4
+  47              		.cfi_endproc
+  48              	.LFE134:
+  50              		.section	.text.buzzer_set,"ax",%progbits
+  51              		.align	1
+  52              		.global	buzzer_set
+  53              		.syntax unified
+  54              		.thumb
+  55              		.thumb_func
+  57              	buzzer_set:
+  58              	.LVL1:
+  59              	.LFB135:
+  41:bsp/devices/Src/bsp_buzzer.c **** 
+  42:bsp/devices/Src/bsp_buzzer.c **** //
+  43:bsp/devices/Src/bsp_buzzer.c **** void buzzer_set(uint32_t freq, uint32_t duty)
+  44:bsp/devices/Src/bsp_buzzer.c **** {
+  60              		.loc 1 44 1 is_stmt 1 view -0
+  61              		.cfi_startproc
+  62              		@ args = 0, pretend = 0, frame = 0
+  63              		@ frame_needed = 0, uses_anonymous_args = 0
+  64              		@ link register save eliminated.
+  65              		.loc 1 44 1 is_stmt 0 view .LVU5
+  66 0000 10B4     		push	{r4}
+  67              	.LCFI0:
+  68              		.cfi_def_cfa_offset 4
+  69              		.cfi_offset 4, -4
+  45:bsp/devices/Src/bsp_buzzer.c ****     uint32_t psc = __HAL_TIM_GET_ICPRESCALER(BUZZER_TIMHANDLE, BUZZER_CHANNEL);
+  70              		.loc 1 45 5 is_stmt 1 view .LVU6
+  71              		.loc 1 45 20 is_stmt 0 view .LVU7
+  72 0002 0B4C     		ldr	r4, .L6
+ARM GAS  /tmp/ccpZnPz2.s 			page 3
+
+
+  73 0004 2268     		ldr	r2, [r4]
+  74 0006 D369     		ldr	r3, [r2, #28]
+  75              		.loc 1 45 14 view .LVU8
+  76 0008 03F00C0C 		and	ip, r3, #12
+  77              	.LVL2:
+  46:bsp/devices/Src/bsp_buzzer.c **** 
+  47:bsp/devices/Src/bsp_buzzer.c ****     uint32_t arr = BUZZER_CKPSC / psc / freq - 1;
+  78              		.loc 1 47 5 is_stmt 1 view .LVU9
+  79              		.loc 1 47 33 is_stmt 0 view .LVU10
+  80 000c 094B     		ldr	r3, .L6+4
+  81 000e B3FBFCF3 		udiv	r3, r3, ip
+  82              		.loc 1 47 39 view .LVU11
+  83 0012 B3FBF0F0 		udiv	r0, r3, r0
+  84              	.LVL3:
+  85              		.loc 1 47 14 view .LVU12
+  86 0016 0138     		subs	r0, r0, #1
+  87              	.LVL4:
+  48:bsp/devices/Src/bsp_buzzer.c ****     uint32_t ccr = (uint32_t)duty * arr / 100;
+  88              		.loc 1 48 5 is_stmt 1 view .LVU13
+  89              		.loc 1 48 35 is_stmt 0 view .LVU14
+  90 0018 00FB01F1 		mul	r1, r0, r1
+  91              	.LVL5:
+  92              		.loc 1 48 14 view .LVU15
+  93 001c 064B     		ldr	r3, .L6+8
+  94 001e A3FB0131 		umull	r3, r1, r3, r1
+  95 0022 4909     		lsrs	r1, r1, #5
+  96              	.LVL6:
+  49:bsp/devices/Src/bsp_buzzer.c ****     __HAL_TIM_SetAutoreload(BUZZER_TIMHANDLE, arr);
+  97              		.loc 1 49 5 is_stmt 1 view .LVU16
+  98              		.loc 1 49 5 view .LVU17
+  99 0024 D062     		str	r0, [r2, #44]
+ 100              		.loc 1 49 5 view .LVU18
+ 101 0026 E060     		str	r0, [r4, #12]
+ 102              		.loc 1 49 5 view .LVU19
+  50:bsp/devices/Src/bsp_buzzer.c ****     __HAL_TIM_SetCompare(BUZZER_TIMHANDLE, BUZZER_CHANNEL, ccr);
+ 103              		.loc 1 50 5 view .LVU20
+ 104 0028 D163     		str	r1, [r2, #60]
+  51:bsp/devices/Src/bsp_buzzer.c **** }
+ 105              		.loc 1 51 1 is_stmt 0 view .LVU21
+ 106 002a 5DF8044B 		ldr	r4, [sp], #4
+ 107              	.LCFI1:
+ 108              		.cfi_restore 4
+ 109              		.cfi_def_cfa_offset 0
+ 110 002e 7047     		bx	lr
+ 111              	.L7:
+ 112              		.align	2
+ 113              	.L6:
+ 114 0030 00000000 		.word	htim4
+ 115 0034 40420F00 		.word	1000000
+ 116 0038 1F85EB51 		.word	1374389535
+ 117              		.cfi_endproc
+ 118              	.LFE135:
+ 120              		.section	.text.buzzer_off,"ax",%progbits
+ 121              		.align	1
+ 122              		.global	buzzer_off
+ 123              		.syntax unified
+ 124              		.thumb
+ARM GAS  /tmp/ccpZnPz2.s 			page 4
+
+
+ 125              		.thumb_func
+ 127              	buzzer_off:
+ 128              	.LFB136:
+  52:bsp/devices/Src/bsp_buzzer.c **** 
+  53:bsp/devices/Src/bsp_buzzer.c **** void buzzer_off(void)
+  54:bsp/devices/Src/bsp_buzzer.c **** {
+ 129              		.loc 1 54 1 is_stmt 1 view -0
+ 130              		.cfi_startproc
+ 131              		@ args = 0, pretend = 0, frame = 0
+ 132              		@ frame_needed = 0, uses_anonymous_args = 0
+ 133              		@ link register save eliminated.
+  55:bsp/devices/Src/bsp_buzzer.c ****     __HAL_TIM_SetCompare(BUZZER_TIMHANDLE, BUZZER_CHANNEL, 0);
+ 134              		.loc 1 55 5 view .LVU23
+ 135 0000 024B     		ldr	r3, .L9
+ 136 0002 1B68     		ldr	r3, [r3]
+ 137 0004 0022     		movs	r2, #0
+ 138 0006 DA63     		str	r2, [r3, #60]
+  56:bsp/devices/Src/bsp_buzzer.c **** }
+ 139              		.loc 1 56 1 is_stmt 0 view .LVU24
+ 140 0008 7047     		bx	lr
+ 141              	.L10:
+ 142 000a 00BF     		.align	2
+ 143              	.L9:
+ 144 000c 00000000 		.word	htim4
+ 145              		.cfi_endproc
+ 146              	.LFE136:
+ 148              		.section	.text.Buzzer_Init,"ax",%progbits
+ 149              		.align	1
+ 150              		.global	Buzzer_Init
+ 151              		.syntax unified
+ 152              		.thumb
+ 153              		.thumb_func
+ 155              	Buzzer_Init:
+ 156              	.LFB138:
+  57:bsp/devices/Src/bsp_buzzer.c **** 
+  58:bsp/devices/Src/bsp_buzzer.c **** static notes_to_music(music_dir_e dir)
+  59:bsp/devices/Src/bsp_buzzer.c **** {
+  60:bsp/devices/Src/bsp_buzzer.c ****     
+  61:bsp/devices/Src/bsp_buzzer.c **** }
+  62:bsp/devices/Src/bsp_buzzer.c **** 
+  63:bsp/devices/Src/bsp_buzzer.c **** //=================================================================================================
+  64:bsp/devices/Src/bsp_buzzer.c **** static uint16_t tone_index[8][3] = {
+  65:bsp/devices/Src/bsp_buzzer.c ****     {0, 0, 0},
+  66:bsp/devices/Src/bsp_buzzer.c ****     {262, 523, 1046},
+  67:bsp/devices/Src/bsp_buzzer.c ****     {294, 587, 1175},
+  68:bsp/devices/Src/bsp_buzzer.c ****     {330, 659, 1318},
+  69:bsp/devices/Src/bsp_buzzer.c ****     {349, 698, 1397},
+  70:bsp/devices/Src/bsp_buzzer.c ****     {392, 784, 1568},
+  71:bsp/devices/Src/bsp_buzzer.c ****     {440, 880, 1760},
+  72:bsp/devices/Src/bsp_buzzer.c ****     {494, 988, 1976},
+  73:bsp/devices/Src/bsp_buzzer.c **** };
+  74:bsp/devices/Src/bsp_buzzer.c **** /*----------------- app functions
+  75:bsp/devices/Src/bsp_buzzer.c **** --------------------------------------------------------
+  76:bsp/devices/Src/bsp_buzzer.c **** @brief:
+  77:bsp/devices/Src/bsp_buzzer.c **** */
+  78:bsp/devices/Src/bsp_buzzer.c **** //
+  79:bsp/devices/Src/bsp_buzzer.c **** void Buzzer_Init(void)
+ARM GAS  /tmp/ccpZnPz2.s 			page 5
+
+
+  80:bsp/devices/Src/bsp_buzzer.c **** {
+ 157              		.loc 1 80 1 is_stmt 1 view -0
+ 158              		.cfi_startproc
+ 159              		@ args = 0, pretend = 0, frame = 0
+ 160              		@ frame_needed = 0, uses_anonymous_args = 0
+ 161 0000 08B5     		push	{r3, lr}
+ 162              	.LCFI2:
+ 163              		.cfi_def_cfa_offset 8
+ 164              		.cfi_offset 3, -8
+ 165              		.cfi_offset 14, -4
+  81:bsp/devices/Src/bsp_buzzer.c ****     HAL_TIM_PWM_Start(BUZZER_TIMHANDLE, BUZZER_CHANNEL);
+ 166              		.loc 1 81 5 view .LVU26
+ 167 0002 0821     		movs	r1, #8
+ 168 0004 0148     		ldr	r0, .L13
+ 169 0006 FFF7FEFF 		bl	HAL_TIM_PWM_Start
+ 170              	.LVL7:
+  82:bsp/devices/Src/bsp_buzzer.c **** }
+ 171              		.loc 1 82 1 is_stmt 0 view .LVU27
+ 172 000a 08BD     		pop	{r3, pc}
+ 173              	.L14:
+ 174              		.align	2
+ 175              	.L13:
+ 176 000c 00000000 		.word	htim4
+ 177              		.cfi_endproc
+ 178              	.LFE138:
+ 180              		.section	.text.Buzzer_Test,"ax",%progbits
+ 181              		.align	1
+ 182              		.global	Buzzer_Test
+ 183              		.syntax unified
+ 184              		.thumb
+ 185              		.thumb_func
+ 187              	Buzzer_Test:
+ 188              	.LFB139:
+  83:bsp/devices/Src/bsp_buzzer.c **** 
+  84:bsp/devices/Src/bsp_buzzer.c **** //
+  85:bsp/devices/Src/bsp_buzzer.c **** void Buzzer_Test()
+  86:bsp/devices/Src/bsp_buzzer.c **** {
+ 189              		.loc 1 86 1 is_stmt 1 view -0
+ 190              		.cfi_startproc
+ 191              		@ args = 0, pretend = 0, frame = 0
+ 192              		@ frame_needed = 0, uses_anonymous_args = 0
+ 193 0000 08B5     		push	{r3, lr}
+ 194              	.LCFI3:
+ 195              		.cfi_def_cfa_offset 8
+ 196              		.cfi_offset 3, -8
+ 197              		.cfi_offset 14, -4
+  87:bsp/devices/Src/bsp_buzzer.c ****     uint16_t pwm = 0;
+ 198              		.loc 1 87 5 view .LVU29
+ 199              	.LVL8:
+  88:bsp/devices/Src/bsp_buzzer.c ****     uint16_t psc = 0;
+ 200              		.loc 1 88 5 view .LVU30
+  89:bsp/devices/Src/bsp_buzzer.c ****     pwm++;
+ 201              		.loc 1 89 5 view .LVU31
+  90:bsp/devices/Src/bsp_buzzer.c ****     psc++;
+ 202              		.loc 1 90 5 view .LVU32
+  91:bsp/devices/Src/bsp_buzzer.c ****     if (pwm > 60000)
+ 203              		.loc 1 91 5 view .LVU33
+ARM GAS  /tmp/ccpZnPz2.s 			page 6
+
+
+  92:bsp/devices/Src/bsp_buzzer.c ****     {
+  93:bsp/devices/Src/bsp_buzzer.c ****         pwm = 30000;
+  94:bsp/devices/Src/bsp_buzzer.c ****     }
+  95:bsp/devices/Src/bsp_buzzer.c ****     if (psc > 1000)
+ 204              		.loc 1 95 5 view .LVU34
+  96:bsp/devices/Src/bsp_buzzer.c ****     {
+  97:bsp/devices/Src/bsp_buzzer.c ****         psc = 0;
+  98:bsp/devices/Src/bsp_buzzer.c ****     }
+  99:bsp/devices/Src/bsp_buzzer.c ****     buzzer_on(psc, pwm);
+ 205              		.loc 1 99 5 view .LVU35
+ 206 0002 0121     		movs	r1, #1
+ 207 0004 0846     		mov	r0, r1
+ 208 0006 FFF7FEFF 		bl	buzzer_on
+ 209              	.LVL9:
+ 100:bsp/devices/Src/bsp_buzzer.c ****     HAL_Delay(1);
+ 210              		.loc 1 100 5 view .LVU36
+ 211 000a 0120     		movs	r0, #1
+ 212 000c FFF7FEFF 		bl	HAL_Delay
+ 213              	.LVL10:
+ 101:bsp/devices/Src/bsp_buzzer.c **** }
+ 214              		.loc 1 101 1 is_stmt 0 view .LVU37
+ 215 0010 08BD     		pop	{r3, pc}
+ 216              		.cfi_endproc
+ 217              	.LFE139:
+ 219              		.section	.text.Music_Select,"ax",%progbits
+ 220              		.align	1
+ 221              		.global	Music_Select
+ 222              		.syntax unified
+ 223              		.thumb
+ 224              		.thumb_func
+ 226              	Music_Select:
+ 227              	.LVL11:
+ 228              	.LFB140:
+ 102:bsp/devices/Src/bsp_buzzer.c **** 
+ 103:bsp/devices/Src/bsp_buzzer.c **** //
+ 104:bsp/devices/Src/bsp_buzzer.c **** void Music_Select(music_dir_e dir)
+ 105:bsp/devices/Src/bsp_buzzer.c **** {
+ 229              		.loc 1 105 1 is_stmt 1 view -0
+ 230              		.cfi_startproc
+ 231              		@ args = 0, pretend = 0, frame = 0
+ 232              		@ frame_needed = 0, uses_anonymous_args = 0
+ 233              		.loc 1 105 1 is_stmt 0 view .LVU39
+ 234 0000 2DE9F843 		push	{r3, r4, r5, r6, r7, r8, r9, lr}
+ 235              	.LCFI4:
+ 236              		.cfi_def_cfa_offset 32
+ 237              		.cfi_offset 3, -32
+ 238              		.cfi_offset 4, -28
+ 239              		.cfi_offset 5, -24
+ 240              		.cfi_offset 6, -20
+ 241              		.cfi_offset 7, -16
+ 242              		.cfi_offset 8, -12
+ 243              		.cfi_offset 9, -8
+ 244              		.cfi_offset 14, -4
+ 106:bsp/devices/Src/bsp_buzzer.c ****     switch (dir)
+ 245              		.loc 1 106 5 is_stmt 1 view .LVU40
+ 246 0004 0228     		cmp	r0, #2
+ 247 0006 04D0     		beq	.L24
+ARM GAS  /tmp/ccpZnPz2.s 			page 7
+
+
+ 248              	.LVL12:
+ 249              	.L18:
+ 107:bsp/devices/Src/bsp_buzzer.c ****     {
+ 108:bsp/devices/Src/bsp_buzzer.c ****     case super_mario:
+ 109:bsp/devices/Src/bsp_buzzer.c **** 
+ 110:bsp/devices/Src/bsp_buzzer.c ****         break;
+ 111:bsp/devices/Src/bsp_buzzer.c ****     case lone_brave:
+ 112:bsp/devices/Src/bsp_buzzer.c ****         memcpy(music, Music_Lone_Brave, sizeof(Music_Lone_Brave));
+ 113:bsp/devices/Src/bsp_buzzer.c ****         break;
+ 114:bsp/devices/Src/bsp_buzzer.c ****     default:
+ 115:bsp/devices/Src/bsp_buzzer.c ****         break;
+ 116:bsp/devices/Src/bsp_buzzer.c ****     }
+ 117:bsp/devices/Src/bsp_buzzer.c **** 
+ 118:bsp/devices/Src/bsp_buzzer.c ****     uint16_t MusicBeatNum = sizeof(music) / sizeof(music[0]) - 1;
+ 250              		.loc 1 118 5 view .LVU41
+ 119:bsp/devices/Src/bsp_buzzer.c ****     uint16_t MusicSpeed = music[2];
+ 251              		.loc 1 119 5 view .LVU42
+ 252              		.loc 1 119 14 is_stmt 0 view .LVU43
+ 253 0008 DFF88480 		ldr	r8, .L26+12
+ 254              	.LVL13:
+ 120:bsp/devices/Src/bsp_buzzer.c ****     for (uint16_t i = 1; i <= MusicBeatNum; i++)
+ 255              		.loc 1 120 5 is_stmt 1 view .LVU44
+ 256              	.LBB2:
+ 257              		.loc 1 120 10 view .LVU45
+ 258              		.loc 1 120 19 is_stmt 0 view .LVU46
+ 259 000c 4FF00109 		mov	r9, #1
+ 260              		.loc 1 120 5 view .LVU47
+ 261 0010 20E0     		b	.L19
+ 262              	.LVL14:
+ 263              	.L24:
+ 264              		.loc 1 120 5 view .LVU48
+ 265              	.LBE2:
+ 266              	.LBB7:
+ 112:bsp/devices/Src/bsp_buzzer.c ****         break;
+ 267              		.loc 1 112 9 is_stmt 1 view .LVU49
+ 268 0012 40F20C62 		movw	r2, #1548
+ 269 0016 1B49     		ldr	r1, .L26
+ 270 0018 1B48     		ldr	r0, .L26+4
+ 271              	.LVL15:
+ 112:bsp/devices/Src/bsp_buzzer.c ****         break;
+ 272              		.loc 1 112 9 is_stmt 0 view .LVU50
+ 273 001a FFF7FEFF 		bl	memcpy
+ 274              	.LVL16:
+ 113:bsp/devices/Src/bsp_buzzer.c ****     default:
+ 275              		.loc 1 113 9 is_stmt 1 view .LVU51
+ 276 001e F3E7     		b	.L18
+ 277              	.LVL17:
+ 278              	.L21:
+ 113:bsp/devices/Src/bsp_buzzer.c ****     default:
+ 279              		.loc 1 113 9 is_stmt 0 view .LVU52
+ 280              	.LBE7:
+ 281              	.LBB8:
+ 282              	.LBB3:
+ 283              	.LBB4:
+ 121:bsp/devices/Src/bsp_buzzer.c ****     {
+ 122:bsp/devices/Src/bsp_buzzer.c ****         uint8_t note_index = music[i * 3];
+ 123:bsp/devices/Src/bsp_buzzer.c ****         uint8_t note_variant = music[i * 3 + 1];
+ARM GAS  /tmp/ccpZnPz2.s 			page 8
+
+
+ 124:bsp/devices/Src/bsp_buzzer.c ****         uint8_t note_duration = music[i * 3 + 2];
+ 125:bsp/devices/Src/bsp_buzzer.c ****         for (uint16_t i = 1; i <= MusicBeatNum; i++)
+ 126:bsp/devices/Src/bsp_buzzer.c ****         {
+ 127:bsp/devices/Src/bsp_buzzer.c ****             buzzer_set(tone_index[note_index][note_variant], 50);
+ 284              		.loc 1 127 13 is_stmt 1 view .LVU53
+ 285              		.loc 1 127 46 is_stmt 0 view .LVU54
+ 286 0020 FBB2     		uxtb	r3, r7
+ 287 0022 03EB4303 		add	r3, r3, r3, lsl #1
+ 288 0026 53FA85F3 		uxtab	r3, r3, r5
+ 289              		.loc 1 127 13 view .LVU55
+ 290 002a 3221     		movs	r1, #50
+ 291 002c 174A     		ldr	r2, .L26+8
+ 292 002e 32F81300 		ldrh	r0, [r2, r3, lsl #1]
+ 293 0032 FFF7FEFF 		bl	buzzer_set
+ 294              	.LVL18:
+ 128:bsp/devices/Src/bsp_buzzer.c ****             buzzer_delay(MusicSpeed / note_duration);
+ 295              		.loc 1 128 13 is_stmt 1 view .LVU56
+ 296 0036 1FFA88F0 		uxth	r0, r8
+ 297 003a F3B2     		uxtb	r3, r6
+ 298 003c 90FBF3F0 		sdiv	r0, r0, r3
+ 299 0040 FFF7FEFF 		bl	delay_ms
+ 300              	.LVL19:
+ 125:bsp/devices/Src/bsp_buzzer.c ****         {
+ 301              		.loc 1 125 50 discriminator 3 view .LVU57
+ 302 0044 0134     		adds	r4, r4, #1
+ 303              	.LVL20:
+ 125:bsp/devices/Src/bsp_buzzer.c ****         {
+ 304              		.loc 1 125 50 is_stmt 0 discriminator 3 view .LVU58
+ 305 0046 A4B2     		uxth	r4, r4
+ 306              	.LVL21:
+ 307              	.L20:
+ 125:bsp/devices/Src/bsp_buzzer.c ****         {
+ 308              		.loc 1 125 32 is_stmt 1 discriminator 1 view .LVU59
+ 309 0048 FE2C     		cmp	r4, #254
+ 310 004a E9D9     		bls	.L21
+ 311              	.LBE4:
+ 312              	.LBE3:
+ 120:bsp/devices/Src/bsp_buzzer.c ****     {
+ 313              		.loc 1 120 46 discriminator 2 view .LVU60
+ 314 004c 09F10109 		add	r9, r9, #1
+ 315              	.LVL22:
+ 120:bsp/devices/Src/bsp_buzzer.c ****     {
+ 316              		.loc 1 120 46 is_stmt 0 discriminator 2 view .LVU61
+ 317 0050 1FFA89F9 		uxth	r9, r9
+ 318              	.LVL23:
+ 319              	.L19:
+ 120:bsp/devices/Src/bsp_buzzer.c ****     {
+ 320              		.loc 1 120 28 is_stmt 1 discriminator 1 view .LVU62
+ 321 0054 B9F1FE0F 		cmp	r9, #254
+ 322 0058 12D8     		bhi	.L25
+ 323              	.LBB6:
+ 122:bsp/devices/Src/bsp_buzzer.c ****         uint8_t note_variant = music[i * 3 + 1];
+ 324              		.loc 1 122 9 view .LVU63
+ 122:bsp/devices/Src/bsp_buzzer.c ****         uint8_t note_variant = music[i * 3 + 1];
+ 325              		.loc 1 122 38 is_stmt 0 view .LVU64
+ 326 005a 09EB4903 		add	r3, r9, r9, lsl #1
+ 122:bsp/devices/Src/bsp_buzzer.c ****         uint8_t note_variant = music[i * 3 + 1];
+ARM GAS  /tmp/ccpZnPz2.s 			page 9
+
+
+ 327              		.loc 1 122 30 view .LVU65
+ 328 005e 03EB4307 		add	r7, r3, r3, lsl #1
+ 329 0062 094E     		ldr	r6, .L26+4
+ 330 0064 06EB4707 		add	r7, r6, r7, lsl #1
+ 331              	.LVL24:
+ 123:bsp/devices/Src/bsp_buzzer.c ****         uint8_t note_duration = music[i * 3 + 2];
+ 332              		.loc 1 123 9 is_stmt 1 view .LVU66
+ 123:bsp/devices/Src/bsp_buzzer.c ****         uint8_t note_duration = music[i * 3 + 2];
+ 333              		.loc 1 123 44 is_stmt 0 view .LVU67
+ 334 0068 5D1C     		adds	r5, r3, #1
+ 123:bsp/devices/Src/bsp_buzzer.c ****         uint8_t note_duration = music[i * 3 + 2];
+ 335              		.loc 1 123 32 view .LVU68
+ 336 006a 05EB4505 		add	r5, r5, r5, lsl #1
+ 337 006e 06EB4505 		add	r5, r6, r5, lsl #1
+ 338              	.LVL25:
+ 124:bsp/devices/Src/bsp_buzzer.c ****         for (uint16_t i = 1; i <= MusicBeatNum; i++)
+ 339              		.loc 1 124 9 is_stmt 1 view .LVU69
+ 124:bsp/devices/Src/bsp_buzzer.c ****         for (uint16_t i = 1; i <= MusicBeatNum; i++)
+ 340              		.loc 1 124 45 is_stmt 0 view .LVU70
+ 341 0072 0233     		adds	r3, r3, #2
+ 124:bsp/devices/Src/bsp_buzzer.c ****         for (uint16_t i = 1; i <= MusicBeatNum; i++)
+ 342              		.loc 1 124 33 view .LVU71
+ 343 0074 03EB4303 		add	r3, r3, r3, lsl #1
+ 344 0078 06EB4306 		add	r6, r6, r3, lsl #1
+ 345              	.LVL26:
+ 125:bsp/devices/Src/bsp_buzzer.c ****         {
+ 346              		.loc 1 125 9 is_stmt 1 view .LVU72
+ 347              	.LBB5:
+ 125:bsp/devices/Src/bsp_buzzer.c ****         {
+ 348              		.loc 1 125 14 view .LVU73
+ 125:bsp/devices/Src/bsp_buzzer.c ****         {
+ 349              		.loc 1 125 23 is_stmt 0 view .LVU74
+ 350 007c 0124     		movs	r4, #1
+ 125:bsp/devices/Src/bsp_buzzer.c ****         {
+ 351              		.loc 1 125 9 view .LVU75
+ 352 007e E3E7     		b	.L20
+ 353              	.LVL27:
+ 354              	.L25:
+ 125:bsp/devices/Src/bsp_buzzer.c ****         {
+ 355              		.loc 1 125 9 view .LVU76
+ 356              	.LBE5:
+ 357              	.LBE6:
+ 358              	.LBE8:
+ 129:bsp/devices/Src/bsp_buzzer.c ****         }
+ 130:bsp/devices/Src/bsp_buzzer.c ****     }
+ 131:bsp/devices/Src/bsp_buzzer.c **** }
+ 359              		.loc 1 131 1 view .LVU77
+ 360 0080 BDE8F883 		pop	{r3, r4, r5, r6, r7, r8, r9, pc}
+ 361              	.LVL28:
+ 362              	.L27:
+ 363              		.loc 1 131 1 view .LVU78
+ 364              		.align	2
+ 365              	.L26:
+ 366 0084 00000000 		.word	Music_Lone_Brave
+ 367 0088 00000000 		.word	music
+ 368 008c 00000000 		.word	tone_index
+ 369 0090 0C000000 		.word	music+12
+ARM GAS  /tmp/ccpZnPz2.s 			page 10
+
+
+ 370              		.cfi_endproc
+ 371              	.LFE140:
+ 373              		.section	.rodata.tone_index,"a"
+ 374              		.align	2
+ 377              	tone_index:
+ 378 0000 0000     		.short	0
+ 379 0002 0000     		.short	0
+ 380 0004 0000     		.short	0
+ 381 0006 0601     		.short	262
+ 382 0008 0B02     		.short	523
+ 383 000a 1604     		.short	1046
+ 384 000c 2601     		.short	294
+ 385 000e 4B02     		.short	587
+ 386 0010 9704     		.short	1175
+ 387 0012 4A01     		.short	330
+ 388 0014 9302     		.short	659
+ 389 0016 2605     		.short	1318
+ 390 0018 5D01     		.short	349
+ 391 001a BA02     		.short	698
+ 392 001c 7505     		.short	1397
+ 393 001e 8801     		.short	392
+ 394 0020 1003     		.short	784
+ 395 0022 2006     		.short	1568
+ 396 0024 B801     		.short	440
+ 397 0026 7003     		.short	880
+ 398 0028 E006     		.short	1760
+ 399 002a EE01     		.short	494
+ 400 002c DC03     		.short	988
+ 401 002e B807     		.short	1976
+ 402              		.section	.bss.music,"aw",%nobits
+ 403              		.align	2
+ 406              	music:
+ 407 0000 00000000 		.space	1530
+ 407      00000000 
+ 407      00000000 
+ 407      00000000 
+ 407      00000000 
+ 408              		.global	Music_Lone_Brave
+ 409              		.section	.data.Music_Lone_Brave,"aw"
+ 410              		.align	2
+ 413              	Music_Lone_Brave:
+ 414 0000 0000     		.short	0
+ 415 0002 0000     		.short	0
+ 416 0004 9803     		.short	920
+ 417 0006 0200     		.short	2
+ 418 0008 0100     		.short	1
+ 419 000a 0200     		.short	2
+ 420 000c 0700     		.short	7
+ 421 000e 0000     		.short	0
+ 422 0010 0200     		.short	2
+ 423 0012 0100     		.short	1
+ 424 0014 0100     		.short	1
+ 425 0016 0200     		.short	2
+ 426 0018 0600     		.short	6
+ 427 001a 0000     		.short	0
+ 428 001c 0200     		.short	2
+ 429 001e 0200     		.short	2
+ARM GAS  /tmp/ccpZnPz2.s 			page 11
+
+
+ 430 0020 0100     		.short	1
+ 431 0022 0200     		.short	2
+ 432 0024 0700     		.short	7
+ 433 0026 0000     		.short	0
+ 434 0028 0200     		.short	2
+ 435 002a 0100     		.short	1
+ 436 002c 0100     		.short	1
+ 437 002e 0200     		.short	2
+ 438 0030 0600     		.short	6
+ 439 0032 0000     		.short	0
+ 440 0034 0200     		.short	2
+ 441 0036 0200     		.short	2
+ 442 0038 0100     		.short	1
+ 443 003a 0200     		.short	2
+ 444 003c 0700     		.short	7
+ 445 003e 0000     		.short	0
+ 446 0040 0200     		.short	2
+ 447 0042 0100     		.short	1
+ 448 0044 0100     		.short	1
+ 449 0046 0200     		.short	2
+ 450 0048 0600     		.short	6
+ 451 004a 0000     		.short	0
+ 452 004c 0200     		.short	2
+ 453 004e 0200     		.short	2
+ 454 0050 0100     		.short	1
+ 455 0052 0200     		.short	2
+ 456 0054 0700     		.short	7
+ 457 0056 0000     		.short	0
+ 458 0058 0200     		.short	2
+ 459 005a 0100     		.short	1
+ 460 005c 0100     		.short	1
+ 461 005e 0200     		.short	2
+ 462 0060 0600     		.short	6
+ 463 0062 0000     		.short	0
+ 464 0064 0200     		.short	2
+ 465 0066 0200     		.short	2
+ 466 0068 0100     		.short	1
+ 467 006a 0200     		.short	2
+ 468 006c 0700     		.short	7
+ 469 006e 0000     		.short	0
+ 470 0070 0200     		.short	2
+ 471 0072 0100     		.short	1
+ 472 0074 0100     		.short	1
+ 473 0076 0200     		.short	2
+ 474 0078 0600     		.short	6
+ 475 007a 0000     		.short	0
+ 476 007c 0200     		.short	2
+ 477 007e 0200     		.short	2
+ 478 0080 0100     		.short	1
+ 479 0082 0200     		.short	2
+ 480 0084 0700     		.short	7
+ 481 0086 0000     		.short	0
+ 482 0088 0200     		.short	2
+ 483 008a 0100     		.short	1
+ 484 008c 0100     		.short	1
+ 485 008e 0200     		.short	2
+ 486 0090 0600     		.short	6
+ARM GAS  /tmp/ccpZnPz2.s 			page 12
+
+
+ 487 0092 0000     		.short	0
+ 488 0094 0200     		.short	2
+ 489 0096 0200     		.short	2
+ 490 0098 0100     		.short	1
+ 491 009a 0200     		.short	2
+ 492 009c 0700     		.short	7
+ 493 009e 0000     		.short	0
+ 494 00a0 0200     		.short	2
+ 495 00a2 0100     		.short	1
+ 496 00a4 0100     		.short	1
+ 497 00a6 0200     		.short	2
+ 498 00a8 0600     		.short	6
+ 499 00aa 0000     		.short	0
+ 500 00ac 0200     		.short	2
+ 501 00ae 0200     		.short	2
+ 502 00b0 0100     		.short	1
+ 503 00b2 0200     		.short	2
+ 504 00b4 0700     		.short	7
+ 505 00b6 0000     		.short	0
+ 506 00b8 0200     		.short	2
+ 507 00ba 0100     		.short	1
+ 508 00bc 0100     		.short	1
+ 509 00be 0200     		.short	2
+ 510 00c0 0600     		.short	6
+ 511 00c2 0000     		.short	0
+ 512 00c4 0200     		.short	2
+ 513 00c6 0200     		.short	2
+ 514 00c8 0100     		.short	1
+ 515 00ca 0200     		.short	2
+ 516 00cc 0700     		.short	7
+ 517 00ce 0000     		.short	0
+ 518 00d0 0200     		.short	2
+ 519 00d2 0100     		.short	1
+ 520 00d4 0100     		.short	1
+ 521 00d6 0200     		.short	2
+ 522 00d8 0600     		.short	6
+ 523 00da 0000     		.short	0
+ 524 00dc 0200     		.short	2
+ 525 00de 0200     		.short	2
+ 526 00e0 0100     		.short	1
+ 527 00e2 0200     		.short	2
+ 528 00e4 0700     		.short	7
+ 529 00e6 0000     		.short	0
+ 530 00e8 0200     		.short	2
+ 531 00ea 0100     		.short	1
+ 532 00ec 0100     		.short	1
+ 533 00ee 0200     		.short	2
+ 534 00f0 0600     		.short	6
+ 535 00f2 0000     		.short	0
+ 536 00f4 0200     		.short	2
+ 537 00f6 0300     		.short	3
+ 538 00f8 0100     		.short	1
+ 539 00fa 0100     		.short	1
+ 540 00fc 0300     		.short	3
+ 541 00fe 0100     		.short	1
+ 542 0100 0100     		.short	1
+ 543 0102 0000     		.short	0
+ARM GAS  /tmp/ccpZnPz2.s 			page 13
+
+
+ 544 0104 0100     		.short	1
+ 545 0106 0100     		.short	1
+ 546 0108 0000     		.short	0
+ 547 010a 0100     		.short	1
+ 548 010c 0400     		.short	4
+ 549 010e 0100     		.short	1
+ 550 0110 0100     		.short	1
+ 551 0112 0400     		.short	4
+ 552 0114 0200     		.short	2
+ 553 0116 0100     		.short	1
+ 554 0118 0400     		.short	4
+ 555 011a 0100     		.short	1
+ 556 011c 0100     		.short	1
+ 557 011e 0400     		.short	4
+ 558 0120 0300     		.short	3
+ 559 0122 0100     		.short	1
+ 560 0124 0100     		.short	1
+ 561 0126 0300     		.short	3
+ 562 0128 0100     		.short	1
+ 563 012a 0100     		.short	1
+ 564 012c 0000     		.short	0
+ 565 012e 0100     		.short	1
+ 566 0130 0200     		.short	2
+ 567 0132 0100     		.short	1
+ 568 0134 0100     		.short	1
+ 569 0136 0400     		.short	4
+ 570 0138 0200     		.short	2
+ 571 013a 0100     		.short	1
+ 572 013c 0400     		.short	4
+ 573 013e 0100     		.short	1
+ 574 0140 0100     		.short	1
+ 575 0142 0400     		.short	4
+ 576 0144 0200     		.short	2
+ 577 0146 0100     		.short	1
+ 578 0148 0400     		.short	4
+ 579 014a 0300     		.short	3
+ 580 014c 0100     		.short	1
+ 581 014e 0400     		.short	4
+ 582 0150 0600     		.short	6
+ 583 0152 0000     		.short	0
+ 584 0154 0200     		.short	2
+ 585 0156 0100     		.short	1
+ 586 0158 0100     		.short	1
+ 587 015a 0400     		.short	4
+ 588 015c 0600     		.short	6
+ 589 015e 0000     		.short	0
+ 590 0160 0200     		.short	2
+ 591 0162 0100     		.short	1
+ 592 0164 0100     		.short	1
+ 593 0166 0400     		.short	4
+ 594 0168 0600     		.short	6
+ 595 016a 0000     		.short	0
+ 596 016c 0200     		.short	2
+ 597 016e 0100     		.short	1
+ 598 0170 0100     		.short	1
+ 599 0172 0400     		.short	4
+ 600 0174 0200     		.short	2
+ARM GAS  /tmp/ccpZnPz2.s 			page 14
+
+
+ 601 0176 0100     		.short	1
+ 602 0178 0200     		.short	2
+ 603 017a 0100     		.short	1
+ 604 017c 0100     		.short	1
+ 605 017e 0200     		.short	2
+ 606 0180 0700     		.short	7
+ 607 0182 0000     		.short	0
+ 608 0184 0200     		.short	2
+ 609 0186 0700     		.short	7
+ 610 0188 0000     		.short	0
+ 611 018a 0400     		.short	4
+ 612 018c 0000     		.short	0
+ 613 018e 0100     		.short	1
+ 614 0190 0200     		.short	2
+ 615 0192 0000     		.short	0
+ 616 0194 0100     		.short	1
+ 617 0196 0400     		.short	4
+ 618 0198 0300     		.short	3
+ 619 019a 0100     		.short	1
+ 620 019c 0100     		.short	1
+ 621 019e 0300     		.short	3
+ 622 01a0 0100     		.short	1
+ 623 01a2 0100     		.short	1
+ 624 01a4 0000     		.short	0
+ 625 01a6 0100     		.short	1
+ 626 01a8 0100     		.short	1
+ 627 01aa 0000     		.short	0
+ 628 01ac 0100     		.short	1
+ 629 01ae 0400     		.short	4
+ 630 01b0 0100     		.short	1
+ 631 01b2 0100     		.short	1
+ 632 01b4 0400     		.short	4
+ 633 01b6 0200     		.short	2
+ 634 01b8 0100     		.short	1
+ 635 01ba 0400     		.short	4
+ 636 01bc 0100     		.short	1
+ 637 01be 0100     		.short	1
+ 638 01c0 0400     		.short	4
+ 639 01c2 0300     		.short	3
+ 640 01c4 0100     		.short	1
+ 641 01c6 0100     		.short	1
+ 642 01c8 0300     		.short	3
+ 643 01ca 0100     		.short	1
+ 644 01cc 0100     		.short	1
+ 645 01ce 0000     		.short	0
+ 646 01d0 0100     		.short	1
+ 647 01d2 0200     		.short	2
+ 648 01d4 0100     		.short	1
+ 649 01d6 0100     		.short	1
+ 650 01d8 0400     		.short	4
+ 651 01da 0200     		.short	2
+ 652 01dc 0100     		.short	1
+ 653 01de 0400     		.short	4
+ 654 01e0 0100     		.short	1
+ 655 01e2 0100     		.short	1
+ 656 01e4 0400     		.short	4
+ 657 01e6 0200     		.short	2
+ARM GAS  /tmp/ccpZnPz2.s 			page 15
+
+
+ 658 01e8 0100     		.short	1
+ 659 01ea 0400     		.short	4
+ 660 01ec 0300     		.short	3
+ 661 01ee 0100     		.short	1
+ 662 01f0 0400     		.short	4
+ 663 01f2 0600     		.short	6
+ 664 01f4 0000     		.short	0
+ 665 01f6 0200     		.short	2
+ 666 01f8 0100     		.short	1
+ 667 01fa 0100     		.short	1
+ 668 01fc 0400     		.short	4
+ 669 01fe 0600     		.short	6
+ 670 0200 0000     		.short	0
+ 671 0202 0200     		.short	2
+ 672 0204 0100     		.short	1
+ 673 0206 0100     		.short	1
+ 674 0208 0400     		.short	4
+ 675 020a 0600     		.short	6
+ 676 020c 0000     		.short	0
+ 677 020e 0200     		.short	2
+ 678 0210 0100     		.short	1
+ 679 0212 0100     		.short	1
+ 680 0214 0400     		.short	4
+ 681 0216 0300     		.short	3
+ 682 0218 0100     		.short	1
+ 683 021a 0200     		.short	2
+ 684 021c 0200     		.short	2
+ 685 021e 0100     		.short	1
+ 686 0220 0200     		.short	2
+ 687 0222 0700     		.short	7
+ 688 0224 0000     		.short	0
+ 689 0226 0200     		.short	2
+ 690 0228 0700     		.short	7
+ 691 022a 0000     		.short	0
+ 692 022c 0400     		.short	4
+ 693 022e 0000     		.short	0
+ 694 0230 0100     		.short	1
+ 695 0232 0200     		.short	2
+ 696 0234 0000     		.short	0
+ 697 0236 0100     		.short	1
+ 698 0238 0400     		.short	4
+ 699 023a 0600     		.short	6
+ 700 023c 0000     		.short	0
+ 701 023e 0400     		.short	4
+ 702 0240 0100     		.short	1
+ 703 0242 0100     		.short	1
+ 704 0244 0400     		.short	4
+ 705 0246 0600     		.short	6
+ 706 0248 0100     		.short	1
+ 707 024a 0200     		.short	2
+ 708 024c 0600     		.short	6
+ 709 024e 0100     		.short	1
+ 710 0250 0400     		.short	4
+ 711 0252 0000     		.short	0
+ 712 0254 0100     		.short	1
+ 713 0256 1400     		.short	20
+ 714 0258 0600     		.short	6
+ARM GAS  /tmp/ccpZnPz2.s 			page 16
+
+
+ 715 025a 0100     		.short	1
+ 716 025c 0400     		.short	4
+ 717 025e 0600     		.short	6
+ 718 0260 0100     		.short	1
+ 719 0262 0400     		.short	4
+ 720 0264 0500     		.short	5
+ 721 0266 0100     		.short	1
+ 722 0268 0400     		.short	4
+ 723 026a 0600     		.short	6
+ 724 026c 0100     		.short	1
+ 725 026e 0200     		.short	2
+ 726 0270 0600     		.short	6
+ 727 0272 0100     		.short	1
+ 728 0274 0400     		.short	4
+ 729 0276 0500     		.short	5
+ 730 0278 0100     		.short	1
+ 731 027a 0400     		.short	4
+ 732 027c 0600     		.short	6
+ 733 027e 0100     		.short	1
+ 734 0280 0400     		.short	4
+ 735 0282 0500     		.short	5
+ 736 0284 0100     		.short	1
+ 737 0286 0400     		.short	4
+ 738 0288 0600     		.short	6
+ 739 028a 0100     		.short	1
+ 740 028c 0400     		.short	4
+ 741 028e 0500     		.short	5
+ 742 0290 0100     		.short	1
+ 743 0292 0400     		.short	4
+ 744 0294 0300     		.short	3
+ 745 0296 0100     		.short	1
+ 746 0298 0400     		.short	4
+ 747 029a 0300     		.short	3
+ 748 029c 0100     		.short	1
+ 749 029e 0200     		.short	2
+ 750 02a0 0300     		.short	3
+ 751 02a2 0100     		.short	1
+ 752 02a4 0100     		.short	1
+ 753 02a6 0000     		.short	0
+ 754 02a8 0100     		.short	1
+ 755 02aa 1400     		.short	20
+ 756 02ac 0000     		.short	0
+ 757 02ae 0100     		.short	1
+ 758 02b0 0100     		.short	1
+ 759 02b2 0000     		.short	0
+ 760 02b4 0100     		.short	1
+ 761 02b6 0200     		.short	2
+ 762 02b8 0600     		.short	6
+ 763 02ba 0000     		.short	0
+ 764 02bc 0400     		.short	4
+ 765 02be 0100     		.short	1
+ 766 02c0 0100     		.short	1
+ 767 02c2 0400     		.short	4
+ 768 02c4 0600     		.short	6
+ 769 02c6 0100     		.short	1
+ 770 02c8 0200     		.short	2
+ 771 02ca 0600     		.short	6
+ARM GAS  /tmp/ccpZnPz2.s 			page 17
+
+
+ 772 02cc 0100     		.short	1
+ 773 02ce 0400     		.short	4
+ 774 02d0 0000     		.short	0
+ 775 02d2 0100     		.short	1
+ 776 02d4 1400     		.short	20
+ 777 02d6 0600     		.short	6
+ 778 02d8 0100     		.short	1
+ 779 02da 0400     		.short	4
+ 780 02dc 0500     		.short	5
+ 781 02de 0100     		.short	1
+ 782 02e0 0400     		.short	4
+ 783 02e2 0600     		.short	6
+ 784 02e4 0100     		.short	1
+ 785 02e6 0400     		.short	4
+ 786 02e8 0500     		.short	5
+ 787 02ea 0100     		.short	1
+ 788 02ec 0400     		.short	4
+ 789 02ee 0700     		.short	7
+ 790 02f0 0100     		.short	1
+ 791 02f2 0200     		.short	2
+ 792 02f4 0700     		.short	7
+ 793 02f6 0100     		.short	1
+ 794 02f8 0400     		.short	4
+ 795 02fa 0000     		.short	0
+ 796 02fc 0100     		.short	1
+ 797 02fe 1400     		.short	20
+ 798 0300 0700     		.short	7
+ 799 0302 0100     		.short	1
+ 800 0304 0400     		.short	4
+ 801 0306 0600     		.short	6
+ 802 0308 0100     		.short	1
+ 803 030a 0400     		.short	4
+ 804 030c 0700     		.short	7
+ 805 030e 0100     		.short	1
+ 806 0310 0200     		.short	2
+ 807 0312 0700     		.short	7
+ 808 0314 0100     		.short	1
+ 809 0316 0400     		.short	4
+ 810 0318 0600     		.short	6
+ 811 031a 0100     		.short	1
+ 812 031c 0200     		.short	2
+ 813 031e 0300     		.short	3
+ 814 0320 0100     		.short	1
+ 815 0322 0400     		.short	4
+ 816 0324 0300     		.short	3
+ 817 0326 0100     		.short	1
+ 818 0328 0200     		.short	2
+ 819 032a 0300     		.short	3
+ 820 032c 0100     		.short	1
+ 821 032e 0200     		.short	2
+ 822 0330 0000     		.short	0
+ 823 0332 0100     		.short	1
+ 824 0334 0400     		.short	4
+ 825 0336 0300     		.short	3
+ 826 0338 0100     		.short	1
+ 827 033a 0400     		.short	4
+ 828 033c 0500     		.short	5
+ARM GAS  /tmp/ccpZnPz2.s 			page 18
+
+
+ 829 033e 0100     		.short	1
+ 830 0340 0400     		.short	4
+ 831 0342 0300     		.short	3
+ 832 0344 0100     		.short	1
+ 833 0346 0400     		.short	4
+ 834 0348 0200     		.short	2
+ 835 034a 0100     		.short	1
+ 836 034c 0200     		.short	2
+ 837 034e 0300     		.short	3
+ 838 0350 0100     		.short	1
+ 839 0352 0400     		.short	4
+ 840 0354 0200     		.short	2
+ 841 0356 0100     		.short	1
+ 842 0358 0200     		.short	2
+ 843 035a 0300     		.short	3
+ 844 035c 0100     		.short	1
+ 845 035e 0400     		.short	4
+ 846 0360 0200     		.short	2
+ 847 0362 0100     		.short	1
+ 848 0364 0200     		.short	2
+ 849 0366 0300     		.short	3
+ 850 0368 0100     		.short	1
+ 851 036a 0400     		.short	4
+ 852 036c 0500     		.short	5
+ 853 036e 0100     		.short	1
+ 854 0370 0400     		.short	4
+ 855 0372 0300     		.short	3
+ 856 0374 0100     		.short	1
+ 857 0376 0400     		.short	4
+ 858 0378 0500     		.short	5
+ 859 037a 0100     		.short	1
+ 860 037c 0400     		.short	4
+ 861 037e 0300     		.short	3
+ 862 0380 0100     		.short	1
+ 863 0382 0400     		.short	4
+ 864 0384 0200     		.short	2
+ 865 0386 0100     		.short	1
+ 866 0388 0200     		.short	2
+ 867 038a 0300     		.short	3
+ 868 038c 0100     		.short	1
+ 869 038e 0400     		.short	4
+ 870 0390 0200     		.short	2
+ 871 0392 0100     		.short	1
+ 872 0394 0200     		.short	2
+ 873 0396 0300     		.short	3
+ 874 0398 0100     		.short	1
+ 875 039a 0400     		.short	4
+ 876 039c 0200     		.short	2
+ 877 039e 0100     		.short	1
+ 878 03a0 0100     		.short	1
+ 879 03a2 0000     		.short	0
+ 880 03a4 0100     		.short	1
+ 881 03a6 0200     		.short	2
+ 882 03a8 0100     		.short	1
+ 883 03aa 0100     		.short	1
+ 884 03ac 0400     		.short	4
+ 885 03ae 0200     		.short	2
+ARM GAS  /tmp/ccpZnPz2.s 			page 19
+
+
+ 886 03b0 0100     		.short	1
+ 887 03b2 0400     		.short	4
+ 888 03b4 0300     		.short	3
+ 889 03b6 0100     		.short	1
+ 890 03b8 0200     		.short	2
+ 891 03ba 0600     		.short	6
+ 892 03bc 0000     		.short	0
+ 893 03be 0200     		.short	2
+ 894 03c0 0100     		.short	1
+ 895 03c2 0100     		.short	1
+ 896 03c4 0200     		.short	2
+ 897 03c6 0300     		.short	3
+ 898 03c8 0100     		.short	1
+ 899 03ca 0200     		.short	2
+ 900 03cc 0200     		.short	2
+ 901 03ce 0100     		.short	1
+ 902 03d0 0200     		.short	2
+ 903 03d2 0300     		.short	3
+ 904 03d4 0100     		.short	1
+ 905 03d6 0400     		.short	4
+ 906 03d8 0200     		.short	2
+ 907 03da 0100     		.short	1
+ 908 03dc 0400     		.short	4
+ 909 03de 0100     		.short	1
+ 910 03e0 0100     		.short	1
+ 911 03e2 0400     		.short	4
+ 912 03e4 0100     		.short	1
+ 913 03e6 0100     		.short	1
+ 914 03e8 0200     		.short	2
+ 915 03ea 0600     		.short	6
+ 916 03ec 0000     		.short	0
+ 917 03ee 0100     		.short	1
+ 918 03f0 0600     		.short	6
+ 919 03f2 0000     		.short	0
+ 920 03f4 0100     		.short	1
+ 921 03f6 0000     		.short	0
+ 922 03f8 0100     		.short	1
+ 923 03fa 0100     		.short	1
+ 924 03fc 0000     		.short	0
+ 925 03fe 0100     		.short	1
+ 926 0400 0200     		.short	2
+ 927 0402 0600     		.short	6
+ 928 0404 0100     		.short	1
+ 929 0406 0400     		.short	4
+ 930 0408 0700     		.short	7
+ 931 040a 0100     		.short	1
+ 932 040c 0400     		.short	4
+ 933 040e 0100     		.short	1
+ 934 0410 0200     		.short	2
+ 935 0412 0400     		.short	4
+ 936 0414 0200     		.short	2
+ 937 0416 0200     		.short	2
+ 938 0418 0400     		.short	4
+ 939 041a 0700     		.short	7
+ 940 041c 0100     		.short	1
+ 941 041e 0400     		.short	4
+ 942 0420 0100     		.short	1
+ARM GAS  /tmp/ccpZnPz2.s 			page 20
+
+
+ 943 0422 0200     		.short	2
+ 944 0424 0400     		.short	4
+ 945 0426 0000     		.short	0
+ 946 0428 0100     		.short	1
+ 947 042a 3201     		.short	306
+ 948 042c 0100     		.short	1
+ 949 042e 0200     		.short	2
+ 950 0430 0200     		.short	2
+ 951 0432 0000     		.short	0
+ 952 0434 0100     		.short	1
+ 953 0436 3201     		.short	306
+ 954 0438 0100     		.short	1
+ 955 043a 0200     		.short	2
+ 956 043c 0400     		.short	4
+ 957 043e 0700     		.short	7
+ 958 0440 0100     		.short	1
+ 959 0442 0400     		.short	4
+ 960 0444 0100     		.short	1
+ 961 0446 0200     		.short	2
+ 962 0448 0400     		.short	4
+ 963 044a 0200     		.short	2
+ 964 044c 0200     		.short	2
+ 965 044e 0400     		.short	4
+ 966 0450 0700     		.short	7
+ 967 0452 0100     		.short	1
+ 968 0454 0400     		.short	4
+ 969 0456 0100     		.short	1
+ 970 0458 0200     		.short	2
+ 971 045a 0400     		.short	4
+ 972 045c 0000     		.short	0
+ 973 045e 0100     		.short	1
+ 974 0460 3201     		.short	306
+ 975 0462 0100     		.short	1
+ 976 0464 0200     		.short	2
+ 977 0466 0200     		.short	2
+ 978 0468 0000     		.short	0
+ 979 046a 0100     		.short	1
+ 980 046c 3201     		.short	306
+ 981 046e 0100     		.short	1
+ 982 0470 0200     		.short	2
+ 983 0472 0400     		.short	4
+ 984 0474 0200     		.short	2
+ 985 0476 0200     		.short	2
+ 986 0478 0400     		.short	4
+ 987 047a 0300     		.short	3
+ 988 047c 0200     		.short	2
+ 989 047e 0400     		.short	4
+ 990 0480 0200     		.short	2
+ 991 0482 0200     		.short	2
+ 992 0484 0400     		.short	4
+ 993 0486 0300     		.short	3
+ 994 0488 0200     		.short	2
+ 995 048a 0400     		.short	4
+ 996 048c 0200     		.short	2
+ 997 048e 0200     		.short	2
+ 998 0490 0400     		.short	4
+ 999 0492 0300     		.short	3
+ARM GAS  /tmp/ccpZnPz2.s 			page 21
+
+
+ 1000 0494 0200     		.short	2
+ 1001 0496 0200     		.short	2
+ 1002 0498 0000     		.short	0
+ 1003 049a 0100     		.short	1
+ 1004 049c 3201     		.short	306
+ 1005 049e 0300     		.short	3
+ 1006 04a0 0200     		.short	2
+ 1007 04a2 0400     		.short	4
+ 1008 04a4 0200     		.short	2
+ 1009 04a6 0200     		.short	2
+ 1010 04a8 0400     		.short	4
+ 1011 04aa 0300     		.short	3
+ 1012 04ac 0200     		.short	2
+ 1013 04ae 0200     		.short	2
+ 1014 04b0 0500     		.short	5
+ 1015 04b2 0200     		.short	2
+ 1016 04b4 0200     		.short	2
+ 1017 04b6 0300     		.short	3
+ 1018 04b8 0200     		.short	2
+ 1019 04ba 0200     		.short	2
+ 1020 04bc 0600     		.short	6
+ 1021 04be 0100     		.short	1
+ 1022 04c0 0400     		.short	4
+ 1023 04c2 0700     		.short	7
+ 1024 04c4 0100     		.short	1
+ 1025 04c6 0400     		.short	4
+ 1026 04c8 0100     		.short	1
+ 1027 04ca 0200     		.short	2
+ 1028 04cc 0400     		.short	4
+ 1029 04ce 0200     		.short	2
+ 1030 04d0 0200     		.short	2
+ 1031 04d2 0400     		.short	4
+ 1032 04d4 0700     		.short	7
+ 1033 04d6 0100     		.short	1
+ 1034 04d8 0400     		.short	4
+ 1035 04da 0100     		.short	1
+ 1036 04dc 0200     		.short	2
+ 1037 04de 0400     		.short	4
+ 1038 04e0 0000     		.short	0
+ 1039 04e2 0100     		.short	1
+ 1040 04e4 3201     		.short	306
+ 1041 04e6 0100     		.short	1
+ 1042 04e8 0200     		.short	2
+ 1043 04ea 0200     		.short	2
+ 1044 04ec 0000     		.short	0
+ 1045 04ee 0100     		.short	1
+ 1046 04f0 3201     		.short	306
+ 1047 04f2 0100     		.short	1
+ 1048 04f4 0200     		.short	2
+ 1049 04f6 0400     		.short	4
+ 1050 04f8 0700     		.short	7
+ 1051 04fa 0100     		.short	1
+ 1052 04fc 0400     		.short	4
+ 1053 04fe 0100     		.short	1
+ 1054 0500 0200     		.short	2
+ 1055 0502 0400     		.short	4
+ 1056 0504 0200     		.short	2
+ARM GAS  /tmp/ccpZnPz2.s 			page 22
+
+
+ 1057 0506 0200     		.short	2
+ 1058 0508 0400     		.short	4
+ 1059 050a 0700     		.short	7
+ 1060 050c 0100     		.short	1
+ 1061 050e 0400     		.short	4
+ 1062 0510 0100     		.short	1
+ 1063 0512 0200     		.short	2
+ 1064 0514 0400     		.short	4
+ 1065 0516 0000     		.short	0
+ 1066 0518 0100     		.short	1
+ 1067 051a 3201     		.short	306
+ 1068 051c 0100     		.short	1
+ 1069 051e 0200     		.short	2
+ 1070 0520 0200     		.short	2
+ 1071 0522 0000     		.short	0
+ 1072 0524 0100     		.short	1
+ 1073 0526 3201     		.short	306
+ 1074 0528 0100     		.short	1
+ 1075 052a 0200     		.short	2
+ 1076 052c 0400     		.short	4
+ 1077 052e 0200     		.short	2
+ 1078 0530 0200     		.short	2
+ 1079 0532 0400     		.short	4
+ 1080 0534 0300     		.short	3
+ 1081 0536 0200     		.short	2
+ 1082 0538 0400     		.short	4
+ 1083 053a 0200     		.short	2
+ 1084 053c 0200     		.short	2
+ 1085 053e 0400     		.short	4
+ 1086 0540 0300     		.short	3
+ 1087 0542 0200     		.short	2
+ 1088 0544 0400     		.short	4
+ 1089 0546 0200     		.short	2
+ 1090 0548 0200     		.short	2
+ 1091 054a 0400     		.short	4
+ 1092 054c 0300     		.short	3
+ 1093 054e 0200     		.short	2
+ 1094 0550 0200     		.short	2
+ 1095 0552 0000     		.short	0
+ 1096 0554 0100     		.short	1
+ 1097 0556 3201     		.short	306
+ 1098 0558 0300     		.short	3
+ 1099 055a 0200     		.short	2
+ 1100 055c 0400     		.short	4
+ 1101 055e 0200     		.short	2
+ 1102 0560 0200     		.short	2
+ 1103 0562 0400     		.short	4
+ 1104 0564 0300     		.short	3
+ 1105 0566 0200     		.short	2
+ 1106 0568 0200     		.short	2
+ 1107 056a 0500     		.short	5
+ 1108 056c 0200     		.short	2
+ 1109 056e 0200     		.short	2
+ 1110 0570 0300     		.short	3
+ 1111 0572 0200     		.short	2
+ 1112 0574 0200     		.short	2
+ 1113 0576 0500     		.short	5
+ARM GAS  /tmp/ccpZnPz2.s 			page 23
+
+
+ 1114 0578 0200     		.short	2
+ 1115 057a 0200     		.short	2
+ 1116 057c 0300     		.short	3
+ 1117 057e 0200     		.short	2
+ 1118 0580 0200     		.short	2
+ 1119 0582 0500     		.short	5
+ 1120 0584 0200     		.short	2
+ 1121 0586 0400     		.short	4
+ 1122 0588 0300     		.short	3
+ 1123 058a 0200     		.short	2
+ 1124 058c 0200     		.short	2
+ 1125 058e 0500     		.short	5
+ 1126 0590 0200     		.short	2
+ 1127 0592 0400     		.short	4
+ 1128 0594 0300     		.short	3
+ 1129 0596 0200     		.short	2
+ 1130 0598 0400     		.short	4
+ 1131 059a 0500     		.short	5
+ 1132 059c 0200     		.short	2
+ 1133 059e 0400     		.short	4
+ 1134 05a0 0600     		.short	6
+ 1135 05a2 0200     		.short	2
+ 1136 05a4 0400     		.short	4
+ 1137 05a6 0300     		.short	3
+ 1138 05a8 0200     		.short	2
+ 1139 05aa 0400     		.short	4
+ 1140 05ac 0500     		.short	5
+ 1141 05ae 0200     		.short	2
+ 1142 05b0 0200     		.short	2
+ 1143 05b2 0000     		.short	0
+ 1144 05b4 0100     		.short	1
+ 1145 05b6 B800     		.short	184
+ 1146 05b8 0500     		.short	5
+ 1147 05ba 0200     		.short	2
+ 1148 05bc 0200     		.short	2
+ 1149 05be 0300     		.short	3
+ 1150 05c0 0200     		.short	2
+ 1151 05c2 0200     		.short	2
+ 1152 05c4 0500     		.short	5
+ 1153 05c6 0200     		.short	2
+ 1154 05c8 0400     		.short	4
+ 1155 05ca 0300     		.short	3
+ 1156 05cc 0200     		.short	2
+ 1157 05ce 0200     		.short	2
+ 1158 05d0 0500     		.short	5
+ 1159 05d2 0200     		.short	2
+ 1160 05d4 0400     		.short	4
+ 1161 05d6 0300     		.short	3
+ 1162 05d8 0200     		.short	2
+ 1163 05da 0400     		.short	4
+ 1164 05dc 0500     		.short	5
+ 1165 05de 0200     		.short	2
+ 1166 05e0 0400     		.short	4
+ 1167 05e2 0600     		.short	6
+ 1168 05e4 0200     		.short	2
+ 1169 05e6 0400     		.short	4
+ 1170 05e8 0300     		.short	3
+ARM GAS  /tmp/ccpZnPz2.s 			page 24
+
+
+ 1171 05ea 0200     		.short	2
+ 1172 05ec 0400     		.short	4
+ 1173 05ee 0500     		.short	5
+ 1174 05f0 0200     		.short	2
+ 1175 05f2 0200     		.short	2
+ 1176 05f4 0000     		.short	0
+ 1177 05f6 0100     		.short	1
+ 1178 05f8 B800     		.short	184
+ 1179 05fa 0500     		.short	5
+ 1180 05fc 0200     		.short	2
+ 1181 05fe 0200     		.short	2
+ 1182 0600 0000     		.short	0
+ 1183 0602 0100     		.short	1
+ 1184 0604 B800     		.short	184
+ 1185 0606 0500     		.short	5
+ 1186 0608 0200     		.short	2
+ 1187 060a 0200     		.short	2
+ 1188              		.text
+ 1189              	.Letext0:
+ 1190              		.file 2 "/usr/lib/gcc/arm-none-eabi/13.2.1/include/stdint.h"
+ 1191              		.file 3 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
+ 1192              		.file 4 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 1193              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
+ 1194              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h"
+ 1195              		.file 7 "bsp/devices/Inc/bsp_buzzer.h"
+ 1196              		.file 8 "Core/Inc/tim.h"
+ 1197              		.file 9 "bsp/devices/Inc/music_notes.h"
+ 1198              		.file 10 "bsp/boards/Inc/bsp_delay.h"
+ 1199              		.file 11 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h"
+ 1200              		.file 12 "<built-in>"
+ARM GAS  /tmp/ccpZnPz2.s 			page 25
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 bsp_buzzer.c
+     /tmp/ccpZnPz2.s:21     .text.buzzer_on:00000000 $t
+     /tmp/ccpZnPz2.s:27     .text.buzzer_on:00000000 buzzer_on
+     /tmp/ccpZnPz2.s:46     .text.buzzer_on:0000000c $d
+     /tmp/ccpZnPz2.s:51     .text.buzzer_set:00000000 $t
+     /tmp/ccpZnPz2.s:57     .text.buzzer_set:00000000 buzzer_set
+     /tmp/ccpZnPz2.s:114    .text.buzzer_set:00000030 $d
+     /tmp/ccpZnPz2.s:121    .text.buzzer_off:00000000 $t
+     /tmp/ccpZnPz2.s:127    .text.buzzer_off:00000000 buzzer_off
+     /tmp/ccpZnPz2.s:144    .text.buzzer_off:0000000c $d
+     /tmp/ccpZnPz2.s:149    .text.Buzzer_Init:00000000 $t
+     /tmp/ccpZnPz2.s:155    .text.Buzzer_Init:00000000 Buzzer_Init
+     /tmp/ccpZnPz2.s:176    .text.Buzzer_Init:0000000c $d
+     /tmp/ccpZnPz2.s:181    .text.Buzzer_Test:00000000 $t
+     /tmp/ccpZnPz2.s:187    .text.Buzzer_Test:00000000 Buzzer_Test
+     /tmp/ccpZnPz2.s:220    .text.Music_Select:00000000 $t
+     /tmp/ccpZnPz2.s:226    .text.Music_Select:00000000 Music_Select
+     /tmp/ccpZnPz2.s:366    .text.Music_Select:00000084 $d
+     /tmp/ccpZnPz2.s:413    .data.Music_Lone_Brave:00000000 Music_Lone_Brave
+     /tmp/ccpZnPz2.s:406    .bss.music:00000000 music
+     /tmp/ccpZnPz2.s:377    .rodata.tone_index:00000000 tone_index
+     /tmp/ccpZnPz2.s:374    .rodata.tone_index:00000000 $d
+     /tmp/ccpZnPz2.s:403    .bss.music:00000000 $d
+     /tmp/ccpZnPz2.s:410    .data.Music_Lone_Brave:00000000 $d
+
+UNDEFINED SYMBOLS
+htim4
+HAL_TIM_PWM_Start
+HAL_Delay
+memcpy
+delay_ms
