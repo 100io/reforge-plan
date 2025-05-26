@@ -2,5 +2,13 @@
     "editor.detectIndentation": false,
     "editor.tabSize": 4,
     "editor.formatOnPaste": true,
-    "editor.formatOnSave": true
+    "editor.formatOnSave": true,
+    "files.associations": {
+        "main.h": "c",
+        "can_receive.h": "c",
+        "struct_typedef.h": "c",
+        "bsp_can.h": "c",
+        "motor_driver.h": "c",
+        "pid.h": "c"
+    }
 }

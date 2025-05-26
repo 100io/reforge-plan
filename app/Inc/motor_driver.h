@@ -15,53 +15,48 @@
 @brief:
 */
 // 3508电机速度环PID
-#define M3505_MOTOR_SPEED_PID_KP 15000.0f
-#define M3505_MOTOR_SPEED_PID_KI 10.0f
-#define M3505_MOTOR_SPEED_PID_KD 0.0f
+#define RM3508_SPEED_PID_KP 15000.0f
+#define RM3508_SPEED_PID_KI 10.0f
+#define RM3508_SPEED_PID_KD 0.0f
 
 // 3508电机位置环PID
-#define M3505_MOTOR_POSITION_PID_KP 0.00009f
-#define M3505_MOTOR_POSITION_PID_KI 0.0f
-#define M3505_MOTOR_POSITION_PID_KD 0.000006f
+#define RM3508_POSITION_PID_KP 0.00009f
+#define RM3508_POSITION_PID_KI 0.0f
+#define RM3508_POSITION_PID_KD 0.000006f
 
-// pitch轴6020电机速度环PID
-#define PITCH_SPEED_PID_KP 2900.0f
-#define PITCH_SPEED_PID_KI 60.0f
-#define PITCH_SPEED_PID_KD 0.0f
+// 6020电机速度环PID
+#define RM6020_SPEED_PID_KP 2900.0f
+#define RM6020_SPEED_PID_KI 60.0f
+#define RM6020_SPEED_PID_KD 0.0f
 
-// yaw轴6020电机速度环PID
-#define YAW_SPEED_PID_KP 3600.0f
-#define YAW_SPEED_PID_KI 20.0f
-#define YAW_SPEED_PID_KD 0.0f
+// 6020位置环PID参数
+#define RM6020_POSITION_PID_KP 2682.0f
+#define RM6020_POSITION_PID_KI 0.0f
+#define RM6020_POSITION_PID_KD 0.0f
 
-// pitch轴电机6020位置环PID参数
-#define PITCH_POSITION_PID_KP 2682.0f
-#define PITCH_POSITION_PID_KI 0.0f
-#define PITCH_POSITION_PID_KD 0.0f
-
+// 2006位置环PID参数
+#define RM2006_POSITION_PID_KP  0.0f
+#define RM2006_POSITION_PID_KI  0.0f
+#define RM2006_POSITION_PID_KD  0.0f
 
 /*-----------------definitions
 --------------------------------------------------------
 @brief:
 */
 // 3508电机最大发送电流值
-#define M3505_MOTOR_SPEED_PID_MAX_OUT 16000.0f 
-#define M3505_MOTOR_SPEED_PID_MAX_IOUT 2000.0f
+#define RM3508_MAX_OUT 16000.0f 
+#define RM3508_MAX_IOUT 2000.0f
 
-// m3508转化成底盘速度(m/s)的比例，
+// 3508电机转化成底盘速度(m/s)的比例，
 #define M3508_MOTOR_RPM_TO_VECTOR 0.000415809748903494517209f
 
-// 3508速度环电机速度最大值
-#define M3505_MOTOR_POSITION_PID_MAX_OUT 4.0f 
-#define M3505_MOTOR_POSITION_PID_MAX_IOUT 0.0f
+// 6020电机最大发送电流值
+#define RM6020_MAX_OUT  30000.0f
+#define RM6020_MAX_IOUT 10000.0f
 
-// 
-#define PITCH_SPEED_PID_MAX_OUT 30000.0f
-#define PITCH_SPEED_PID_MAX_IOUT 5000.0f
-
-//
-#define PITCH_SPEED_PID_MAX_OUT 30000.0f
-#define PITCH_SPEED_PID_MAX_IOUT 10000.0f
+// 2006电机最大发送电流值
+#define RM2006_PID_MAX_OUT 10000.0f
+#define RM2006_PID_MAX_IOUT 7000.0f
 
 //=====================================================================================================
 
@@ -91,10 +86,10 @@ typedef struct motor_data
     motor_measure_t *RM2006_measure[1];
 
     pid_type_def rm3508_speed_pid[4];
-    pid_type_def rm3508_positon_pid[4];
-    pid_type_def rm6020_speed_pid[2];
+    //pid_type_def rm3508_positon_pid[4];
+    //pid_type_def rm6020_speed_pid[2];
     pid_type_def rm6020_positon_pid[2];
-    pid_type_def rm2006_speed_pid[1];
+    //pid_type_def rm2006_speed_pid[1];
     pid_type_def rm2006_positon_pid[1];
 } motor_data_t;
 
@@ -104,7 +99,7 @@ typedef struct motor_data
 */
 //
 
-void rm3508_speed_cmd(motor_index_e index, float velocity);
+
 
 /*-----------------XXX API_h
 --------------------------------------------------------
