@@ -1,0 +1,979 @@
+ARM GAS  /tmp/ccgtYQVg.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"user_print.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "components/user_draft/user_print.c"
+  20              		.section	.text.Debug_Printf,"ax",%progbits
+  21              		.align	1
+  22              		.global	Debug_Printf
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	Debug_Printf:
+  28              	.LVL0:
+  29              	.LFB137:
+   1:components/user_draft/user_print.c **** /*------------------------------------------------------
+   2:components/user_draft/user_print.c ****                  用户传输数据的驱动函数
+   3:components/user_draft/user_print.c **** @brief functions:
+   4:components/user_draft/user_print.c **** .
+   5:components/user_draft/user_print.c **** .
+   6:components/user_draft/user_print.c **** .
+   7:components/user_draft/user_print.c **** .
+   8:components/user_draft/user_print.c **** @attention:
+   9:components/user_draft/user_print.c ****     USART串口传输数据，串口+DMA传输数据，USB虚拟串口,可搭配VOFA使用，需要在CubeMX中先串口配置，在.h
+  10:components/user_draft/user_print.c **** @auther:Cherno
+  11:components/user_draft/user_print.c **** --------------------------------------------------------*/
+  12:components/user_draft/user_print.c **** #include "user_print.h"
+  13:components/user_draft/user_print.c **** #include "main.h"
+  14:components/user_draft/user_print.c **** #include <stdarg.h>
+  15:components/user_draft/user_print.c **** #include <stdio.h>
+  16:components/user_draft/user_print.c **** #include <string.h>
+  17:components/user_draft/user_print.c **** //=================================================================================================
+  18:components/user_draft/user_print.c **** static UART_HandleTypeDef *pUART_handle = UARTHANDLE;
+  19:components/user_draft/user_print.c **** 
+  20:components/user_draft/user_print.c **** /*-----------------base communication functions
+  21:components/user_draft/user_print.c **** --------------------------------------------------------
+  22:components/user_draft/user_print.c **** @brief:
+  23:components/user_draft/user_print.c **** */
+  24:components/user_draft/user_print.c **** //
+  25:components/user_draft/user_print.c **** 
+  26:components/user_draft/user_print.c **** /*-----------------use printf functions
+  27:components/user_draft/user_print.c **** --------------------------------------------------------
+  28:components/user_draft/user_print.c **** @brief:
+  29:components/user_draft/user_print.c **** */
+ARM GAS  /tmp/ccgtYQVg.s 			page 2
+
+
+  30:components/user_draft/user_print.c **** //
+  31:components/user_draft/user_print.c **** int Debug_Printf(const char *format, ...)
+  32:components/user_draft/user_print.c **** {
+  30              		.loc 1 32 1 view -0
+  31              		.cfi_startproc
+  32              		@ args = 4, pretend = 16, frame = 136
+  33              		@ frame_needed = 0, uses_anonymous_args = 1
+  34              		.loc 1 32 1 is_stmt 0 view .LVU1
+  35 0000 0FB4     		push	{r0, r1, r2, r3}
+  36              	.LCFI0:
+  37              		.cfi_def_cfa_offset 16
+  38              		.cfi_offset 0, -16
+  39              		.cfi_offset 1, -12
+  40              		.cfi_offset 2, -8
+  41              		.cfi_offset 3, -4
+  42 0002 00B5     		push	{lr}
+  43              	.LCFI1:
+  44              		.cfi_def_cfa_offset 20
+  45              		.cfi_offset 14, -20
+  46 0004 A3B0     		sub	sp, sp, #140
+  47              	.LCFI2:
+  48              		.cfi_def_cfa_offset 160
+  49 0006 24AB     		add	r3, sp, #144
+  50 0008 53F8042B 		ldr	r2, [r3], #4
+  33:components/user_draft/user_print.c ****     char tmp[128];
+  51              		.loc 1 33 5 is_stmt 1 view .LVU2
+  34:components/user_draft/user_print.c **** 
+  35:components/user_draft/user_print.c ****     va_list argptr;
+  52              		.loc 1 35 5 view .LVU3
+  36:components/user_draft/user_print.c ****     va_start(argptr, format);
+  53              		.loc 1 36 5 view .LVU4
+  54 000c 0193     		str	r3, [sp, #4]
+  37:components/user_draft/user_print.c ****     vsnprintf(tmp, sizeof(tmp), format, argptr);
+  55              		.loc 1 37 5 view .LVU5
+  56 000e 8021     		movs	r1, #128
+  57 0010 02A8     		add	r0, sp, #8
+  58 0012 FFF7FEFF 		bl	vsnprintf
+  59              	.LVL1:
+  38:components/user_draft/user_print.c ****     va_end(argptr);
+  60              		.loc 1 38 5 view .LVU6
+  39:components/user_draft/user_print.c **** 
+  40:components/user_draft/user_print.c ****     return HAL_UART_Transmit(pUART_handle, (const uint8_t *)tmp, strlen(tmp), HAL_MAX_DELAY);
+  61              		.loc 1 40 5 view .LVU7
+  62              		.loc 1 40 66 is_stmt 0 view .LVU8
+  63 0016 02A8     		add	r0, sp, #8
+  64 0018 FFF7FEFF 		bl	strlen
+  65              	.LVL2:
+  66              		.loc 1 40 12 discriminator 1 view .LVU9
+  67 001c 4FF0FF33 		mov	r3, #-1
+  68 0020 82B2     		uxth	r2, r0
+  69 0022 02A9     		add	r1, sp, #8
+  70 0024 0448     		ldr	r0, .L3
+  71 0026 0068     		ldr	r0, [r0]
+  72 0028 FFF7FEFF 		bl	HAL_UART_Transmit
+  73              	.LVL3:
+  41:components/user_draft/user_print.c **** }
+  74              		.loc 1 41 1 view .LVU10
+ARM GAS  /tmp/ccgtYQVg.s 			page 3
+
+
+  75 002c 23B0     		add	sp, sp, #140
+  76              	.LCFI3:
+  77              		.cfi_def_cfa_offset 20
+  78              		@ sp needed
+  79 002e 5DF804EB 		ldr	lr, [sp], #4
+  80              	.LCFI4:
+  81              		.cfi_restore 14
+  82              		.cfi_def_cfa_offset 16
+  83 0032 04B0     		add	sp, sp, #16
+  84              	.LCFI5:
+  85              		.cfi_restore 3
+  86              		.cfi_restore 2
+  87              		.cfi_restore 1
+  88              		.cfi_restore 0
+  89              		.cfi_def_cfa_offset 0
+  90 0034 7047     		bx	lr
+  91              	.L4:
+  92 0036 00BF     		.align	2
+  93              	.L3:
+  94 0038 00000000 		.word	pUART_handle
+  95              		.cfi_endproc
+  96              	.LFE137:
+  98              		.section	.text.Debug_Printf_DMA,"ax",%progbits
+  99              		.align	1
+ 100              		.global	Debug_Printf_DMA
+ 101              		.syntax unified
+ 102              		.thumb
+ 103              		.thumb_func
+ 105              	Debug_Printf_DMA:
+ 106              	.LVL4:
+ 107              	.LFB138:
+  42:components/user_draft/user_print.c **** 
+  43:components/user_draft/user_print.c **** // 基于DJI
+  44:components/user_draft/user_print.c **** int Debug_Printf_DMA(const char *fmt, ...)
+  45:components/user_draft/user_print.c **** {
+ 108              		.loc 1 45 1 is_stmt 1 view -0
+ 109              		.cfi_startproc
+ 110              		@ args = 4, pretend = 16, frame = 0
+ 111              		@ frame_needed = 0, uses_anonymous_args = 1
+ 112              		.loc 1 45 1 is_stmt 0 view .LVU12
+ 113 0000 0FB4     		push	{r0, r1, r2, r3}
+ 114              	.LCFI6:
+ 115              		.cfi_def_cfa_offset 16
+ 116              		.cfi_offset 0, -16
+ 117              		.cfi_offset 1, -12
+ 118              		.cfi_offset 2, -8
+ 119              		.cfi_offset 3, -4
+ 120 0002 10B5     		push	{r4, lr}
+ 121              	.LCFI7:
+ 122              		.cfi_def_cfa_offset 24
+ 123              		.cfi_offset 4, -24
+ 124              		.cfi_offset 14, -20
+ 125 0004 02AA     		add	r2, sp, #8
+ 126 0006 52F8041B 		ldr	r1, [r2], #4
+  46:components/user_draft/user_print.c **** #if USART_DMA_MODE == 1
+  47:components/user_draft/user_print.c ****     static uint8_t tx_buf[256] = {0};
+ 127              		.loc 1 47 5 is_stmt 1 view .LVU13
+ARM GAS  /tmp/ccgtYQVg.s 			page 4
+
+
+  48:components/user_draft/user_print.c ****     static va_list ap;
+ 128              		.loc 1 48 5 view .LVU14
+  49:components/user_draft/user_print.c ****     static uint16_t len;
+ 129              		.loc 1 49 5 view .LVU15
+  50:components/user_draft/user_print.c ****     va_start(ap, fmt);
+ 130              		.loc 1 50 5 view .LVU16
+ 131 000a 094B     		ldr	r3, .L7
+ 132 000c 1A60     		str	r2, [r3]
+  51:components/user_draft/user_print.c ****     len = vsprintf((char *)tx_buf, fmt, ap);
+ 133              		.loc 1 51 5 view .LVU17
+ 134              		.loc 1 51 11 is_stmt 0 view .LVU18
+ 135 000e 094C     		ldr	r4, .L7+4
+ 136 0010 2046     		mov	r0, r4
+ 137 0012 FFF7FEFF 		bl	vsprintf
+ 138              	.LVL5:
+ 139              		.loc 1 51 9 discriminator 1 view .LVU19
+ 140 0016 82B2     		uxth	r2, r0
+ 141 0018 074B     		ldr	r3, .L7+8
+ 142 001a 1A80     		strh	r2, [r3]	@ movhi
+  52:components/user_draft/user_print.c ****     va_end(ap);
+ 143              		.loc 1 52 5 is_stmt 1 view .LVU20
+  53:components/user_draft/user_print.c **** 
+  54:components/user_draft/user_print.c ****     return HAL_UART_Transmit_DMA(pUART_handle, tx_buf, len);
+ 144              		.loc 1 54 5 view .LVU21
+ 145              		.loc 1 54 12 is_stmt 0 view .LVU22
+ 146 001c 2146     		mov	r1, r4
+ 147 001e 074B     		ldr	r3, .L7+12
+ 148 0020 1868     		ldr	r0, [r3]
+ 149 0022 FFF7FEFF 		bl	HAL_UART_Transmit_DMA
+ 150              	.LVL6:
+  55:components/user_draft/user_print.c ****     // return HAL_UART_Transmit(pUART_handle, tx_buf, len, HAL_MAX_DELAY;
+  56:components/user_draft/user_print.c **** #endif
+  57:components/user_draft/user_print.c **** }
+ 151              		.loc 1 57 1 view .LVU23
+ 152 0026 BDE81040 		pop	{r4, lr}
+ 153              	.LCFI8:
+ 154              		.cfi_restore 14
+ 155              		.cfi_restore 4
+ 156              		.cfi_def_cfa_offset 16
+ 157 002a 04B0     		add	sp, sp, #16
+ 158              	.LCFI9:
+ 159              		.cfi_restore 3
+ 160              		.cfi_restore 2
+ 161              		.cfi_restore 1
+ 162              		.cfi_restore 0
+ 163              		.cfi_def_cfa_offset 0
+ 164 002c 7047     		bx	lr
+ 165              	.L8:
+ 166 002e 00BF     		.align	2
+ 167              	.L7:
+ 168 0030 00000000 		.word	ap.8
+ 169 0034 00000000 		.word	tx_buf.7
+ 170 0038 00000000 		.word	len.6
+ 171 003c 00000000 		.word	pUART_handle
+ 172              		.cfi_endproc
+ 173              	.LFE138:
+ 175              		.section	.text.Conversion_float,"ax",%progbits
+ARM GAS  /tmp/ccgtYQVg.s 			page 5
+
+
+ 176              		.align	1
+ 177              		.global	Conversion_float
+ 178              		.syntax unified
+ 179              		.thumb
+ 180              		.thumb_func
+ 182              	Conversion_float:
+ 183              	.LVL7:
+ 184              	.LFB139:
+  58:components/user_draft/user_print.c **** 
+  59:components/user_draft/user_print.c **** //
+  60:components/user_draft/user_print.c **** void Conversion_float(uint8_t *buf, float *data)
+  61:components/user_draft/user_print.c **** {
+ 185              		.loc 1 61 1 is_stmt 1 view -0
+ 186              		.cfi_startproc
+ 187              		@ args = 0, pretend = 0, frame = 0
+ 188              		@ frame_needed = 0, uses_anonymous_args = 0
+ 189              		@ link register save eliminated.
+  62:components/user_draft/user_print.c ****     uint8_t *p = buf;
+ 190              		.loc 1 62 5 view .LVU25
+  63:components/user_draft/user_print.c ****     for (uint8_t i = 0; i < 5; i++)
+ 191              		.loc 1 63 5 view .LVU26
+ 192              	.LBB2:
+ 193              		.loc 1 63 10 view .LVU27
+ 194              		.loc 1 63 18 is_stmt 0 view .LVU28
+ 195 0000 0023     		movs	r3, #0
+ 196              		.loc 1 63 5 view .LVU29
+ 197 0002 05E0     		b	.L10
+ 198              	.LVL8:
+ 199              	.L11:
+  64:components/user_draft/user_print.c ****     {
+  65:components/user_draft/user_print.c ****         memcpy(&data[i], p, 4);
+ 200              		.loc 1 65 9 is_stmt 1 view .LVU30
+ 201 0004 50F8042B 		ldr	r2, [r0], #4	@ unaligned
+ 202              	.LVL9:
+ 203              		.loc 1 65 9 is_stmt 0 view .LVU31
+ 204 0008 41F82320 		str	r2, [r1, r3, lsl #2]	@ unaligned
+  66:components/user_draft/user_print.c ****         p += 4;
+ 205              		.loc 1 66 9 is_stmt 1 view .LVU32
+ 206              	.LVL10:
+  63:components/user_draft/user_print.c ****     for (uint8_t i = 0; i < 5; i++)
+ 207              		.loc 1 63 33 discriminator 3 view .LVU33
+ 208 000c 0133     		adds	r3, r3, #1
+ 209              	.LVL11:
+  63:components/user_draft/user_print.c ****     for (uint8_t i = 0; i < 5; i++)
+ 210              		.loc 1 63 33 is_stmt 0 discriminator 3 view .LVU34
+ 211 000e DBB2     		uxtb	r3, r3
+ 212              	.LVL12:
+ 213              	.L10:
+  63:components/user_draft/user_print.c ****     for (uint8_t i = 0; i < 5; i++)
+ 214              		.loc 1 63 27 is_stmt 1 discriminator 1 view .LVU35
+ 215 0010 042B     		cmp	r3, #4
+ 216 0012 F7D9     		bls	.L11
+  63:components/user_draft/user_print.c ****     for (uint8_t i = 0; i < 5; i++)
+ 217              		.loc 1 63 27 is_stmt 0 discriminator 1 view .LVU36
+ 218              	.LBE2:
+  67:components/user_draft/user_print.c ****     }
+  68:components/user_draft/user_print.c **** }
+ARM GAS  /tmp/ccgtYQVg.s 			page 6
+
+
+ 219              		.loc 1 68 1 view .LVU37
+ 220 0014 7047     		bx	lr
+ 221              		.cfi_endproc
+ 222              	.LFE139:
+ 224              		.section	.text.Debug_VOFA_Print_DMA,"ax",%progbits
+ 225              		.align	1
+ 226              		.global	Debug_VOFA_Print_DMA
+ 227              		.syntax unified
+ 228              		.thumb
+ 229              		.thumb_func
+ 231              	Debug_VOFA_Print_DMA:
+ 232              	.LVL13:
+ 233              	.LFB140:
+  69:components/user_draft/user_print.c **** 
+  70:components/user_draft/user_print.c **** //=================================================================================================
+  71:components/user_draft/user_print.c **** 
+  72:components/user_draft/user_print.c **** /*-----------------use VOFA+ functions
+  73:components/user_draft/user_print.c **** --------------------------------------------------------
+  74:components/user_draft/user_print.c **** @brief:
+  75:components/user_draft/user_print.c **** */
+  76:components/user_draft/user_print.c **** //
+  77:components/user_draft/user_print.c **** int Debug_VOFA_Print_DMA(const char *fmt, ...)
+  78:components/user_draft/user_print.c **** {
+ 234              		.loc 1 78 1 is_stmt 1 view -0
+ 235              		.cfi_startproc
+ 236              		@ args = 4, pretend = 16, frame = 8
+ 237              		@ frame_needed = 0, uses_anonymous_args = 1
+ 238              		.loc 1 78 1 is_stmt 0 view .LVU39
+ 239 0000 0FB4     		push	{r0, r1, r2, r3}
+ 240              	.LCFI10:
+ 241              		.cfi_def_cfa_offset 16
+ 242              		.cfi_offset 0, -16
+ 243              		.cfi_offset 1, -12
+ 244              		.cfi_offset 2, -8
+ 245              		.cfi_offset 3, -4
+ 246 0002 30B5     		push	{r4, r5, lr}
+ 247              	.LCFI11:
+ 248              		.cfi_def_cfa_offset 28
+ 249              		.cfi_offset 4, -28
+ 250              		.cfi_offset 5, -24
+ 251              		.cfi_offset 14, -20
+ 252 0004 83B0     		sub	sp, sp, #12
+ 253              	.LCFI12:
+ 254              		.cfi_def_cfa_offset 40
+ 255 0006 06AB     		add	r3, sp, #24
+ 256 0008 53F8042B 		ldr	r2, [r3], #4
+  79:components/user_draft/user_print.c **** #if USART_DMA_MODE == 1
+  80:components/user_draft/user_print.c ****     static uint8_t tx_buf[256] = {0};
+ 257              		.loc 1 80 5 is_stmt 1 view .LVU40
+  81:components/user_draft/user_print.c ****     static va_list ap;
+ 258              		.loc 1 81 5 view .LVU41
+  82:components/user_draft/user_print.c ****     static uint16_t len;
+ 259              		.loc 1 82 5 view .LVU42
+  83:components/user_draft/user_print.c ****     va_start(ap, fmt);
+ 260              		.loc 1 83 5 view .LVU43
+ 261 000c 0E49     		ldr	r1, .L14
+ 262 000e 0B60     		str	r3, [r1]
+ARM GAS  /tmp/ccgtYQVg.s 			page 7
+
+
+  84:components/user_draft/user_print.c ****     len = vsnprintf((char *)tx_buf, sizeof(tx_buf), fmt, ap);
+ 263              		.loc 1 84 5 view .LVU44
+ 264              		.loc 1 84 11 is_stmt 0 view .LVU45
+ 265 0010 0E4D     		ldr	r5, .L14+4
+ 266 0012 4FF48071 		mov	r1, #256
+ 267 0016 2846     		mov	r0, r5
+ 268 0018 FFF7FEFF 		bl	vsnprintf
+ 269              	.LVL14:
+ 270              		.loc 1 84 9 discriminator 1 view .LVU46
+ 271 001c 82B2     		uxth	r2, r0
+ 272 001e 0C4B     		ldr	r3, .L14+8
+ 273 0020 1A80     		strh	r2, [r3]	@ movhi
+  85:components/user_draft/user_print.c ****     va_end(ap);
+ 274              		.loc 1 85 5 is_stmt 1 view .LVU47
+  86:components/user_draft/user_print.c **** 
+  87:components/user_draft/user_print.c ****     HAL_UART_Transmit_DMA(pUART_handle, tx_buf, len);
+ 275              		.loc 1 87 5 view .LVU48
+ 276 0022 0C4C     		ldr	r4, .L14+12
+ 277 0024 2946     		mov	r1, r5
+ 278 0026 2068     		ldr	r0, [r4]
+ 279 0028 FFF7FEFF 		bl	HAL_UART_Transmit_DMA
+ 280              	.LVL15:
+  88:components/user_draft/user_print.c **** 
+  89:components/user_draft/user_print.c ****     // VOFA+帧尾
+  90:components/user_draft/user_print.c ****     unsigned char tail[4] = {0x00, 0x00, 0x80, 0x7F};
+ 281              		.loc 1 90 5 view .LVU49
+ 282              		.loc 1 90 19 is_stmt 0 view .LVU50
+ 283 002c 4FF0FF43 		mov	r3, #2139095040
+ 284 0030 0193     		str	r3, [sp, #4]
+  91:components/user_draft/user_print.c ****     return HAL_UART_Transmit_DMA(pUART_handle, tail, sizeof(tail));
+ 285              		.loc 1 91 5 is_stmt 1 view .LVU51
+ 286              		.loc 1 91 12 is_stmt 0 view .LVU52
+ 287 0032 0422     		movs	r2, #4
+ 288 0034 0DEB0201 		add	r1, sp, r2
+ 289 0038 2068     		ldr	r0, [r4]
+ 290 003a FFF7FEFF 		bl	HAL_UART_Transmit_DMA
+ 291              	.LVL16:
+  92:components/user_draft/user_print.c **** #endif    
+  93:components/user_draft/user_print.c **** }
+ 292              		.loc 1 93 1 view .LVU53
+ 293 003e 03B0     		add	sp, sp, #12
+ 294              	.LCFI13:
+ 295              		.cfi_def_cfa_offset 28
+ 296              		@ sp needed
+ 297 0040 BDE83040 		pop	{r4, r5, lr}
+ 298              	.LCFI14:
+ 299              		.cfi_restore 14
+ 300              		.cfi_restore 5
+ 301              		.cfi_restore 4
+ 302              		.cfi_def_cfa_offset 16
+ 303 0044 04B0     		add	sp, sp, #16
+ 304              	.LCFI15:
+ 305              		.cfi_restore 3
+ 306              		.cfi_restore 2
+ 307              		.cfi_restore 1
+ 308              		.cfi_restore 0
+ 309              		.cfi_def_cfa_offset 0
+ARM GAS  /tmp/ccgtYQVg.s 			page 8
+
+
+ 310 0046 7047     		bx	lr
+ 311              	.L15:
+ 312              		.align	2
+ 313              	.L14:
+ 314 0048 00000000 		.word	ap.5
+ 315 004c 00000000 		.word	tx_buf.4
+ 316 0050 00000000 		.word	len.3
+ 317 0054 00000000 		.word	pUART_handle
+ 318              		.cfi_endproc
+ 319              	.LFE140:
+ 321              		.section	.text.Debug_VOFA_Print_USB,"ax",%progbits
+ 322              		.align	1
+ 323              		.global	Debug_VOFA_Print_USB
+ 324              		.syntax unified
+ 325              		.thumb
+ 326              		.thumb_func
+ 328              	Debug_VOFA_Print_USB:
+ 329              	.LVL17:
+ 330              	.LFB141:
+  94:components/user_draft/user_print.c **** 
+  95:components/user_draft/user_print.c **** //
+  96:components/user_draft/user_print.c **** int Debug_VOFA_Print_USB(const char *fmt, ...)
+  97:components/user_draft/user_print.c **** {
+ 331              		.loc 1 97 1 is_stmt 1 view -0
+ 332              		.cfi_startproc
+ 333              		@ args = 4, pretend = 16, frame = 8
+ 334              		@ frame_needed = 0, uses_anonymous_args = 1
+ 335              		.loc 1 97 1 is_stmt 0 view .LVU55
+ 336 0000 0FB4     		push	{r0, r1, r2, r3}
+ 337              	.LCFI16:
+ 338              		.cfi_def_cfa_offset 16
+ 339              		.cfi_offset 0, -16
+ 340              		.cfi_offset 1, -12
+ 341              		.cfi_offset 2, -8
+ 342              		.cfi_offset 3, -4
+ 343 0002 10B5     		push	{r4, lr}
+ 344              	.LCFI17:
+ 345              		.cfi_def_cfa_offset 24
+ 346              		.cfi_offset 4, -24
+ 347              		.cfi_offset 14, -20
+ 348 0004 82B0     		sub	sp, sp, #8
+ 349              	.LCFI18:
+ 350              		.cfi_def_cfa_offset 32
+ 351 0006 04AB     		add	r3, sp, #16
+ 352 0008 53F8042B 		ldr	r2, [r3], #4
+  98:components/user_draft/user_print.c ****     static uint8_t tx_buf[255] = {0};
+ 353              		.loc 1 98 5 is_stmt 1 view .LVU56
+  99:components/user_draft/user_print.c ****     static va_list ap;
+ 354              		.loc 1 99 5 view .LVU57
+ 100:components/user_draft/user_print.c ****     static uint16_t len;
+ 355              		.loc 1 100 5 view .LVU58
+ 101:components/user_draft/user_print.c ****     va_start(ap, fmt);
+ 356              		.loc 1 101 5 view .LVU59
+ 357 000c 0C49     		ldr	r1, .L18
+ 358 000e 0B60     		str	r3, [r1]
+ 102:components/user_draft/user_print.c ****     len = vsnprintf((char *)tx_buf, sizeof(tx_buf), fmt, ap);
+ 359              		.loc 1 102 5 view .LVU60
+ARM GAS  /tmp/ccgtYQVg.s 			page 9
+
+
+ 360              		.loc 1 102 11 is_stmt 0 view .LVU61
+ 361 0010 0C4C     		ldr	r4, .L18+4
+ 362 0012 FF21     		movs	r1, #255
+ 363 0014 2046     		mov	r0, r4
+ 364 0016 FFF7FEFF 		bl	vsnprintf
+ 365              	.LVL18:
+ 366              		.loc 1 102 9 discriminator 1 view .LVU62
+ 367 001a 0B4B     		ldr	r3, .L18+8
+ 368 001c 1880     		strh	r0, [r3]	@ movhi
+ 103:components/user_draft/user_print.c ****     va_end(ap);
+ 369              		.loc 1 103 5 is_stmt 1 view .LVU63
+ 104:components/user_draft/user_print.c **** 
+ 105:components/user_draft/user_print.c ****     CDC_Transmit_FS(tx_buf, len);
+ 370              		.loc 1 105 5 view .LVU64
+ 371 001e 81B2     		uxth	r1, r0
+ 372 0020 2046     		mov	r0, r4
+ 373 0022 FFF7FEFF 		bl	CDC_Transmit_FS
+ 374              	.LVL19:
+ 106:components/user_draft/user_print.c **** 
+ 107:components/user_draft/user_print.c ****     //VOFA+帧尾
+ 108:components/user_draft/user_print.c ****     unsigned char tail[4] = {0x00, 0x00, 0x80, 0x7F};
+ 375              		.loc 1 108 5 view .LVU65
+ 376              		.loc 1 108 19 is_stmt 0 view .LVU66
+ 377 0026 4FF0FF43 		mov	r3, #2139095040
+ 378 002a 0193     		str	r3, [sp, #4]
+ 109:components/user_draft/user_print.c ****     return CDC_Transmit_FS(tail, sizeof(tail));
+ 379              		.loc 1 109 5 is_stmt 1 view .LVU67
+ 380              		.loc 1 109 12 is_stmt 0 view .LVU68
+ 381 002c 0421     		movs	r1, #4
+ 382 002e 0DEB0100 		add	r0, sp, r1
+ 383 0032 FFF7FEFF 		bl	CDC_Transmit_FS
+ 384              	.LVL20:
+ 110:components/user_draft/user_print.c **** }
+ 385              		.loc 1 110 1 view .LVU69
+ 386 0036 02B0     		add	sp, sp, #8
+ 387              	.LCFI19:
+ 388              		.cfi_def_cfa_offset 24
+ 389              		@ sp needed
+ 390 0038 BDE81040 		pop	{r4, lr}
+ 391              	.LCFI20:
+ 392              		.cfi_restore 14
+ 393              		.cfi_restore 4
+ 394              		.cfi_def_cfa_offset 16
+ 395 003c 04B0     		add	sp, sp, #16
+ 396              	.LCFI21:
+ 397              		.cfi_restore 3
+ 398              		.cfi_restore 2
+ 399              		.cfi_restore 1
+ 400              		.cfi_restore 0
+ 401              		.cfi_def_cfa_offset 0
+ 402 003e 7047     		bx	lr
+ 403              	.L19:
+ 404              		.align	2
+ 405              	.L18:
+ 406 0040 00000000 		.word	ap.2
+ 407 0044 00000000 		.word	tx_buf.1
+ 408 0048 00000000 		.word	len.0
+ARM GAS  /tmp/ccgtYQVg.s 			page 10
+
+
+ 409              		.cfi_endproc
+ 410              	.LFE141:
+ 412              		.section	.text.VOFA_Print,"ax",%progbits
+ 413              		.align	1
+ 414              		.global	VOFA_Print
+ 415              		.syntax unified
+ 416              		.thumb
+ 417              		.thumb_func
+ 419              	VOFA_Print:
+ 420              	.LVL21:
+ 421              	.LFB142:
+ 111:components/user_draft/user_print.c **** 
+ 112:components/user_draft/user_print.c **** //
+ 113:components/user_draft/user_print.c **** void VOFA_Print(int8_t *tx_buf, uint32_t len) 
+ 114:components/user_draft/user_print.c **** {
+ 422              		.loc 1 114 1 is_stmt 1 view -0
+ 423              		.cfi_startproc
+ 424              		@ args = 0, pretend = 0, frame = 8
+ 425              		@ frame_needed = 1, uses_anonymous_args = 0
+ 426              		.loc 1 114 1 is_stmt 0 view .LVU71
+ 427 0000 B0B5     		push	{r4, r5, r7, lr}
+ 428              	.LCFI22:
+ 429              		.cfi_def_cfa_offset 16
+ 430              		.cfi_offset 4, -16
+ 431              		.cfi_offset 5, -12
+ 432              		.cfi_offset 7, -8
+ 433              		.cfi_offset 14, -4
+ 434 0002 82B0     		sub	sp, sp, #8
+ 435              	.LCFI23:
+ 436              		.cfi_def_cfa_offset 24
+ 437 0004 00AF     		add	r7, sp, #0
+ 438              	.LCFI24:
+ 439              		.cfi_def_cfa_register 7
+ 440 0006 0D46     		mov	r5, r1
+ 115:components/user_draft/user_print.c ****     uint8_t tail[4] = {0x00, 0x00, 0x80, 0x7F};
+ 441              		.loc 1 115 5 is_stmt 1 view .LVU72
+ 442              		.loc 1 115 13 is_stmt 0 view .LVU73
+ 443 0008 4FF0FF43 		mov	r3, #2139095040
+ 444 000c 7B60     		str	r3, [r7, #4]
+ 116:components/user_draft/user_print.c ****     uint16_t total_len = len + sizeof(tail);
+ 445              		.loc 1 116 5 is_stmt 1 view .LVU74
+ 446              		.loc 1 116 30 is_stmt 0 view .LVU75
+ 447 000e 8CB2     		uxth	r4, r1
+ 448              		.loc 1 116 14 view .LVU76
+ 449 0010 0434     		adds	r4, r4, #4
+ 450 0012 A4B2     		uxth	r4, r4
+ 451              	.LVL22:
+ 117:components/user_draft/user_print.c ****     uint8_t combined[total_len];
+ 452              		.loc 1 117 5 is_stmt 1 view .LVU77
+ 453              		.loc 1 117 13 is_stmt 0 view .LVU78
+ 454 0014 E31D     		adds	r3, r4, #7
+ 455 0016 DB08     		lsrs	r3, r3, #3
+ 456 0018 6A46     		mov	r2, sp
+ 457 001a A2EBC303 		sub	r3, r2, r3, lsl #3
+ 458 001e 9D46     		mov	sp, r3
+ 459              	.LVL23:
+ 118:components/user_draft/user_print.c ****     memcpy(combined, tx_buf, len);
+ARM GAS  /tmp/ccgtYQVg.s 			page 11
+
+
+ 460              		.loc 1 118 5 is_stmt 1 view .LVU79
+ 461 0020 0A46     		mov	r2, r1
+ 462 0022 0146     		mov	r1, r0
+ 463              	.LVL24:
+ 464              		.loc 1 118 5 is_stmt 0 view .LVU80
+ 465 0024 6846     		mov	r0, sp
+ 466              	.LVL25:
+ 467              		.loc 1 118 5 view .LVU81
+ 468 0026 FFF7FEFF 		bl	memcpy
+ 469              	.LVL26:
+ 119:components/user_draft/user_print.c ****     memcpy(combined + len, tail, sizeof(tail));
+ 470              		.loc 1 119 5 is_stmt 1 view .LVU82
+ 471 002a 7B68     		ldr	r3, [r7, #4]
+ 472 002c 4DF80530 		str	r3, [sp, r5]	@ unaligned
+ 120:components/user_draft/user_print.c ****     HAL_UART_Transmit(pUART_handle, combined, sizeof(combined),HAL_MAX_DELAY);
+ 473              		.loc 1 120 5 view .LVU83
+ 474 0030 074D     		ldr	r5, .L22
+ 475              	.LVL27:
+ 476              		.loc 1 120 5 is_stmt 0 view .LVU84
+ 477 0032 4FF0FF33 		mov	r3, #-1
+ 478 0036 2246     		mov	r2, r4
+ 479 0038 6946     		mov	r1, sp
+ 480 003a 2868     		ldr	r0, [r5]
+ 481 003c FFF7FEFF 		bl	HAL_UART_Transmit
+ 482              	.LVL28:
+ 121:components/user_draft/user_print.c ****     HAL_UART_Transmit_DMA(&pUART_handle, combined,sizeof(combined));
+ 483              		.loc 1 121 5 is_stmt 1 view .LVU85
+ 484 0040 2246     		mov	r2, r4
+ 485 0042 6946     		mov	r1, sp
+ 486 0044 2846     		mov	r0, r5
+ 487 0046 FFF7FEFF 		bl	HAL_UART_Transmit_DMA
+ 488              	.LVL29:
+ 122:components/user_draft/user_print.c **** }
+ 489              		.loc 1 122 1 is_stmt 0 view .LVU86
+ 490 004a 0837     		adds	r7, r7, #8
+ 491              	.LCFI25:
+ 492              		.cfi_def_cfa_offset 16
+ 493 004c BD46     		mov	sp, r7
+ 494              	.LCFI26:
+ 495              		.cfi_def_cfa_register 13
+ 496              	.LVL30:
+ 497              		.loc 1 122 1 view .LVU87
+ 498              		@ sp needed
+ 499 004e B0BD     		pop	{r4, r5, r7, pc}
+ 500              	.LVL31:
+ 501              	.L23:
+ 502              		.loc 1 122 1 view .LVU88
+ 503              		.align	2
+ 504              	.L22:
+ 505 0050 00000000 		.word	pUART_handle
+ 506              		.cfi_endproc
+ 507              	.LFE142:
+ 509              		.section	.text.VOFA_Print_DMA,"ax",%progbits
+ 510              		.align	1
+ 511              		.global	VOFA_Print_DMA
+ 512              		.syntax unified
+ 513              		.thumb
+ARM GAS  /tmp/ccgtYQVg.s 			page 12
+
+
+ 514              		.thumb_func
+ 516              	VOFA_Print_DMA:
+ 517              	.LVL32:
+ 518              	.LFB143:
+ 123:components/user_draft/user_print.c **** 
+ 124:components/user_draft/user_print.c **** //
+ 125:components/user_draft/user_print.c **** void VOFA_Print_DMA(uint8_t *tx_buf, uint32_t len)
+ 126:components/user_draft/user_print.c **** {
+ 519              		.loc 1 126 1 is_stmt 1 view -0
+ 520              		.cfi_startproc
+ 521              		@ args = 0, pretend = 0, frame = 8
+ 522              		@ frame_needed = 1, uses_anonymous_args = 0
+ 523              		.loc 1 126 1 is_stmt 0 view .LVU90
+ 524 0000 B0B5     		push	{r4, r5, r7, lr}
+ 525              	.LCFI27:
+ 526              		.cfi_def_cfa_offset 16
+ 527              		.cfi_offset 4, -16
+ 528              		.cfi_offset 5, -12
+ 529              		.cfi_offset 7, -8
+ 530              		.cfi_offset 14, -4
+ 531 0002 82B0     		sub	sp, sp, #8
+ 532              	.LCFI28:
+ 533              		.cfi_def_cfa_offset 24
+ 534 0004 00AF     		add	r7, sp, #0
+ 535              	.LCFI29:
+ 536              		.cfi_def_cfa_register 7
+ 537 0006 0D46     		mov	r5, r1
+ 127:components/user_draft/user_print.c ****     uint8_t tail[4] = {0x00, 0x00, 0x80, 0x7F};
+ 538              		.loc 1 127 5 is_stmt 1 view .LVU91
+ 539              		.loc 1 127 13 is_stmt 0 view .LVU92
+ 540 0008 4FF0FF43 		mov	r3, #2139095040
+ 541 000c 7B60     		str	r3, [r7, #4]
+ 128:components/user_draft/user_print.c ****     uint16_t total_len = len + sizeof(tail);
+ 542              		.loc 1 128 5 is_stmt 1 view .LVU93
+ 543              		.loc 1 128 30 is_stmt 0 view .LVU94
+ 544 000e 8CB2     		uxth	r4, r1
+ 545              		.loc 1 128 14 view .LVU95
+ 546 0010 0434     		adds	r4, r4, #4
+ 547 0012 A4B2     		uxth	r4, r4
+ 548              	.LVL33:
+ 129:components/user_draft/user_print.c ****     uint8_t combined[total_len];
+ 549              		.loc 1 129 5 is_stmt 1 view .LVU96
+ 550              		.loc 1 129 13 is_stmt 0 view .LVU97
+ 551 0014 E31D     		adds	r3, r4, #7
+ 552 0016 DB08     		lsrs	r3, r3, #3
+ 553 0018 6A46     		mov	r2, sp
+ 554 001a A2EBC303 		sub	r3, r2, r3, lsl #3
+ 555 001e 9D46     		mov	sp, r3
+ 556              	.LVL34:
+ 130:components/user_draft/user_print.c ****     memcpy(combined, tx_buf, len);
+ 557              		.loc 1 130 5 is_stmt 1 view .LVU98
+ 558 0020 0A46     		mov	r2, r1
+ 559 0022 0146     		mov	r1, r0
+ 560              	.LVL35:
+ 561              		.loc 1 130 5 is_stmt 0 view .LVU99
+ 562 0024 6846     		mov	r0, sp
+ 563              	.LVL36:
+ARM GAS  /tmp/ccgtYQVg.s 			page 13
+
+
+ 564              		.loc 1 130 5 view .LVU100
+ 565 0026 FFF7FEFF 		bl	memcpy
+ 566              	.LVL37:
+ 131:components/user_draft/user_print.c ****     memcpy(combined + len, tail, sizeof(tail));
+ 567              		.loc 1 131 5 is_stmt 1 view .LVU101
+ 568 002a 7B68     		ldr	r3, [r7, #4]
+ 569 002c 4DF80530 		str	r3, [sp, r5]	@ unaligned
+ 132:components/user_draft/user_print.c ****     HAL_UART_Transmit_DMA(pUART_handle, combined, sizeof(combined));
+ 570              		.loc 1 132 5 view .LVU102
+ 571 0030 2246     		mov	r2, r4
+ 572 0032 6946     		mov	r1, sp
+ 573 0034 034B     		ldr	r3, .L26
+ 574 0036 1868     		ldr	r0, [r3]
+ 575 0038 FFF7FEFF 		bl	HAL_UART_Transmit_DMA
+ 576              	.LVL38:
+ 133:components/user_draft/user_print.c **** }
+ 577              		.loc 1 133 1 is_stmt 0 view .LVU103
+ 578 003c 0837     		adds	r7, r7, #8
+ 579              	.LCFI30:
+ 580              		.cfi_def_cfa_offset 16
+ 581 003e BD46     		mov	sp, r7
+ 582              	.LCFI31:
+ 583              		.cfi_def_cfa_register 13
+ 584              	.LVL39:
+ 585              		.loc 1 133 1 view .LVU104
+ 586              		@ sp needed
+ 587 0040 B0BD     		pop	{r4, r5, r7, pc}
+ 588              	.LVL40:
+ 589              	.L27:
+ 590              		.loc 1 133 1 view .LVU105
+ 591 0042 00BF     		.align	2
+ 592              	.L26:
+ 593 0044 00000000 		.word	pUART_handle
+ 594              		.cfi_endproc
+ 595              	.LFE143:
+ 597              		.section	.text.VOFA_Print_CDC,"ax",%progbits
+ 598              		.align	1
+ 599              		.global	VOFA_Print_CDC
+ 600              		.syntax unified
+ 601              		.thumb
+ 602              		.thumb_func
+ 604              	VOFA_Print_CDC:
+ 605              	.LVL41:
+ 606              	.LFB144:
+ 134:components/user_draft/user_print.c **** 
+ 135:components/user_draft/user_print.c **** //
+ 136:components/user_draft/user_print.c **** void VOFA_Print_CDC(uint8_t *tx_buf, uint32_t len)
+ 137:components/user_draft/user_print.c **** {
+ 607              		.loc 1 137 1 is_stmt 1 view -0
+ 608              		.cfi_startproc
+ 609              		@ args = 0, pretend = 0, frame = 8
+ 610              		@ frame_needed = 1, uses_anonymous_args = 0
+ 611              		.loc 1 137 1 is_stmt 0 view .LVU107
+ 612 0000 B0B5     		push	{r4, r5, r7, lr}
+ 613              	.LCFI32:
+ 614              		.cfi_def_cfa_offset 16
+ 615              		.cfi_offset 4, -16
+ARM GAS  /tmp/ccgtYQVg.s 			page 14
+
+
+ 616              		.cfi_offset 5, -12
+ 617              		.cfi_offset 7, -8
+ 618              		.cfi_offset 14, -4
+ 619 0002 82B0     		sub	sp, sp, #8
+ 620              	.LCFI33:
+ 621              		.cfi_def_cfa_offset 24
+ 622 0004 00AF     		add	r7, sp, #0
+ 623              	.LCFI34:
+ 624              		.cfi_def_cfa_register 7
+ 625 0006 0D46     		mov	r5, r1
+ 138:components/user_draft/user_print.c ****     uint8_t tail[4] = {0x00, 0x00, 0x80, 0x7F};
+ 626              		.loc 1 138 5 is_stmt 1 view .LVU108
+ 627              		.loc 1 138 13 is_stmt 0 view .LVU109
+ 628 0008 4FF0FF43 		mov	r3, #2139095040
+ 629 000c 7B60     		str	r3, [r7, #4]
+ 139:components/user_draft/user_print.c ****     uint16_t total_len = len + sizeof(tail);
+ 630              		.loc 1 139 5 is_stmt 1 view .LVU110
+ 631              		.loc 1 139 30 is_stmt 0 view .LVU111
+ 632 000e 8CB2     		uxth	r4, r1
+ 633              		.loc 1 139 14 view .LVU112
+ 634 0010 0434     		adds	r4, r4, #4
+ 635 0012 A4B2     		uxth	r4, r4
+ 636              	.LVL42:
+ 140:components/user_draft/user_print.c ****     uint8_t combined[total_len];
+ 637              		.loc 1 140 5 is_stmt 1 view .LVU113
+ 638              		.loc 1 140 13 is_stmt 0 view .LVU114
+ 639 0014 E31D     		adds	r3, r4, #7
+ 640 0016 DB08     		lsrs	r3, r3, #3
+ 641 0018 6A46     		mov	r2, sp
+ 642 001a A2EBC303 		sub	r3, r2, r3, lsl #3
+ 643 001e 9D46     		mov	sp, r3
+ 644              	.LVL43:
+ 141:components/user_draft/user_print.c ****     memcpy(combined, tx_buf, len);
+ 645              		.loc 1 141 5 is_stmt 1 view .LVU115
+ 646 0020 0A46     		mov	r2, r1
+ 647 0022 0146     		mov	r1, r0
+ 648              	.LVL44:
+ 649              		.loc 1 141 5 is_stmt 0 view .LVU116
+ 650 0024 6846     		mov	r0, sp
+ 651              	.LVL45:
+ 652              		.loc 1 141 5 view .LVU117
+ 653 0026 FFF7FEFF 		bl	memcpy
+ 654              	.LVL46:
+ 142:components/user_draft/user_print.c ****     memcpy(combined + len, tail, sizeof(tail));
+ 655              		.loc 1 142 5 is_stmt 1 view .LVU118
+ 656 002a 7B68     		ldr	r3, [r7, #4]
+ 657 002c 4DF80530 		str	r3, [sp, r5]	@ unaligned
+ 143:components/user_draft/user_print.c ****     CDC_Transmit_FS(combined, sizeof(combined));
+ 658              		.loc 1 143 5 view .LVU119
+ 659 0030 2146     		mov	r1, r4
+ 660 0032 6846     		mov	r0, sp
+ 661 0034 FFF7FEFF 		bl	CDC_Transmit_FS
+ 662              	.LVL47:
+ 144:components/user_draft/user_print.c **** }
+ 663              		.loc 1 144 1 is_stmt 0 view .LVU120
+ 664 0038 0837     		adds	r7, r7, #8
+ 665              	.LCFI35:
+ARM GAS  /tmp/ccgtYQVg.s 			page 15
+
+
+ 666              		.cfi_def_cfa_offset 16
+ 667 003a BD46     		mov	sp, r7
+ 668              	.LCFI36:
+ 669              		.cfi_def_cfa_register 13
+ 670              	.LVL48:
+ 671              		.loc 1 144 1 view .LVU121
+ 672              		@ sp needed
+ 673 003c B0BD     		pop	{r4, r5, r7, pc}
+ 674              		.loc 1 144 1 view .LVU122
+ 675              		.cfi_endproc
+ 676              	.LFE144:
+ 678              		.section	.bss.len.0,"aw",%nobits
+ 679              		.align	1
+ 682              	len.0:
+ 683 0000 0000     		.space	2
+ 684              		.section	.bss.tx_buf.1,"aw",%nobits
+ 685              		.align	2
+ 688              	tx_buf.1:
+ 689 0000 00000000 		.space	255
+ 689      00000000 
+ 689      00000000 
+ 689      00000000 
+ 689      00000000 
+ 690              		.section	.bss.ap.2,"aw",%nobits
+ 691              		.align	2
+ 694              	ap.2:
+ 695 0000 00000000 		.space	4
+ 696              		.section	.bss.len.3,"aw",%nobits
+ 697              		.align	1
+ 700              	len.3:
+ 701 0000 0000     		.space	2
+ 702              		.section	.bss.tx_buf.4,"aw",%nobits
+ 703              		.align	2
+ 706              	tx_buf.4:
+ 707 0000 00000000 		.space	256
+ 707      00000000 
+ 707      00000000 
+ 707      00000000 
+ 707      00000000 
+ 708              		.section	.bss.ap.5,"aw",%nobits
+ 709              		.align	2
+ 712              	ap.5:
+ 713 0000 00000000 		.space	4
+ 714              		.section	.bss.len.6,"aw",%nobits
+ 715              		.align	1
+ 718              	len.6:
+ 719 0000 0000     		.space	2
+ 720              		.section	.bss.tx_buf.7,"aw",%nobits
+ 721              		.align	2
+ 724              	tx_buf.7:
+ 725 0000 00000000 		.space	256
+ 725      00000000 
+ 725      00000000 
+ 725      00000000 
+ 725      00000000 
+ 726              		.section	.bss.ap.8,"aw",%nobits
+ 727              		.align	2
+ARM GAS  /tmp/ccgtYQVg.s 			page 16
+
+
+ 730              	ap.8:
+ 731 0000 00000000 		.space	4
+ 732              		.section	.data.pUART_handle,"aw"
+ 733              		.align	2
+ 736              	pUART_handle:
+ 737 0000 00000000 		.word	huart1
+ 738              		.text
+ 739              	.Letext0:
+ 740              		.file 2 "/usr/lib/gcc/arm-none-eabi/13.2.1/include/stdint.h"
+ 741              		.file 3 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
+ 742              		.file 4 "/usr/lib/gcc/arm-none-eabi/13.2.1/include/stddef.h"
+ 743              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 744              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
+ 745              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h"
+ 746              		.file 8 "/usr/lib/gcc/arm-none-eabi/13.2.1/include/stdarg.h"
+ 747              		.file 9 "/usr/include/newlib/string.h"
+ 748              		.file 10 "/usr/include/newlib/stdio.h"
+ 749              		.file 11 "Core/Inc/usart.h"
+ 750              		.file 12 "<built-in>"
+ARM GAS  /tmp/ccgtYQVg.s 			page 17
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 user_print.c
+     /tmp/ccgtYQVg.s:21     .text.Debug_Printf:00000000 $t
+     /tmp/ccgtYQVg.s:27     .text.Debug_Printf:00000000 Debug_Printf
+     /tmp/ccgtYQVg.s:94     .text.Debug_Printf:00000038 $d
+     /tmp/ccgtYQVg.s:736    .data.pUART_handle:00000000 pUART_handle
+     /tmp/ccgtYQVg.s:99     .text.Debug_Printf_DMA:00000000 $t
+     /tmp/ccgtYQVg.s:105    .text.Debug_Printf_DMA:00000000 Debug_Printf_DMA
+     /tmp/ccgtYQVg.s:168    .text.Debug_Printf_DMA:00000030 $d
+     /tmp/ccgtYQVg.s:730    .bss.ap.8:00000000 ap.8
+     /tmp/ccgtYQVg.s:724    .bss.tx_buf.7:00000000 tx_buf.7
+     /tmp/ccgtYQVg.s:718    .bss.len.6:00000000 len.6
+     /tmp/ccgtYQVg.s:176    .text.Conversion_float:00000000 $t
+     /tmp/ccgtYQVg.s:182    .text.Conversion_float:00000000 Conversion_float
+     /tmp/ccgtYQVg.s:225    .text.Debug_VOFA_Print_DMA:00000000 $t
+     /tmp/ccgtYQVg.s:231    .text.Debug_VOFA_Print_DMA:00000000 Debug_VOFA_Print_DMA
+     /tmp/ccgtYQVg.s:314    .text.Debug_VOFA_Print_DMA:00000048 $d
+     /tmp/ccgtYQVg.s:712    .bss.ap.5:00000000 ap.5
+     /tmp/ccgtYQVg.s:706    .bss.tx_buf.4:00000000 tx_buf.4
+     /tmp/ccgtYQVg.s:700    .bss.len.3:00000000 len.3
+     /tmp/ccgtYQVg.s:322    .text.Debug_VOFA_Print_USB:00000000 $t
+     /tmp/ccgtYQVg.s:328    .text.Debug_VOFA_Print_USB:00000000 Debug_VOFA_Print_USB
+     /tmp/ccgtYQVg.s:406    .text.Debug_VOFA_Print_USB:00000040 $d
+     /tmp/ccgtYQVg.s:694    .bss.ap.2:00000000 ap.2
+     /tmp/ccgtYQVg.s:688    .bss.tx_buf.1:00000000 tx_buf.1
+     /tmp/ccgtYQVg.s:682    .bss.len.0:00000000 len.0
+     /tmp/ccgtYQVg.s:413    .text.VOFA_Print:00000000 $t
+     /tmp/ccgtYQVg.s:419    .text.VOFA_Print:00000000 VOFA_Print
+     /tmp/ccgtYQVg.s:505    .text.VOFA_Print:00000050 $d
+     /tmp/ccgtYQVg.s:510    .text.VOFA_Print_DMA:00000000 $t
+     /tmp/ccgtYQVg.s:516    .text.VOFA_Print_DMA:00000000 VOFA_Print_DMA
+     /tmp/ccgtYQVg.s:593    .text.VOFA_Print_DMA:00000044 $d
+     /tmp/ccgtYQVg.s:598    .text.VOFA_Print_CDC:00000000 $t
+     /tmp/ccgtYQVg.s:604    .text.VOFA_Print_CDC:00000000 VOFA_Print_CDC
+     /tmp/ccgtYQVg.s:679    .bss.len.0:00000000 $d
+     /tmp/ccgtYQVg.s:685    .bss.tx_buf.1:00000000 $d
+     /tmp/ccgtYQVg.s:691    .bss.ap.2:00000000 $d
+     /tmp/ccgtYQVg.s:697    .bss.len.3:00000000 $d
+     /tmp/ccgtYQVg.s:703    .bss.tx_buf.4:00000000 $d
+     /tmp/ccgtYQVg.s:709    .bss.ap.5:00000000 $d
+     /tmp/ccgtYQVg.s:715    .bss.len.6:00000000 $d
+     /tmp/ccgtYQVg.s:721    .bss.tx_buf.7:00000000 $d
+     /tmp/ccgtYQVg.s:727    .bss.ap.8:00000000 $d
+     /tmp/ccgtYQVg.s:733    .data.pUART_handle:00000000 $d
+
+UNDEFINED SYMBOLS
+vsnprintf
+strlen
+HAL_UART_Transmit
+vsprintf
+HAL_UART_Transmit_DMA
+CDC_Transmit_FS
+memcpy
+huart1

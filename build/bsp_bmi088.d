@@ -28,6 +28,7 @@ build/bsp_bmi088.o: bsp/devices/Src/bsp_bmi088.c Core/Inc/main.h \
  Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_spi.h \
  Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h \
  Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h \
+ Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h \
  bsp/devices/Inc/bsp_bmi088.h components/surpport/struct_typedef.h \
  bsp/boards/Inc/bsp_spi.h Core/Inc/spi.h Core/Inc/main.h \
  bsp/devices/Inc/bmi088reg.h bsp/boards/Inc/bsp_delay.h
@@ -63,6 +64,7 @@ Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr_ex.h:
 Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_spi.h:
 Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h:
 Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h:
+Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h:
 bsp/devices/Inc/bsp_bmi088.h:
 components/surpport/struct_typedef.h:
 bsp/boards/Inc/bsp_spi.h:

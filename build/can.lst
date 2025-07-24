@@ -1,4 +1,4 @@
-ARM GAS  /tmp/ccoZDDfc.s 			page 1
+ARM GAS  /tmp/ccyCwGoS.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  /tmp/ccoZDDfc.s 			page 1
   28:Core/Src/can.c **** CAN_HandleTypeDef hcan2;
   29:Core/Src/can.c **** 
   30:Core/Src/can.c **** /* CAN1 init function */
-ARM GAS  /tmp/ccoZDDfc.s 			page 2
+ARM GAS  /tmp/ccyCwGoS.s 			page 2
 
 
   31:Core/Src/can.c **** void MX_CAN1_Init(void)
@@ -118,7 +118,7 @@ ARM GAS  /tmp/ccoZDDfc.s 			page 1
   65              		.loc 1 48 3 is_stmt 1 view .LVU15
   66              		.loc 1 48 25 is_stmt 0 view .LVU16
   67 0020 4376     		strb	r3, [r0, #25]
-ARM GAS  /tmp/ccoZDDfc.s 			page 3
+ARM GAS  /tmp/ccyCwGoS.s 			page 3
 
 
   49:Core/Src/can.c ****   hcan1.Init.AutoWakeUp = DISABLE;
@@ -178,7 +178,7 @@ ARM GAS  /tmp/ccoZDDfc.s 			page 1
  110              	MX_CAN2_Init:
  111              	.LFB135:
   62:Core/Src/can.c **** /* CAN2 init function */
-ARM GAS  /tmp/ccoZDDfc.s 			page 4
+ARM GAS  /tmp/ccyCwGoS.s 			page 4
 
 
   63:Core/Src/can.c **** void MX_CAN2_Init(void)
@@ -238,7 +238,7 @@ ARM GAS  /tmp/ccoZDDfc.s 			page 1
  148              		.loc 1 80 3 is_stmt 1 view .LVU46
  149              		.loc 1 80 25 is_stmt 0 view .LVU47
  150 0020 4376     		strb	r3, [r0, #25]
-ARM GAS  /tmp/ccoZDDfc.s 			page 5
+ARM GAS  /tmp/ccyCwGoS.s 			page 5
 
 
   81:Core/Src/can.c ****   hcan2.Init.AutoWakeUp = DISABLE;
@@ -298,7 +298,7 @@ ARM GAS  /tmp/ccoZDDfc.s 			page 1
  193              	HAL_CAN_MspInit:
  194              	.LVL4:
  195              	.LFB136:
-ARM GAS  /tmp/ccoZDDfc.s 			page 6
+ARM GAS  /tmp/ccyCwGoS.s 			page 6
 
 
   94:Core/Src/can.c **** 
@@ -333,7 +333,7 @@ ARM GAS  /tmp/ccoZDDfc.s 			page 1
  217              		.loc 1 101 15 is_stmt 0 view .LVU67
  218 0010 0368     		ldr	r3, [r0]
  219              		.loc 1 101 5 view .LVU68
- 220 0012 374A     		ldr	r2, .L23
+ 220 0012 364A     		ldr	r2, .L23
  221 0014 9342     		cmp	r3, r2
  222 0016 05D0     		beq	.L19
  102:Core/Src/can.c ****   {
@@ -346,19 +346,19 @@ ARM GAS  /tmp/ccoZDDfc.s 			page 1
  109:Core/Src/can.c ****       __HAL_RCC_CAN1_CLK_ENABLE();
  110:Core/Src/can.c ****     }
  111:Core/Src/can.c **** 
- 112:Core/Src/can.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 112:Core/Src/can.c ****     __HAL_RCC_GPIOD_CLK_ENABLE();
  113:Core/Src/can.c ****     /**CAN1 GPIO Configuration
- 114:Core/Src/can.c ****     PB8     ------> CAN1_RX
- 115:Core/Src/can.c ****     PB9     ------> CAN1_TX
+ 114:Core/Src/can.c ****     PD0     ------> CAN1_RX
+ 115:Core/Src/can.c ****     PD1     ------> CAN1_TX
  116:Core/Src/can.c ****     */
- 117:Core/Src/can.c ****     GPIO_InitStruct.Pin = GPIO_PIN_8|GPIO_PIN_9;
+ 117:Core/Src/can.c ****     GPIO_InitStruct.Pin = GPIO_PIN_0|GPIO_PIN_1;
  118:Core/Src/can.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
  119:Core/Src/can.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
  120:Core/Src/can.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
  121:Core/Src/can.c ****     GPIO_InitStruct.Alternate = GPIO_AF9_CAN1;
- 122:Core/Src/can.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 122:Core/Src/can.c ****     HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
  123:Core/Src/can.c **** 
-ARM GAS  /tmp/ccoZDDfc.s 			page 7
+ARM GAS  /tmp/ccyCwGoS.s 			page 7
 
 
  124:Core/Src/can.c ****   /* USER CODE BEGIN CAN1_MspInit 1 */
@@ -368,9 +368,9 @@ ARM GAS  /tmp/ccoZDDfc.s 			page 1
  128:Core/Src/can.c ****   else if(canHandle->Instance==CAN2)
  223              		.loc 1 128 8 is_stmt 1 view .LVU69
  224              		.loc 1 128 10 is_stmt 0 view .LVU70
- 225 0018 364A     		ldr	r2, .L23+4
+ 225 0018 354A     		ldr	r2, .L23+4
  226 001a 9342     		cmp	r3, r2
- 227 001c 2FD0     		beq	.L20
+ 227 001c 2DD0     		beq	.L20
  228              	.LVL5:
  229              	.L13:
  129:Core/Src/can.c ****   {
@@ -386,10 +386,10 @@ ARM GAS  /tmp/ccoZDDfc.s 			page 1
  139:Core/Src/can.c **** 
  140:Core/Src/can.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
  141:Core/Src/can.c ****     /**CAN2 GPIO Configuration
- 142:Core/Src/can.c ****     PB6     ------> CAN2_TX
- 143:Core/Src/can.c ****     PB12     ------> CAN2_RX
+ 142:Core/Src/can.c ****     PB5     ------> CAN2_RX
+ 143:Core/Src/can.c ****     PB6     ------> CAN2_TX
  144:Core/Src/can.c ****     */
- 145:Core/Src/can.c ****     GPIO_InitStruct.Pin = GPIO_PIN_6|GPIO_PIN_12;
+ 145:Core/Src/can.c ****     GPIO_InitStruct.Pin = GPIO_PIN_5|GPIO_PIN_6;
  146:Core/Src/can.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
  147:Core/Src/can.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
  148:Core/Src/can.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
@@ -416,9 +416,9 @@ ARM GAS  /tmp/ccoZDDfc.s 			page 1
  241              		.loc 1 107 5 is_stmt 1 view .LVU72
  107:Core/Src/can.c ****     if(HAL_RCC_CAN1_CLK_ENABLED==1){
  242              		.loc 1 107 29 is_stmt 0 view .LVU73
- 243 0024 344A     		ldr	r2, .L23+8
+ 243 0024 334A     		ldr	r2, .L23+8
  244 0026 1368     		ldr	r3, [r2]
-ARM GAS  /tmp/ccoZDDfc.s 			page 8
+ARM GAS  /tmp/ccyCwGoS.s 			page 8
 
 
  245 0028 0133     		adds	r3, r3, #1
@@ -428,7 +428,7 @@ ARM GAS  /tmp/ccoZDDfc.s 			page 1
  108:Core/Src/can.c ****       __HAL_RCC_CAN1_CLK_ENABLE();
  248              		.loc 1 108 7 is_stmt 0 view .LVU75
  249 002c 012B     		cmp	r3, #1
- 250 002e 19D0     		beq	.L21
+ 250 002e 17D0     		beq	.L21
  251              	.L15:
  109:Core/Src/can.c ****     }
  252              		.loc 1 109 7 is_stmt 1 discriminator 1 view .LVU76
@@ -441,14 +441,14 @@ ARM GAS  /tmp/ccoZDDfc.s 			page 1
  257 0032 0193     		str	r3, [sp, #4]
  112:Core/Src/can.c ****     /**CAN1 GPIO Configuration
  258              		.loc 1 112 5 view .LVU79
- 259 0034 314B     		ldr	r3, .L23+12
+ 259 0034 304B     		ldr	r3, .L23+12
  260 0036 1A6B     		ldr	r2, [r3, #48]
- 261 0038 42F00202 		orr	r2, r2, #2
+ 261 0038 42F00802 		orr	r2, r2, #8
  262 003c 1A63     		str	r2, [r3, #48]
  112:Core/Src/can.c ****     /**CAN1 GPIO Configuration
  263              		.loc 1 112 5 view .LVU80
  264 003e 1B6B     		ldr	r3, [r3, #48]
- 265 0040 03F00203 		and	r3, r3, #2
+ 265 0040 03F00803 		and	r3, r3, #8
  266 0044 0193     		str	r3, [sp, #4]
  112:Core/Src/can.c ****     /**CAN1 GPIO Configuration
  267              		.loc 1 112 5 view .LVU81
@@ -460,209 +460,209 @@ ARM GAS  /tmp/ccoZDDfc.s 			page 1
  271              		.loc 1 117 5 view .LVU83
  117:Core/Src/can.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
  272              		.loc 1 117 25 is_stmt 0 view .LVU84
- 273 0048 4FF44073 		mov	r3, #768
- 274 004c 0593     		str	r3, [sp, #20]
+ 273 0048 0323     		movs	r3, #3
+ 274 004a 0593     		str	r3, [sp, #20]
  118:Core/Src/can.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
  275              		.loc 1 118 5 is_stmt 1 view .LVU85
  118:Core/Src/can.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
  276              		.loc 1 118 26 is_stmt 0 view .LVU86
- 277 004e 0223     		movs	r3, #2
- 278 0050 0693     		str	r3, [sp, #24]
+ 277 004c 0222     		movs	r2, #2
+ 278 004e 0692     		str	r2, [sp, #24]
  119:Core/Src/can.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
  279              		.loc 1 119 5 is_stmt 1 view .LVU87
  120:Core/Src/can.c ****     GPIO_InitStruct.Alternate = GPIO_AF9_CAN1;
  280              		.loc 1 120 5 view .LVU88
  120:Core/Src/can.c ****     GPIO_InitStruct.Alternate = GPIO_AF9_CAN1;
  281              		.loc 1 120 27 is_stmt 0 view .LVU89
- 282 0052 0323     		movs	r3, #3
- 283 0054 0893     		str	r3, [sp, #32]
- 121:Core/Src/can.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
- 284              		.loc 1 121 5 is_stmt 1 view .LVU90
-ARM GAS  /tmp/ccoZDDfc.s 			page 9
+ 282 0050 0893     		str	r3, [sp, #32]
+ 121:Core/Src/can.c ****     HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
+ 283              		.loc 1 121 5 is_stmt 1 view .LVU90
+ 121:Core/Src/can.c ****     HAL_GPIO_Init(GPIOD, &GPIO_InitStruct);
+ARM GAS  /tmp/ccyCwGoS.s 			page 9
 
 
- 121:Core/Src/can.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
- 285              		.loc 1 121 31 is_stmt 0 view .LVU91
- 286 0056 0923     		movs	r3, #9
- 287 0058 0993     		str	r3, [sp, #36]
+ 284              		.loc 1 121 31 is_stmt 0 view .LVU91
+ 285 0052 0923     		movs	r3, #9
+ 286 0054 0993     		str	r3, [sp, #36]
  122:Core/Src/can.c **** 
- 288              		.loc 1 122 5 is_stmt 1 view .LVU92
- 289 005a 05A9     		add	r1, sp, #20
- 290 005c 2848     		ldr	r0, .L23+16
- 291              	.LVL7:
+ 287              		.loc 1 122 5 is_stmt 1 view .LVU92
+ 288 0056 05A9     		add	r1, sp, #20
+ 289 0058 2848     		ldr	r0, .L23+16
+ 290              	.LVL7:
  122:Core/Src/can.c **** 
- 292              		.loc 1 122 5 is_stmt 0 view .LVU93
- 293 005e FFF7FEFF 		bl	HAL_GPIO_Init
- 294              	.LVL8:
- 295 0062 DCE7     		b	.L13
- 296              	.LVL9:
- 297              	.L21:
+ 291              		.loc 1 122 5 is_stmt 0 view .LVU93
+ 292 005a FFF7FEFF 		bl	HAL_GPIO_Init
+ 293              	.LVL8:
+ 294 005e DEE7     		b	.L13
+ 295              	.LVL9:
+ 296              	.L21:
  109:Core/Src/can.c ****     }
- 298              		.loc 1 109 7 is_stmt 1 view .LVU94
- 299              	.LBB3:
+ 297              		.loc 1 109 7 is_stmt 1 view .LVU94
+ 298              	.LBB3:
  109:Core/Src/can.c ****     }
- 300              		.loc 1 109 7 view .LVU95
- 301 0064 0023     		movs	r3, #0
- 302 0066 0093     		str	r3, [sp]
+ 299              		.loc 1 109 7 view .LVU95
+ 300 0060 0023     		movs	r3, #0
+ 301 0062 0093     		str	r3, [sp]
  109:Core/Src/can.c ****     }
- 303              		.loc 1 109 7 view .LVU96
- 304 0068 244B     		ldr	r3, .L23+12
- 305 006a 1A6C     		ldr	r2, [r3, #64]
- 306 006c 42F00072 		orr	r2, r2, #33554432
- 307 0070 1A64     		str	r2, [r3, #64]
+ 302              		.loc 1 109 7 view .LVU96
+ 303 0064 244B     		ldr	r3, .L23+12
+ 304 0066 1A6C     		ldr	r2, [r3, #64]
+ 305 0068 42F00072 		orr	r2, r2, #33554432
+ 306 006c 1A64     		str	r2, [r3, #64]
  109:Core/Src/can.c ****     }
- 308              		.loc 1 109 7 view .LVU97
- 309 0072 1B6C     		ldr	r3, [r3, #64]
- 310 0074 03F00073 		and	r3, r3, #33554432
- 311 0078 0093     		str	r3, [sp]
+ 307              		.loc 1 109 7 view .LVU97
+ 308 006e 1B6C     		ldr	r3, [r3, #64]
+ 309 0070 03F00073 		and	r3, r3, #33554432
+ 310 0074 0093     		str	r3, [sp]
  109:Core/Src/can.c ****     }
- 312              		.loc 1 109 7 view .LVU98
- 313 007a 009B     		ldr	r3, [sp]
- 314 007c D8E7     		b	.L15
- 315              	.L20:
- 316              	.LBE3:
+ 311              		.loc 1 109 7 view .LVU98
+ 312 0076 009B     		ldr	r3, [sp]
+ 313 0078 DAE7     		b	.L15
+ 314              	.L20:
+ 315              	.LBE3:
  134:Core/Src/can.c ****     HAL_RCC_CAN1_CLK_ENABLED++;
- 317              		.loc 1 134 5 view .LVU99
- 318              	.LBB4:
+ 316              		.loc 1 134 5 view .LVU99
+ 317              	.LBB4:
  134:Core/Src/can.c ****     HAL_RCC_CAN1_CLK_ENABLED++;
- 319              		.loc 1 134 5 view .LVU100
- 320 007e 0023     		movs	r3, #0
- 321 0080 0293     		str	r3, [sp, #8]
+ 318              		.loc 1 134 5 view .LVU100
+ 319 007a 0023     		movs	r3, #0
+ 320 007c 0293     		str	r3, [sp, #8]
  134:Core/Src/can.c ****     HAL_RCC_CAN1_CLK_ENABLED++;
- 322              		.loc 1 134 5 view .LVU101
- 323 0082 1E4B     		ldr	r3, .L23+12
- 324 0084 1A6C     		ldr	r2, [r3, #64]
- 325 0086 42F08062 		orr	r2, r2, #67108864
- 326 008a 1A64     		str	r2, [r3, #64]
+ 321              		.loc 1 134 5 view .LVU101
+ 322 007e 1E4B     		ldr	r3, .L23+12
+ 323 0080 1A6C     		ldr	r2, [r3, #64]
+ 324 0082 42F08062 		orr	r2, r2, #67108864
+ 325 0086 1A64     		str	r2, [r3, #64]
  134:Core/Src/can.c ****     HAL_RCC_CAN1_CLK_ENABLED++;
- 327              		.loc 1 134 5 view .LVU102
- 328 008c 1B6C     		ldr	r3, [r3, #64]
- 329 008e 03F08063 		and	r3, r3, #67108864
-ARM GAS  /tmp/ccoZDDfc.s 			page 10
+ 326              		.loc 1 134 5 view .LVU102
+ 327 0088 1B6C     		ldr	r3, [r3, #64]
+ 328 008a 03F08063 		and	r3, r3, #67108864
+ 329 008e 0293     		str	r3, [sp, #8]
+ARM GAS  /tmp/ccyCwGoS.s 			page 10
 
 
- 330 0092 0293     		str	r3, [sp, #8]
  134:Core/Src/can.c ****     HAL_RCC_CAN1_CLK_ENABLED++;
- 331              		.loc 1 134 5 view .LVU103
- 332 0094 029B     		ldr	r3, [sp, #8]
- 333              	.LBE4:
+ 330              		.loc 1 134 5 view .LVU103
+ 331 0090 029B     		ldr	r3, [sp, #8]
+ 332              	.LBE4:
  134:Core/Src/can.c ****     HAL_RCC_CAN1_CLK_ENABLED++;
- 334              		.loc 1 134 5 view .LVU104
+ 333              		.loc 1 134 5 view .LVU104
  135:Core/Src/can.c ****     if(HAL_RCC_CAN1_CLK_ENABLED==1){
- 335              		.loc 1 135 5 view .LVU105
+ 334              		.loc 1 135 5 view .LVU105
  135:Core/Src/can.c ****     if(HAL_RCC_CAN1_CLK_ENABLED==1){
- 336              		.loc 1 135 29 is_stmt 0 view .LVU106
- 337 0096 184A     		ldr	r2, .L23+8
- 338 0098 1368     		ldr	r3, [r2]
- 339 009a 0133     		adds	r3, r3, #1
- 340 009c 1360     		str	r3, [r2]
+ 335              		.loc 1 135 29 is_stmt 0 view .LVU106
+ 336 0092 184A     		ldr	r2, .L23+8
+ 337 0094 1368     		ldr	r3, [r2]
+ 338 0096 0133     		adds	r3, r3, #1
+ 339 0098 1360     		str	r3, [r2]
  136:Core/Src/can.c ****       __HAL_RCC_CAN1_CLK_ENABLE();
- 341              		.loc 1 136 5 is_stmt 1 view .LVU107
+ 340              		.loc 1 136 5 is_stmt 1 view .LVU107
  136:Core/Src/can.c ****       __HAL_RCC_CAN1_CLK_ENABLE();
- 342              		.loc 1 136 7 is_stmt 0 view .LVU108
- 343 009e 012B     		cmp	r3, #1
- 344 00a0 19D0     		beq	.L22
- 345              	.L17:
+ 341              		.loc 1 136 7 is_stmt 0 view .LVU108
+ 342 009a 012B     		cmp	r3, #1
+ 343 009c 18D0     		beq	.L22
+ 344              	.L17:
  137:Core/Src/can.c ****     }
- 346              		.loc 1 137 7 is_stmt 1 discriminator 1 view .LVU109
+ 345              		.loc 1 137 7 is_stmt 1 discriminator 1 view .LVU109
  140:Core/Src/can.c ****     /**CAN2 GPIO Configuration
- 347              		.loc 1 140 5 view .LVU110
- 348              	.LBB5:
+ 346              		.loc 1 140 5 view .LVU110
+ 347              	.LBB5:
  140:Core/Src/can.c ****     /**CAN2 GPIO Configuration
- 349              		.loc 1 140 5 view .LVU111
- 350 00a2 0023     		movs	r3, #0
- 351 00a4 0493     		str	r3, [sp, #16]
+ 348              		.loc 1 140 5 view .LVU111
+ 349 009e 0023     		movs	r3, #0
+ 350 00a0 0493     		str	r3, [sp, #16]
  140:Core/Src/can.c ****     /**CAN2 GPIO Configuration
- 352              		.loc 1 140 5 view .LVU112
- 353 00a6 154B     		ldr	r3, .L23+12
- 354 00a8 1A6B     		ldr	r2, [r3, #48]
- 355 00aa 42F00202 		orr	r2, r2, #2
- 356 00ae 1A63     		str	r2, [r3, #48]
+ 351              		.loc 1 140 5 view .LVU112
+ 352 00a2 154B     		ldr	r3, .L23+12
+ 353 00a4 1A6B     		ldr	r2, [r3, #48]
+ 354 00a6 42F00202 		orr	r2, r2, #2
+ 355 00aa 1A63     		str	r2, [r3, #48]
  140:Core/Src/can.c ****     /**CAN2 GPIO Configuration
- 357              		.loc 1 140 5 view .LVU113
- 358 00b0 1B6B     		ldr	r3, [r3, #48]
- 359 00b2 03F00203 		and	r3, r3, #2
- 360 00b6 0493     		str	r3, [sp, #16]
+ 356              		.loc 1 140 5 view .LVU113
+ 357 00ac 1B6B     		ldr	r3, [r3, #48]
+ 358 00ae 03F00203 		and	r3, r3, #2
+ 359 00b2 0493     		str	r3, [sp, #16]
  140:Core/Src/can.c ****     /**CAN2 GPIO Configuration
- 361              		.loc 1 140 5 view .LVU114
- 362 00b8 049B     		ldr	r3, [sp, #16]
- 363              	.LBE5:
+ 360              		.loc 1 140 5 view .LVU114
+ 361 00b4 049B     		ldr	r3, [sp, #16]
+ 362              	.LBE5:
  140:Core/Src/can.c ****     /**CAN2 GPIO Configuration
- 364              		.loc 1 140 5 view .LVU115
+ 363              		.loc 1 140 5 view .LVU115
  145:Core/Src/can.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
- 365              		.loc 1 145 5 view .LVU116
+ 364              		.loc 1 145 5 view .LVU116
  145:Core/Src/can.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
- 366              		.loc 1 145 25 is_stmt 0 view .LVU117
- 367 00ba 4FF48253 		mov	r3, #4160
- 368 00be 0593     		str	r3, [sp, #20]
+ 365              		.loc 1 145 25 is_stmt 0 view .LVU117
+ 366 00b6 6023     		movs	r3, #96
+ 367 00b8 0593     		str	r3, [sp, #20]
  146:Core/Src/can.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
- 369              		.loc 1 146 5 is_stmt 1 view .LVU118
+ 368              		.loc 1 146 5 is_stmt 1 view .LVU118
  146:Core/Src/can.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
-ARM GAS  /tmp/ccoZDDfc.s 			page 11
+ 369              		.loc 1 146 26 is_stmt 0 view .LVU119
+ARM GAS  /tmp/ccyCwGoS.s 			page 11
 
 
- 370              		.loc 1 146 26 is_stmt 0 view .LVU119
- 371 00c0 0223     		movs	r3, #2
- 372 00c2 0693     		str	r3, [sp, #24]
+ 370 00ba 0223     		movs	r3, #2
+ 371 00bc 0693     		str	r3, [sp, #24]
  147:Core/Src/can.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
- 373              		.loc 1 147 5 is_stmt 1 view .LVU120
+ 372              		.loc 1 147 5 is_stmt 1 view .LVU120
  148:Core/Src/can.c ****     GPIO_InitStruct.Alternate = GPIO_AF9_CAN2;
- 374              		.loc 1 148 5 view .LVU121
+ 373              		.loc 1 148 5 view .LVU121
  148:Core/Src/can.c ****     GPIO_InitStruct.Alternate = GPIO_AF9_CAN2;
- 375              		.loc 1 148 27 is_stmt 0 view .LVU122
- 376 00c4 0323     		movs	r3, #3
- 377 00c6 0893     		str	r3, [sp, #32]
+ 374              		.loc 1 148 27 is_stmt 0 view .LVU122
+ 375 00be 0323     		movs	r3, #3
+ 376 00c0 0893     		str	r3, [sp, #32]
  149:Core/Src/can.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
- 378              		.loc 1 149 5 is_stmt 1 view .LVU123
+ 377              		.loc 1 149 5 is_stmt 1 view .LVU123
  149:Core/Src/can.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
- 379              		.loc 1 149 31 is_stmt 0 view .LVU124
- 380 00c8 0923     		movs	r3, #9
- 381 00ca 0993     		str	r3, [sp, #36]
+ 378              		.loc 1 149 31 is_stmt 0 view .LVU124
+ 379 00c2 0923     		movs	r3, #9
+ 380 00c4 0993     		str	r3, [sp, #36]
  150:Core/Src/can.c **** 
- 382              		.loc 1 150 5 is_stmt 1 view .LVU125
- 383 00cc 05A9     		add	r1, sp, #20
- 384 00ce 0C48     		ldr	r0, .L23+16
- 385              	.LVL10:
+ 381              		.loc 1 150 5 is_stmt 1 view .LVU125
+ 382 00c6 05A9     		add	r1, sp, #20
+ 383 00c8 0D48     		ldr	r0, .L23+20
+ 384              	.LVL10:
  150:Core/Src/can.c **** 
- 386              		.loc 1 150 5 is_stmt 0 view .LVU126
- 387 00d0 FFF7FEFF 		bl	HAL_GPIO_Init
- 388              	.LVL11:
- 389              		.loc 1 156 1 view .LVU127
- 390 00d4 A3E7     		b	.L13
- 391              	.LVL12:
- 392              	.L22:
+ 385              		.loc 1 150 5 is_stmt 0 view .LVU126
+ 386 00ca FFF7FEFF 		bl	HAL_GPIO_Init
+ 387              	.LVL11:
+ 388              		.loc 1 156 1 view .LVU127
+ 389 00ce A6E7     		b	.L13
+ 390              	.LVL12:
+ 391              	.L22:
  137:Core/Src/can.c ****     }
- 393              		.loc 1 137 7 is_stmt 1 view .LVU128
- 394              	.LBB6:
+ 392              		.loc 1 137 7 is_stmt 1 view .LVU128
+ 393              	.LBB6:
  137:Core/Src/can.c ****     }
- 395              		.loc 1 137 7 view .LVU129
- 396 00d6 0023     		movs	r3, #0
- 397 00d8 0393     		str	r3, [sp, #12]
+ 394              		.loc 1 137 7 view .LVU129
+ 395 00d0 0023     		movs	r3, #0
+ 396 00d2 0393     		str	r3, [sp, #12]
  137:Core/Src/can.c ****     }
- 398              		.loc 1 137 7 view .LVU130
- 399 00da 084B     		ldr	r3, .L23+12
- 400 00dc 1A6C     		ldr	r2, [r3, #64]
- 401 00de 42F00072 		orr	r2, r2, #33554432
- 402 00e2 1A64     		str	r2, [r3, #64]
+ 397              		.loc 1 137 7 view .LVU130
+ 398 00d4 084B     		ldr	r3, .L23+12
+ 399 00d6 1A6C     		ldr	r2, [r3, #64]
+ 400 00d8 42F00072 		orr	r2, r2, #33554432
+ 401 00dc 1A64     		str	r2, [r3, #64]
  137:Core/Src/can.c ****     }
- 403              		.loc 1 137 7 view .LVU131
- 404 00e4 1B6C     		ldr	r3, [r3, #64]
- 405 00e6 03F00073 		and	r3, r3, #33554432
- 406 00ea 0393     		str	r3, [sp, #12]
+ 402              		.loc 1 137 7 view .LVU131
+ 403 00de 1B6C     		ldr	r3, [r3, #64]
+ 404 00e0 03F00073 		and	r3, r3, #33554432
+ 405 00e4 0393     		str	r3, [sp, #12]
  137:Core/Src/can.c ****     }
- 407              		.loc 1 137 7 view .LVU132
- 408 00ec 039B     		ldr	r3, [sp, #12]
- 409 00ee D8E7     		b	.L17
- 410              	.L24:
- 411              		.align	2
- 412              	.L23:
- 413 00f0 00640040 		.word	1073767424
- 414 00f4 00680040 		.word	1073768448
-ARM GAS  /tmp/ccoZDDfc.s 			page 12
+ 406              		.loc 1 137 7 view .LVU132
+ 407 00e6 039B     		ldr	r3, [sp, #12]
+ 408 00e8 D9E7     		b	.L17
+ 409              	.L24:
+ 410 00ea 00BF     		.align	2
+ 411              	.L23:
+ 412 00ec 00640040 		.word	1073767424
+ 413 00f0 00680040 		.word	1073768448
+ 414 00f4 00000000 		.word	HAL_RCC_CAN1_CLK_ENABLED
+ARM GAS  /tmp/ccyCwGoS.s 			page 12
 
 
- 415 00f8 00000000 		.word	HAL_RCC_CAN1_CLK_ENABLED
- 416 00fc 00380240 		.word	1073887232
+ 415 00f8 00380240 		.word	1073887232
+ 416 00fc 000C0240 		.word	1073875968
  417 0100 00040240 		.word	1073873920
  418              	.LBE6:
  419              		.cfi_endproc
@@ -695,7 +695,7 @@ ARM GAS  /tmp/ccoZDDfc.s 			page 1
  443              		.loc 1 161 15 is_stmt 0 view .LVU136
  444 0002 0368     		ldr	r3, [r0]
  445              		.loc 1 161 5 view .LVU137
- 446 0004 164A     		ldr	r2, .L33
+ 446 0004 154A     		ldr	r2, .L33
  447 0006 9342     		cmp	r3, r2
  448 0008 03D0     		beq	.L31
  162:Core/Src/can.c ****   {
@@ -709,24 +709,24 @@ ARM GAS  /tmp/ccoZDDfc.s 			page 1
  170:Core/Src/can.c ****     }
  171:Core/Src/can.c **** 
  172:Core/Src/can.c ****     /**CAN1 GPIO Configuration
- 173:Core/Src/can.c ****     PB8     ------> CAN1_RX
- 174:Core/Src/can.c ****     PB9     ------> CAN1_TX
+ 173:Core/Src/can.c ****     PD0     ------> CAN1_RX
+ 174:Core/Src/can.c ****     PD1     ------> CAN1_TX
  175:Core/Src/can.c ****     */
- 176:Core/Src/can.c ****     HAL_GPIO_DeInit(GPIOB, GPIO_PIN_8|GPIO_PIN_9);
+ 176:Core/Src/can.c ****     HAL_GPIO_DeInit(GPIOD, GPIO_PIN_0|GPIO_PIN_1);
  177:Core/Src/can.c **** 
  178:Core/Src/can.c ****   /* USER CODE BEGIN CAN1_MspDeInit 1 */
  179:Core/Src/can.c **** 
  180:Core/Src/can.c ****   /* USER CODE END CAN1_MspDeInit 1 */
  181:Core/Src/can.c ****   }
-ARM GAS  /tmp/ccoZDDfc.s 			page 13
+ARM GAS  /tmp/ccyCwGoS.s 			page 13
 
 
  182:Core/Src/can.c ****   else if(canHandle->Instance==CAN2)
  449              		.loc 1 182 8 is_stmt 1 view .LVU138
  450              		.loc 1 182 10 is_stmt 0 view .LVU139
- 451 000a 164A     		ldr	r2, .L33+4
+ 451 000a 154A     		ldr	r2, .L33+4
  452 000c 9342     		cmp	r3, r2
- 453 000e 10D0     		beq	.L32
+ 453 000e 0FD0     		beq	.L32
  454              	.LVL14:
  455              	.L25:
  183:Core/Src/can.c ****   {
@@ -741,10 +741,10 @@ ARM GAS  /tmp/ccoZDDfc.s 			page 1
  192:Core/Src/can.c ****     }
  193:Core/Src/can.c **** 
  194:Core/Src/can.c ****     /**CAN2 GPIO Configuration
- 195:Core/Src/can.c ****     PB6     ------> CAN2_TX
- 196:Core/Src/can.c ****     PB12     ------> CAN2_RX
+ 195:Core/Src/can.c ****     PB5     ------> CAN2_RX
+ 196:Core/Src/can.c ****     PB6     ------> CAN2_TX
  197:Core/Src/can.c ****     */
- 198:Core/Src/can.c ****     HAL_GPIO_DeInit(GPIOB, GPIO_PIN_6|GPIO_PIN_12);
+ 198:Core/Src/can.c ****     HAL_GPIO_DeInit(GPIOB, GPIO_PIN_5|GPIO_PIN_6);
  199:Core/Src/can.c **** 
  200:Core/Src/can.c ****   /* USER CODE BEGIN CAN2_MspDeInit 1 */
  201:Core/Src/can.c **** 
@@ -759,7 +759,7 @@ ARM GAS  /tmp/ccoZDDfc.s 			page 1
  460              		.loc 1 167 5 is_stmt 1 view .LVU141
  167:Core/Src/can.c ****     if(HAL_RCC_CAN1_CLK_ENABLED==0){
  461              		.loc 1 167 29 is_stmt 0 view .LVU142
- 462 0012 154A     		ldr	r2, .L33+8
+ 462 0012 144A     		ldr	r2, .L33+8
  463 0014 1368     		ldr	r3, [r2]
  464 0016 013B     		subs	r3, r3, #1
  465 0018 1360     		str	r3, [r2]
@@ -770,131 +770,132 @@ ARM GAS  /tmp/ccoZDDfc.s 			page 1
  468 001a 23B9     		cbnz	r3, .L27
  169:Core/Src/can.c ****     }
  469              		.loc 1 169 7 is_stmt 1 view .LVU145
- 470 001c 134A     		ldr	r2, .L33+12
+ 470 001c 124A     		ldr	r2, .L33+12
  471 001e 136C     		ldr	r3, [r2, #64]
  472 0020 23F00073 		bic	r3, r3, #33554432
  473 0024 1364     		str	r3, [r2, #64]
  474              	.L27:
  176:Core/Src/can.c **** 
  475              		.loc 1 176 5 view .LVU146
- 476 0026 4FF44071 		mov	r1, #768
-ARM GAS  /tmp/ccoZDDfc.s 			page 14
+ 476 0026 0321     		movs	r1, #3
+ARM GAS  /tmp/ccyCwGoS.s 			page 14
 
 
- 477 002a 1148     		ldr	r0, .L33+16
+ 477 0028 1048     		ldr	r0, .L33+16
  478              	.LVL16:
  176:Core/Src/can.c **** 
  479              		.loc 1 176 5 is_stmt 0 view .LVU147
- 480 002c FFF7FEFF 		bl	HAL_GPIO_DeInit
+ 480 002a FFF7FEFF 		bl	HAL_GPIO_DeInit
  481              	.LVL17:
- 482 0030 EEE7     		b	.L25
+ 482 002e EFE7     		b	.L25
  483              	.LVL18:
  484              	.L32:
  188:Core/Src/can.c ****     HAL_RCC_CAN1_CLK_ENABLED--;
  485              		.loc 1 188 5 is_stmt 1 view .LVU148
- 486 0032 02F5E832 		add	r2, r2, #118784
- 487 0036 136C     		ldr	r3, [r2, #64]
- 488 0038 23F08063 		bic	r3, r3, #67108864
- 489 003c 1364     		str	r3, [r2, #64]
+ 486 0030 02F5E832 		add	r2, r2, #118784
+ 487 0034 136C     		ldr	r3, [r2, #64]
+ 488 0036 23F08063 		bic	r3, r3, #67108864
+ 489 003a 1364     		str	r3, [r2, #64]
  189:Core/Src/can.c ****     if(HAL_RCC_CAN1_CLK_ENABLED==0){
  490              		.loc 1 189 5 view .LVU149
  189:Core/Src/can.c ****     if(HAL_RCC_CAN1_CLK_ENABLED==0){
  491              		.loc 1 189 29 is_stmt 0 view .LVU150
- 492 003e 0A4A     		ldr	r2, .L33+8
- 493 0040 1368     		ldr	r3, [r2]
- 494 0042 013B     		subs	r3, r3, #1
- 495 0044 1360     		str	r3, [r2]
+ 492 003c 094A     		ldr	r2, .L33+8
+ 493 003e 1368     		ldr	r3, [r2]
+ 494 0040 013B     		subs	r3, r3, #1
+ 495 0042 1360     		str	r3, [r2]
  190:Core/Src/can.c ****       __HAL_RCC_CAN1_CLK_DISABLE();
  496              		.loc 1 190 5 is_stmt 1 view .LVU151
  190:Core/Src/can.c ****       __HAL_RCC_CAN1_CLK_DISABLE();
  497              		.loc 1 190 7 is_stmt 0 view .LVU152
- 498 0046 23B9     		cbnz	r3, .L29
+ 498 0044 23B9     		cbnz	r3, .L29
  191:Core/Src/can.c ****     }
  499              		.loc 1 191 7 is_stmt 1 view .LVU153
- 500 0048 084A     		ldr	r2, .L33+12
- 501 004a 136C     		ldr	r3, [r2, #64]
- 502 004c 23F00073 		bic	r3, r3, #33554432
- 503 0050 1364     		str	r3, [r2, #64]
+ 500 0046 084A     		ldr	r2, .L33+12
+ 501 0048 136C     		ldr	r3, [r2, #64]
+ 502 004a 23F00073 		bic	r3, r3, #33554432
+ 503 004e 1364     		str	r3, [r2, #64]
  504              	.L29:
  198:Core/Src/can.c **** 
  505              		.loc 1 198 5 view .LVU154
- 506 0052 4FF48251 		mov	r1, #4160
- 507 0056 0648     		ldr	r0, .L33+16
+ 506 0050 6021     		movs	r1, #96
+ 507 0052 0748     		ldr	r0, .L33+20
  508              	.LVL19:
  198:Core/Src/can.c **** 
  509              		.loc 1 198 5 is_stmt 0 view .LVU155
- 510 0058 FFF7FEFF 		bl	HAL_GPIO_DeInit
+ 510 0054 FFF7FEFF 		bl	HAL_GPIO_DeInit
  511              	.LVL20:
  512              		.loc 1 204 1 view .LVU156
- 513 005c D8E7     		b	.L25
+ 513 0058 DAE7     		b	.L25
  514              	.L34:
- 515 005e 00BF     		.align	2
+ 515 005a 00BF     		.align	2
  516              	.L33:
- 517 0060 00640040 		.word	1073767424
- 518 0064 00680040 		.word	1073768448
- 519 0068 00000000 		.word	HAL_RCC_CAN1_CLK_ENABLED
- 520 006c 00380240 		.word	1073887232
- 521 0070 00040240 		.word	1073873920
- 522              		.cfi_endproc
- 523              	.LFE137:
- 525              		.section	.bss.HAL_RCC_CAN1_CLK_ENABLED,"aw",%nobits
-ARM GAS  /tmp/ccoZDDfc.s 			page 15
+ 517 005c 00640040 		.word	1073767424
+ 518 0060 00680040 		.word	1073768448
+ 519 0064 00000000 		.word	HAL_RCC_CAN1_CLK_ENABLED
+ 520 0068 00380240 		.word	1073887232
+ 521 006c 000C0240 		.word	1073875968
+ 522 0070 00040240 		.word	1073873920
+ 523              		.cfi_endproc
+ 524              	.LFE137:
+ARM GAS  /tmp/ccyCwGoS.s 			page 15
 
 
- 526              		.align	2
- 529              	HAL_RCC_CAN1_CLK_ENABLED:
- 530 0000 00000000 		.space	4
- 531              		.global	hcan2
- 532              		.section	.bss.hcan2,"aw",%nobits
- 533              		.align	2
- 536              	hcan2:
- 537 0000 00000000 		.space	40
- 537      00000000 
- 537      00000000 
- 537      00000000 
- 537      00000000 
- 538              		.global	hcan1
- 539              		.section	.bss.hcan1,"aw",%nobits
- 540              		.align	2
- 543              	hcan1:
- 544 0000 00000000 		.space	40
- 544      00000000 
- 544      00000000 
- 544      00000000 
- 544      00000000 
- 545              		.text
- 546              	.Letext0:
- 547              		.file 2 "/usr/lib/gcc/arm-none-eabi/13.2.1/include/stdint.h"
- 548              		.file 3 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
- 549              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f4xx.h"
- 550              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
- 551              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h"
- 552              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_can.h"
- 553              		.file 8 "Core/Inc/can.h"
- 554              		.file 9 "Core/Inc/main.h"
-ARM GAS  /tmp/ccoZDDfc.s 			page 16
+ 526              		.section	.bss.HAL_RCC_CAN1_CLK_ENABLED,"aw",%nobits
+ 527              		.align	2
+ 530              	HAL_RCC_CAN1_CLK_ENABLED:
+ 531 0000 00000000 		.space	4
+ 532              		.global	hcan2
+ 533              		.section	.bss.hcan2,"aw",%nobits
+ 534              		.align	2
+ 537              	hcan2:
+ 538 0000 00000000 		.space	40
+ 538      00000000 
+ 538      00000000 
+ 538      00000000 
+ 538      00000000 
+ 539              		.global	hcan1
+ 540              		.section	.bss.hcan1,"aw",%nobits
+ 541              		.align	2
+ 544              	hcan1:
+ 545 0000 00000000 		.space	40
+ 545      00000000 
+ 545      00000000 
+ 545      00000000 
+ 545      00000000 
+ 546              		.text
+ 547              	.Letext0:
+ 548              		.file 2 "/usr/lib/gcc/arm-none-eabi/13.2.1/include/stdint.h"
+ 549              		.file 3 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
+ 550              		.file 4 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f4xx.h"
+ 551              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 552              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h"
+ 553              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_can.h"
+ 554              		.file 8 "Core/Inc/can.h"
+ 555              		.file 9 "Core/Inc/main.h"
+ARM GAS  /tmp/ccyCwGoS.s 			page 16
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 can.c
-     /tmp/ccoZDDfc.s:21     .text.MX_CAN1_Init:00000000 $t
-     /tmp/ccoZDDfc.s:27     .text.MX_CAN1_Init:00000000 MX_CAN1_Init
-     /tmp/ccoZDDfc.s:98     .text.MX_CAN1_Init:00000038 $d
-     /tmp/ccoZDDfc.s:543    .bss.hcan1:00000000 hcan1
-     /tmp/ccoZDDfc.s:104    .text.MX_CAN2_Init:00000000 $t
-     /tmp/ccoZDDfc.s:110    .text.MX_CAN2_Init:00000000 MX_CAN2_Init
-     /tmp/ccoZDDfc.s:181    .text.MX_CAN2_Init:00000038 $d
-     /tmp/ccoZDDfc.s:536    .bss.hcan2:00000000 hcan2
-     /tmp/ccoZDDfc.s:187    .text.HAL_CAN_MspInit:00000000 $t
-     /tmp/ccoZDDfc.s:193    .text.HAL_CAN_MspInit:00000000 HAL_CAN_MspInit
-     /tmp/ccoZDDfc.s:413    .text.HAL_CAN_MspInit:000000f0 $d
-     /tmp/ccoZDDfc.s:529    .bss.HAL_RCC_CAN1_CLK_ENABLED:00000000 HAL_RCC_CAN1_CLK_ENABLED
-     /tmp/ccoZDDfc.s:423    .text.HAL_CAN_MspDeInit:00000000 $t
-     /tmp/ccoZDDfc.s:429    .text.HAL_CAN_MspDeInit:00000000 HAL_CAN_MspDeInit
-     /tmp/ccoZDDfc.s:517    .text.HAL_CAN_MspDeInit:00000060 $d
-     /tmp/ccoZDDfc.s:526    .bss.HAL_RCC_CAN1_CLK_ENABLED:00000000 $d
-     /tmp/ccoZDDfc.s:533    .bss.hcan2:00000000 $d
-     /tmp/ccoZDDfc.s:540    .bss.hcan1:00000000 $d
+     /tmp/ccyCwGoS.s:21     .text.MX_CAN1_Init:00000000 $t
+     /tmp/ccyCwGoS.s:27     .text.MX_CAN1_Init:00000000 MX_CAN1_Init
+     /tmp/ccyCwGoS.s:98     .text.MX_CAN1_Init:00000038 $d
+     /tmp/ccyCwGoS.s:544    .bss.hcan1:00000000 hcan1
+     /tmp/ccyCwGoS.s:104    .text.MX_CAN2_Init:00000000 $t
+     /tmp/ccyCwGoS.s:110    .text.MX_CAN2_Init:00000000 MX_CAN2_Init
+     /tmp/ccyCwGoS.s:181    .text.MX_CAN2_Init:00000038 $d
+     /tmp/ccyCwGoS.s:537    .bss.hcan2:00000000 hcan2
+     /tmp/ccyCwGoS.s:187    .text.HAL_CAN_MspInit:00000000 $t
+     /tmp/ccyCwGoS.s:193    .text.HAL_CAN_MspInit:00000000 HAL_CAN_MspInit
+     /tmp/ccyCwGoS.s:412    .text.HAL_CAN_MspInit:000000ec $d
+     /tmp/ccyCwGoS.s:530    .bss.HAL_RCC_CAN1_CLK_ENABLED:00000000 HAL_RCC_CAN1_CLK_ENABLED
+     /tmp/ccyCwGoS.s:423    .text.HAL_CAN_MspDeInit:00000000 $t
+     /tmp/ccyCwGoS.s:429    .text.HAL_CAN_MspDeInit:00000000 HAL_CAN_MspDeInit
+     /tmp/ccyCwGoS.s:517    .text.HAL_CAN_MspDeInit:0000005c $d
+     /tmp/ccyCwGoS.s:527    .bss.HAL_RCC_CAN1_CLK_ENABLED:00000000 $d
+     /tmp/ccyCwGoS.s:534    .bss.hcan2:00000000 $d
+     /tmp/ccyCwGoS.s:541    .bss.hcan1:00000000 $d
 
 UNDEFINED SYMBOLS
 HAL_CAN_Init

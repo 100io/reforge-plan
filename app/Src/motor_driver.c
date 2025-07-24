@@ -63,6 +63,9 @@ void rm3508_speed_cmd(float velocity_1, float velocity_2, float velocity_3, floa
 
 //
 void rm6020_position_cmd(float angle1)
+{
+    
+}
 
 //=====================================================================================================
 

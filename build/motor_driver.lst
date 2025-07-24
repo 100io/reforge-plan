@@ -1,0 +1,448 @@
+ARM GAS  /tmp/cc79aNFm.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"motor_driver.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "app/Src/motor_driver.c"
+  20              		.section	.text.motor_init,"ax",%progbits
+  21              		.align	1
+  22              		.global	motor_init
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	motor_init:
+  28              	.LFB134:
+   1:app/Src/motor_driver.c **** /*------------------------------------------------------
+   2:app/Src/motor_driver.c ****                 app层的电机库驱动函数
+   3:app/Src/motor_driver.c **** @brief functions:
+   4:app/Src/motor_driver.c **** .
+   5:app/Src/motor_driver.c **** .
+   6:app/Src/motor_driver.c **** .
+   7:app/Src/motor_driver.c **** .
+   8:app/Src/motor_driver.c **** @attention:
+   9:app/Src/motor_driver.c **** 
+  10:app/Src/motor_driver.c **** @auther:LWH Cherno
+  11:app/Src/motor_driver.c **** --------------------------------------------------------*/
+  12:app/Src/motor_driver.c **** #include <main.h>
+  13:app/Src/motor_driver.c **** #include "motor_driver.h"
+  14:app/Src/motor_driver.c **** 
+  15:app/Src/motor_driver.c **** //=================================================================================================
+  16:app/Src/motor_driver.c **** static motor_data_t motor_data;
+  17:app/Src/motor_driver.c **** //pid buf
+  18:app/Src/motor_driver.c **** static const float rm3508_speed_pid_buf[3] = {RM3508_SPEED_PID_KP, RM3508_SPEED_PID_KI, RM3508_SPEE
+  19:app/Src/motor_driver.c **** 
+  20:app/Src/motor_driver.c **** //
+  21:app/Src/motor_driver.c **** static const float rm6020_position_pid_buf[3] = {RM6020_POSITION_PID_KP, RM6020_POSITION_PID_KI, RM
+  22:app/Src/motor_driver.c **** 
+  23:app/Src/motor_driver.c **** //
+  24:app/Src/motor_driver.c **** static const float rm2006_position_pid_buf[3]={
+  25:app/Src/motor_driver.c **** RM2006_POSITION_PID_KP,RM2006_POSITION_PID_KI,RM2006_POSITION_PID_KD}; 
+  26:app/Src/motor_driver.c **** 
+  27:app/Src/motor_driver.c **** /*-----------------base init functions
+  28:app/Src/motor_driver.c **** --------------------------------------------------------
+  29:app/Src/motor_driver.c **** @brief:
+  30:app/Src/motor_driver.c **** */
+ARM GAS  /tmp/cc79aNFm.s 			page 2
+
+
+  31:app/Src/motor_driver.c **** // get motor measure and pid init
+  32:app/Src/motor_driver.c **** void motor_init(void)
+  33:app/Src/motor_driver.c **** {
+  29              		.loc 1 33 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33 0000 38B5     		push	{r3, r4, r5, lr}
+  34              	.LCFI0:
+  35              		.cfi_def_cfa_offset 16
+  36              		.cfi_offset 3, -16
+  37              		.cfi_offset 4, -12
+  38              		.cfi_offset 5, -8
+  39              		.cfi_offset 14, -4
+  40 0002 2DED028B 		vpush.64	{d8}
+  41              	.LCFI1:
+  42              		.cfi_def_cfa_offset 24
+  43              		.cfi_offset 80, -24
+  44              		.cfi_offset 81, -20
+  34:app/Src/motor_driver.c ****     for (motor_index_e index = RM3508_1; index < RM3508_4; index++)
+  45              		.loc 1 34 5 view .LVU1
+  46              	.LBB2:
+  47              		.loc 1 34 10 view .LVU2
+  48              	.LVL0:
+  49              		.loc 1 34 24 is_stmt 0 view .LVU3
+  50 0006 0024     		movs	r4, #0
+  51              		.loc 1 34 5 view .LVU4
+  52 0008 15E0     		b	.L2
+  53              	.LVL1:
+  54              	.L3:
+  35:app/Src/motor_driver.c ****     {
+  36:app/Src/motor_driver.c ****         motor_data.RM3508_measure[index] = p_get_chassis_motor_point(index);
+  55              		.loc 1 36 9 is_stmt 1 view .LVU5
+  56              		.loc 1 36 44 is_stmt 0 view .LVU6
+  57 000a 2046     		mov	r0, r4
+  58 000c FFF7FEFF 		bl	p_get_chassis_motor_point
+  59              	.LVL2:
+  60              		.loc 1 36 42 discriminator 1 view .LVU7
+  61 0010 224B     		ldr	r3, .L5
+  62 0012 43F82400 		str	r0, [r3, r4, lsl #2]
+  37:app/Src/motor_driver.c ****         PID_init(&motor_data.rm3508_speed_pid[index], PID_POSITION, rm3508_speed_pid_buf, RM3508_MA
+  63              		.loc 1 37 9 is_stmt 1 view .LVU8
+  64 0016 04EBC400 		add	r0, r4, r4, lsl #3
+  65 001a C000     		lsls	r0, r0, #3
+  66 001c 1830     		adds	r0, r0, #24
+  67 001e 1844     		add	r0, r0, r3
+  68 0020 DFED1F0A 		vldr.32	s1, .L5+4
+  69 0024 9FED1F0A 		vldr.32	s0, .L5+8
+  70 0028 1F4A     		ldr	r2, .L5+12
+  71 002a 0021     		movs	r1, #0
+  72 002c 0430     		adds	r0, r0, #4
+  73 002e FFF7FEFF 		bl	PID_init
+  74              	.LVL3:
+  34:app/Src/motor_driver.c ****     for (motor_index_e index = RM3508_1; index < RM3508_4; index++)
+  75              		.loc 1 34 65 discriminator 3 view .LVU9
+  76 0032 0134     		adds	r4, r4, #1
+  77              	.LVL4:
+ARM GAS  /tmp/cc79aNFm.s 			page 3
+
+
+  34:app/Src/motor_driver.c ****     for (motor_index_e index = RM3508_1; index < RM3508_4; index++)
+  78              		.loc 1 34 65 is_stmt 0 discriminator 3 view .LVU10
+  79 0034 E4B2     		uxtb	r4, r4
+  80              	.LVL5:
+  81              	.L2:
+  34:app/Src/motor_driver.c ****     for (motor_index_e index = RM3508_1; index < RM3508_4; index++)
+  82              		.loc 1 34 48 is_stmt 1 discriminator 1 view .LVU11
+  83 0036 022C     		cmp	r4, #2
+  84 0038 E7D9     		bls	.L3
+  85              	.LBE2:
+  38:app/Src/motor_driver.c ****     }
+  39:app/Src/motor_driver.c **** 
+  40:app/Src/motor_driver.c ****     motor_data.RM6020_measure[RM6020_pitch] = p_get_pitch_motor_point();
+  86              		.loc 1 40 5 view .LVU12
+  87              		.loc 1 40 47 is_stmt 0 view .LVU13
+  88 003a FFF7FEFF 		bl	p_get_pitch_motor_point
+  89              	.LVL6:
+  90              		.loc 1 40 45 discriminator 1 view .LVU14
+  91 003e 174C     		ldr	r4, .L5
+  92              	.LVL7:
+  93              		.loc 1 40 45 discriminator 1 view .LVU15
+  94 0040 6062     		str	r0, [r4, #36]
+  41:app/Src/motor_driver.c ****     PID_init(&motor_data.rm6020_positon_pid[RM6020_pitch], PID_POSITION, rm6020_position_pid_buf, R
+  95              		.loc 1 41 5 is_stmt 1 view .LVU16
+  96 0042 9FED1A8A 		vldr.32	s16, .L5+16
+  97 0046 DFED1A8A 		vldr.32	s17, .L5+20
+  98 004a 1A4D     		ldr	r5, .L5+24
+  99 004c F0EE480A 		vmov.f32	s1, s16
+ 100 0050 B0EE680A 		vmov.f32	s0, s17
+ 101 0054 2A46     		mov	r2, r5
+ 102 0056 0021     		movs	r1, #0
+ 103 0058 04F52970 		add	r0, r4, #676
+ 104 005c FFF7FEFF 		bl	PID_init
+ 105              	.LVL8:
+  42:app/Src/motor_driver.c **** 
+  43:app/Src/motor_driver.c ****     motor_data.RM6020_measure[RM6020_yaw] = p_get_yaw_motor_point();
+ 106              		.loc 1 43 5 view .LVU17
+ 107              		.loc 1 43 45 is_stmt 0 view .LVU18
+ 108 0060 FFF7FEFF 		bl	p_get_yaw_motor_point
+ 109              	.LVL9:
+ 110              		.loc 1 43 43 discriminator 1 view .LVU19
+ 111 0064 A062     		str	r0, [r4, #40]
+  44:app/Src/motor_driver.c ****     PID_init(&motor_data.rm6020_positon_pid[RM6020_yaw], PID_POSITION, rm6020_position_pid_buf, RM6
+ 112              		.loc 1 44 5 is_stmt 1 view .LVU20
+ 113 0066 F0EE480A 		vmov.f32	s1, s16
+ 114 006a B0EE680A 		vmov.f32	s0, s17
+ 115 006e 2A46     		mov	r2, r5
+ 116 0070 0021     		movs	r1, #0
+ 117 0072 04F53B70 		add	r0, r4, #748
+ 118 0076 FFF7FEFF 		bl	PID_init
+ 119              	.LVL10:
+  45:app/Src/motor_driver.c **** 
+  46:app/Src/motor_driver.c ****     motor_data.RM2006_measure[RM2006_trigger] = p_get_trigger_motor_point();
+ 120              		.loc 1 46 5 view .LVU21
+ 121              		.loc 1 46 49 is_stmt 0 view .LVU22
+ 122 007a FFF7FEFF 		bl	p_get_trigger_motor_point
+ 123              	.LVL11:
+ARM GAS  /tmp/cc79aNFm.s 			page 4
+
+
+ 124              		.loc 1 46 47 discriminator 1 view .LVU23
+ 125 007e 6063     		str	r0, [r4, #52]
+  47:app/Src/motor_driver.c ****     PID_init(&motor_data.rm2006_positon_pid[RM2006_trigger], PID_POSITION, rm2006_position_pid_buf,
+ 126              		.loc 1 47 5 is_stmt 1 view .LVU24
+ 127 0080 DFED0D0A 		vldr.32	s1, .L5+28
+ 128 0084 B0EE480A 		vmov.f32	s0, s16
+ 129 0088 0C4A     		ldr	r2, .L5+32
+ 130 008a 0021     		movs	r1, #0
+ 131 008c 04F57170 		add	r0, r4, #964
+ 132 0090 FFF7FEFF 		bl	PID_init
+ 133              	.LVL12:
+  48:app/Src/motor_driver.c **** }
+ 134              		.loc 1 48 1 is_stmt 0 view .LVU25
+ 135 0094 BDEC028B 		vldm	sp!, {d8}
+ 136              	.LCFI2:
+ 137              		.cfi_restore 80
+ 138              		.cfi_restore 81
+ 139              		.cfi_def_cfa_offset 16
+ 140 0098 38BD     		pop	{r3, r4, r5, pc}
+ 141              	.L6:
+ 142 009a 00BF     		.align	2
+ 143              	.L5:
+ 144 009c 00000000 		.word	motor_data
+ 145 00a0 0000FA44 		.word	1157234688
+ 146 00a4 00007A46 		.word	1182400512
+ 147 00a8 00000000 		.word	rm3508_speed_pid_buf
+ 148 00ac 00401C46 		.word	1176256512
+ 149 00b0 0060EA46 		.word	1189765120
+ 150 00b4 00000000 		.word	rm6020_position_pid_buf
+ 151 00b8 00C0DA45 		.word	1171963904
+ 152 00bc 00000000 		.word	rm2006_position_pid_buf
+ 153              		.cfi_endproc
+ 154              	.LFE134:
+ 156              		.section	.text.rm3508_speed_cmd,"ax",%progbits
+ 157              		.align	1
+ 158              		.global	rm3508_speed_cmd
+ 159              		.syntax unified
+ 160              		.thumb
+ 161              		.thumb_func
+ 163              	rm3508_speed_cmd:
+ 164              	.LVL13:
+ 165              	.LFB135:
+  49:app/Src/motor_driver.c **** /*-----------------app functions
+  50:app/Src/motor_driver.c **** --------------------------------------------------------
+  51:app/Src/motor_driver.c **** @brief:
+  52:app/Src/motor_driver.c **** */
+  53:app/Src/motor_driver.c **** // The 3508 motor calculates the pid to the speed
+  54:app/Src/motor_driver.c **** void rm3508_speed_cmd(float velocity_1, float velocity_2, float velocity_3, float velocity_4)
+  55:app/Src/motor_driver.c **** {
+ 166              		.loc 1 55 1 is_stmt 1 view -0
+ 167              		.cfi_startproc
+ 168              		@ args = 0, pretend = 0, frame = 0
+ 169              		@ frame_needed = 0, uses_anonymous_args = 0
+ 170              		.loc 1 55 1 is_stmt 0 view .LVU27
+ 171 0000 10B5     		push	{r4, lr}
+ 172              	.LCFI3:
+ 173              		.cfi_def_cfa_offset 8
+ARM GAS  /tmp/cc79aNFm.s 			page 5
+
+
+ 174              		.cfi_offset 4, -8
+ 175              		.cfi_offset 14, -4
+ 176 0002 2DED048B 		vpush.64	{d8, d9}
+ 177              	.LCFI4:
+ 178              		.cfi_def_cfa_offset 24
+ 179              		.cfi_offset 80, -24
+ 180              		.cfi_offset 81, -20
+ 181              		.cfi_offset 82, -16
+ 182              		.cfi_offset 83, -12
+ 183 0006 B0EE609A 		vmov.f32	s18, s1
+ 184 000a F0EE418A 		vmov.f32	s17, s2
+ 185 000e B0EE618A 		vmov.f32	s16, s3
+  56:app/Src/motor_driver.c ****     PID_calc(&motor_data.rm3508_speed_pid[RM3508_1], motor_data.RM3508_measure[RM3508_1]->speed_rpm
+ 186              		.loc 1 56 5 is_stmt 1 view .LVU28
+ 187              		.loc 1 56 79 is_stmt 0 view .LVU29
+ 188 0012 2B4C     		ldr	r4, .L9
+ 189 0014 2046     		mov	r0, r4
+ 190 0016 50F81C3B 		ldr	r3, [r0], #28
+ 191              		.loc 1 56 89 view .LVU30
+ 192 001a B3F90230 		ldrsh	r3, [r3, #2]
+ 193              		.loc 1 56 5 view .LVU31
+ 194 001e F0EE400A 		vmov.f32	s1, s0
+ 195              	.LVL14:
+ 196              		.loc 1 56 5 view .LVU32
+ 197 0022 07EE903A 		vmov	s15, r3	@ int
+ 198 0026 B8EEE70A 		vcvt.f32.s32	s0, s15
+ 199              	.LVL15:
+ 200              		.loc 1 56 5 view .LVU33
+ 201 002a FFF7FEFF 		bl	PID_calc
+ 202              	.LVL16:
+  57:app/Src/motor_driver.c ****     PID_calc(&motor_data.rm3508_speed_pid[RM3508_2], motor_data.RM3508_measure[RM3508_2]->speed_rpm
+ 203              		.loc 1 57 5 is_stmt 1 view .LVU34
+ 204              		.loc 1 57 79 is_stmt 0 view .LVU35
+ 205 002e 6368     		ldr	r3, [r4, #4]
+ 206              		.loc 1 57 89 view .LVU36
+ 207 0030 B3F90230 		ldrsh	r3, [r3, #2]
+ 208 0034 00EE103A 		vmov	s0, r3	@ int
+ 209              		.loc 1 57 5 view .LVU37
+ 210 0038 F0EE490A 		vmov.f32	s1, s18
+ 211 003c B8EEC00A 		vcvt.f32.s32	s0, s0
+ 212 0040 04F16400 		add	r0, r4, #100
+ 213 0044 FFF7FEFF 		bl	PID_calc
+ 214              	.LVL17:
+  58:app/Src/motor_driver.c ****     PID_calc(&motor_data.rm3508_speed_pid[RM3508_3], motor_data.RM3508_measure[RM3508_3]->speed_rpm
+ 215              		.loc 1 58 5 is_stmt 1 view .LVU38
+ 216              		.loc 1 58 79 is_stmt 0 view .LVU39
+ 217 0048 A368     		ldr	r3, [r4, #8]
+ 218              		.loc 1 58 89 view .LVU40
+ 219 004a B3F90230 		ldrsh	r3, [r3, #2]
+ 220 004e 00EE103A 		vmov	s0, r3	@ int
+ 221              		.loc 1 58 5 view .LVU41
+ 222 0052 F0EE680A 		vmov.f32	s1, s17
+ 223 0056 B8EEC00A 		vcvt.f32.s32	s0, s0
+ 224 005a 04F1AC00 		add	r0, r4, #172
+ 225 005e FFF7FEFF 		bl	PID_calc
+ 226              	.LVL18:
+  59:app/Src/motor_driver.c ****     PID_calc(&motor_data.rm3508_speed_pid[RM3508_4], motor_data.RM3508_measure[RM3508_4]->speed_rpm
+ARM GAS  /tmp/cc79aNFm.s 			page 6
+
+
+ 227              		.loc 1 59 5 is_stmt 1 view .LVU42
+ 228              		.loc 1 59 79 is_stmt 0 view .LVU43
+ 229 0062 E368     		ldr	r3, [r4, #12]
+ 230              		.loc 1 59 89 view .LVU44
+ 231 0064 B3F90230 		ldrsh	r3, [r3, #2]
+ 232 0068 00EE103A 		vmov	s0, r3	@ int
+ 233              		.loc 1 59 5 view .LVU45
+ 234 006c F0EE480A 		vmov.f32	s1, s16
+ 235 0070 B8EEC00A 		vcvt.f32.s32	s0, s0
+ 236 0074 04F1F400 		add	r0, r4, #244
+ 237 0078 FFF7FEFF 		bl	PID_calc
+ 238              	.LVL19:
+  60:app/Src/motor_driver.c **** 
+  61:app/Src/motor_driver.c ****     CAN_cmd_chassis(motor_data.rm3508_speed_pid[RM3508_1].out, motor_data.rm3508_speed_pid[RM3508_2
+ 239              		.loc 1 61 5 is_stmt 1 view .LVU46
+ 240              		.loc 1 61 58 is_stmt 0 view .LVU47
+ 241 007c D4ED0F7A 		vldr.32	s15, [r4, #60]
+ 242              		.loc 1 61 101 view .LVU48
+ 243 0080 94ED217A 		vldr.32	s14, [r4, #132]
+ 244              		.loc 1 61 144 view .LVU49
+ 245 0084 D4ED336A 		vldr.32	s13, [r4, #204]
+ 246              		.loc 1 61 187 view .LVU50
+ 247 0088 94ED456A 		vldr.32	s12, [r4, #276]
+ 248              		.loc 1 61 5 view .LVU51
+ 249 008c BDEEC66A 		vcvt.s32.f32	s12, s12
+ 250 0090 FDEEE66A 		vcvt.s32.f32	s13, s13
+ 251 0094 BDEEC77A 		vcvt.s32.f32	s14, s14
+ 252 0098 FDEEE77A 		vcvt.s32.f32	s15, s15
+ 253 009c 16EE103A 		vmov	r3, s12	@ int
+ 254 00a0 1BB2     		sxth	r3, r3
+ 255 00a2 16EE902A 		vmov	r2, s13	@ int
+ 256 00a6 12B2     		sxth	r2, r2
+ 257 00a8 17EE101A 		vmov	r1, s14	@ int
+ 258 00ac 09B2     		sxth	r1, r1
+ 259 00ae 17EE900A 		vmov	r0, s15	@ int
+ 260 00b2 00B2     		sxth	r0, r0
+ 261 00b4 FFF7FEFF 		bl	CAN_cmd_chassis
+ 262              	.LVL20:
+  62:app/Src/motor_driver.c **** }
+ 263              		.loc 1 62 1 view .LVU52
+ 264 00b8 BDEC048B 		vldm	sp!, {d8-d9}
+ 265              	.LCFI5:
+ 266              		.cfi_restore 82
+ 267              		.cfi_restore 83
+ 268              		.cfi_restore 80
+ 269              		.cfi_restore 81
+ 270              		.cfi_def_cfa_offset 8
+ 271              	.LVL21:
+ 272              		.loc 1 62 1 view .LVU53
+ 273 00bc 10BD     		pop	{r4, pc}
+ 274              	.L10:
+ 275 00be 00BF     		.align	2
+ 276              	.L9:
+ 277 00c0 00000000 		.word	motor_data
+ 278              		.cfi_endproc
+ 279              	.LFE135:
+ 281              		.section	.text.rm6020_position_cmd,"ax",%progbits
+ARM GAS  /tmp/cc79aNFm.s 			page 7
+
+
+ 282              		.align	1
+ 283              		.global	rm6020_position_cmd
+ 284              		.syntax unified
+ 285              		.thumb
+ 286              		.thumb_func
+ 288              	rm6020_position_cmd:
+ 289              	.LVL22:
+ 290              	.LFB136:
+  63:app/Src/motor_driver.c **** 
+  64:app/Src/motor_driver.c **** //
+  65:app/Src/motor_driver.c **** void rm6020_position_cmd(float angle1)
+  66:app/Src/motor_driver.c **** {
+ 291              		.loc 1 66 1 is_stmt 1 view -0
+ 292              		.cfi_startproc
+ 293              		@ args = 0, pretend = 0, frame = 0
+ 294              		@ frame_needed = 0, uses_anonymous_args = 0
+ 295              		@ link register save eliminated.
+  67:app/Src/motor_driver.c ****     
+  68:app/Src/motor_driver.c **** }
+ 296              		.loc 1 68 1 view .LVU55
+ 297 0000 7047     		bx	lr
+ 298              		.cfi_endproc
+ 299              	.LFE136:
+ 301              		.section	.rodata.rm2006_position_pid_buf,"a"
+ 302              		.align	2
+ 305              	rm2006_position_pid_buf:
+ 306 0000 00000000 		.space	12
+ 306      00000000 
+ 306      00000000 
+ 307              		.section	.rodata.rm6020_position_pid_buf,"a"
+ 308              		.align	2
+ 311              	rm6020_position_pid_buf:
+ 312 0000 00A02745 		.word	1160224768
+ 313 0004 00000000 		.word	0
+ 314 0008 00000000 		.word	0
+ 315              		.section	.rodata.rm3508_speed_pid_buf,"a"
+ 316              		.align	2
+ 319              	rm3508_speed_pid_buf:
+ 320 0000 00606A46 		.word	1181376512
+ 321 0004 00002041 		.word	1092616192
+ 322 0008 00000000 		.word	0
+ 323              		.section	.bss.motor_data,"aw",%nobits
+ 324              		.align	2
+ 327              	motor_data:
+ 328 0000 00000000 		.space	532
+ 328      00000000 
+ 328      00000000 
+ 328      00000000 
+ 328      00000000 
+ 329              		.text
+ 330              	.Letext0:
+ 331              		.file 2 "/usr/lib/gcc/arm-none-eabi/13.2.1/include/stdint.h"
+ 332              		.file 3 "app/Inc/can_receive.h"
+ 333              		.file 4 "components/controller/pid.h"
+ 334              		.file 5 "app/Inc/motor_driver.h"
+ARM GAS  /tmp/cc79aNFm.s 			page 8
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 motor_driver.c
+     /tmp/cc79aNFm.s:21     .text.motor_init:00000000 $t
+     /tmp/cc79aNFm.s:27     .text.motor_init:00000000 motor_init
+     /tmp/cc79aNFm.s:144    .text.motor_init:0000009c $d
+     /tmp/cc79aNFm.s:327    .bss.motor_data:00000000 motor_data
+     /tmp/cc79aNFm.s:319    .rodata.rm3508_speed_pid_buf:00000000 rm3508_speed_pid_buf
+     /tmp/cc79aNFm.s:311    .rodata.rm6020_position_pid_buf:00000000 rm6020_position_pid_buf
+     /tmp/cc79aNFm.s:305    .rodata.rm2006_position_pid_buf:00000000 rm2006_position_pid_buf
+     /tmp/cc79aNFm.s:157    .text.rm3508_speed_cmd:00000000 $t
+     /tmp/cc79aNFm.s:163    .text.rm3508_speed_cmd:00000000 rm3508_speed_cmd
+     /tmp/cc79aNFm.s:277    .text.rm3508_speed_cmd:000000c0 $d
+     /tmp/cc79aNFm.s:282    .text.rm6020_position_cmd:00000000 $t
+     /tmp/cc79aNFm.s:288    .text.rm6020_position_cmd:00000000 rm6020_position_cmd
+     /tmp/cc79aNFm.s:302    .rodata.rm2006_position_pid_buf:00000000 $d
+     /tmp/cc79aNFm.s:308    .rodata.rm6020_position_pid_buf:00000000 $d
+     /tmp/cc79aNFm.s:316    .rodata.rm3508_speed_pid_buf:00000000 $d
+     /tmp/cc79aNFm.s:324    .bss.motor_data:00000000 $d
+
+UNDEFINED SYMBOLS
+p_get_chassis_motor_point
+PID_init
+p_get_pitch_motor_point
+p_get_yaw_motor_point
+p_get_trigger_motor_point
+PID_calc
+CAN_cmd_chassis

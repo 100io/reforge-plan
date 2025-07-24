@@ -1,0 +1,1241 @@
+ARM GAS  /tmp/ccZrEEaW.s 			page 1
+
+
+   1              		.cpu cortex-m4
+   2              		.arch armv7e-m
+   3              		.fpu fpv4-sp-d16
+   4              		.eabi_attribute 27, 1
+   5              		.eabi_attribute 28, 1
+   6              		.eabi_attribute 20, 1
+   7              		.eabi_attribute 21, 1
+   8              		.eabi_attribute 23, 3
+   9              		.eabi_attribute 24, 1
+  10              		.eabi_attribute 25, 1
+  11              		.eabi_attribute 26, 1
+  12              		.eabi_attribute 30, 1
+  13              		.eabi_attribute 34, 1
+  14              		.eabi_attribute 18, 4
+  15              		.file	"usart.c"
+  16              		.text
+  17              	.Ltext0:
+  18              		.cfi_sections	.debug_frame
+  19              		.file 1 "Core/Src/usart.c"
+  20              		.section	.text.MX_USART1_UART_Init,"ax",%progbits
+  21              		.align	1
+  22              		.global	MX_USART1_UART_Init
+  23              		.syntax unified
+  24              		.thumb
+  25              		.thumb_func
+  27              	MX_USART1_UART_Init:
+  28              	.LFB134:
+   1:Core/Src/usart.c **** /* USER CODE BEGIN Header */
+   2:Core/Src/usart.c **** /**
+   3:Core/Src/usart.c ****   ******************************************************************************
+   4:Core/Src/usart.c ****   * @file    usart.c
+   5:Core/Src/usart.c ****   * @brief   This file provides code for the configuration
+   6:Core/Src/usart.c ****   *          of the USART instances.
+   7:Core/Src/usart.c ****   ******************************************************************************
+   8:Core/Src/usart.c ****   * @attention
+   9:Core/Src/usart.c ****   *
+  10:Core/Src/usart.c ****   * Copyright (c) 2025 STMicroelectronics.
+  11:Core/Src/usart.c ****   * All rights reserved.
+  12:Core/Src/usart.c ****   *
+  13:Core/Src/usart.c ****   * This software is licensed under terms that can be found in the LICENSE file
+  14:Core/Src/usart.c ****   * in the root directory of this software component.
+  15:Core/Src/usart.c ****   * If no LICENSE file comes with this software, it is provided AS-IS.
+  16:Core/Src/usart.c ****   *
+  17:Core/Src/usart.c ****   ******************************************************************************
+  18:Core/Src/usart.c ****   */
+  19:Core/Src/usart.c **** /* USER CODE END Header */
+  20:Core/Src/usart.c **** /* Includes ------------------------------------------------------------------*/
+  21:Core/Src/usart.c **** #include "usart.h"
+  22:Core/Src/usart.c **** 
+  23:Core/Src/usart.c **** /* USER CODE BEGIN 0 */
+  24:Core/Src/usart.c **** 
+  25:Core/Src/usart.c **** /* USER CODE END 0 */
+  26:Core/Src/usart.c **** 
+  27:Core/Src/usart.c **** UART_HandleTypeDef huart1;
+  28:Core/Src/usart.c **** UART_HandleTypeDef huart6;
+  29:Core/Src/usart.c **** DMA_HandleTypeDef hdma_usart1_rx;
+  30:Core/Src/usart.c **** DMA_HandleTypeDef hdma_usart1_tx;
+ARM GAS  /tmp/ccZrEEaW.s 			page 2
+
+
+  31:Core/Src/usart.c **** DMA_HandleTypeDef hdma_usart6_tx;
+  32:Core/Src/usart.c **** 
+  33:Core/Src/usart.c **** /* USART1 init function */
+  34:Core/Src/usart.c **** 
+  35:Core/Src/usart.c **** void MX_USART1_UART_Init(void)
+  36:Core/Src/usart.c **** {
+  29              		.loc 1 36 1 view -0
+  30              		.cfi_startproc
+  31              		@ args = 0, pretend = 0, frame = 0
+  32              		@ frame_needed = 0, uses_anonymous_args = 0
+  33 0000 08B5     		push	{r3, lr}
+  34              	.LCFI0:
+  35              		.cfi_def_cfa_offset 8
+  36              		.cfi_offset 3, -8
+  37              		.cfi_offset 14, -4
+  37:Core/Src/usart.c **** 
+  38:Core/Src/usart.c ****   /* USER CODE BEGIN USART1_Init 0 */
+  39:Core/Src/usart.c **** 
+  40:Core/Src/usart.c ****   /* USER CODE END USART1_Init 0 */
+  41:Core/Src/usart.c **** 
+  42:Core/Src/usart.c ****   /* USER CODE BEGIN USART1_Init 1 */
+  43:Core/Src/usart.c **** 
+  44:Core/Src/usart.c ****   /* USER CODE END USART1_Init 1 */
+  45:Core/Src/usart.c ****   huart1.Instance = USART1;
+  38              		.loc 1 45 3 view .LVU1
+  39              		.loc 1 45 19 is_stmt 0 view .LVU2
+  40 0002 0A48     		ldr	r0, .L5
+  41 0004 0A4B     		ldr	r3, .L5+4
+  42 0006 0360     		str	r3, [r0]
+  46:Core/Src/usart.c ****   huart1.Init.BaudRate = 115200;
+  43              		.loc 1 46 3 is_stmt 1 view .LVU3
+  44              		.loc 1 46 24 is_stmt 0 view .LVU4
+  45 0008 4FF4E133 		mov	r3, #115200
+  46 000c 4360     		str	r3, [r0, #4]
+  47:Core/Src/usart.c ****   huart1.Init.WordLength = UART_WORDLENGTH_8B;
+  47              		.loc 1 47 3 is_stmt 1 view .LVU5
+  48              		.loc 1 47 26 is_stmt 0 view .LVU6
+  49 000e 0023     		movs	r3, #0
+  50 0010 8360     		str	r3, [r0, #8]
+  48:Core/Src/usart.c ****   huart1.Init.StopBits = UART_STOPBITS_1;
+  51              		.loc 1 48 3 is_stmt 1 view .LVU7
+  52              		.loc 1 48 24 is_stmt 0 view .LVU8
+  53 0012 C360     		str	r3, [r0, #12]
+  49:Core/Src/usart.c ****   huart1.Init.Parity = UART_PARITY_NONE;
+  54              		.loc 1 49 3 is_stmt 1 view .LVU9
+  55              		.loc 1 49 22 is_stmt 0 view .LVU10
+  56 0014 0361     		str	r3, [r0, #16]
+  50:Core/Src/usart.c ****   huart1.Init.Mode = UART_MODE_TX_RX;
+  57              		.loc 1 50 3 is_stmt 1 view .LVU11
+  58              		.loc 1 50 20 is_stmt 0 view .LVU12
+  59 0016 0C22     		movs	r2, #12
+  60 0018 4261     		str	r2, [r0, #20]
+  51:Core/Src/usart.c ****   huart1.Init.HwFlowCtl = UART_HWCONTROL_NONE;
+  61              		.loc 1 51 3 is_stmt 1 view .LVU13
+  62              		.loc 1 51 25 is_stmt 0 view .LVU14
+  63 001a 8361     		str	r3, [r0, #24]
+  52:Core/Src/usart.c ****   huart1.Init.OverSampling = UART_OVERSAMPLING_16;
+ARM GAS  /tmp/ccZrEEaW.s 			page 3
+
+
+  64              		.loc 1 52 3 is_stmt 1 view .LVU15
+  65              		.loc 1 52 28 is_stmt 0 view .LVU16
+  66 001c C361     		str	r3, [r0, #28]
+  53:Core/Src/usart.c ****   if (HAL_UART_Init(&huart1) != HAL_OK)
+  67              		.loc 1 53 3 is_stmt 1 view .LVU17
+  68              		.loc 1 53 7 is_stmt 0 view .LVU18
+  69 001e FFF7FEFF 		bl	HAL_UART_Init
+  70              	.LVL0:
+  71              		.loc 1 53 6 discriminator 1 view .LVU19
+  72 0022 00B9     		cbnz	r0, .L4
+  73              	.L1:
+  54:Core/Src/usart.c ****   {
+  55:Core/Src/usart.c ****     Error_Handler();
+  56:Core/Src/usart.c ****   }
+  57:Core/Src/usart.c ****   /* USER CODE BEGIN USART1_Init 2 */
+  58:Core/Src/usart.c **** 
+  59:Core/Src/usart.c ****   /* USER CODE END USART1_Init 2 */
+  60:Core/Src/usart.c **** 
+  61:Core/Src/usart.c **** }
+  74              		.loc 1 61 1 view .LVU20
+  75 0024 08BD     		pop	{r3, pc}
+  76              	.L4:
+  55:Core/Src/usart.c ****   }
+  77              		.loc 1 55 5 is_stmt 1 view .LVU21
+  78 0026 FFF7FEFF 		bl	Error_Handler
+  79              	.LVL1:
+  80              		.loc 1 61 1 is_stmt 0 view .LVU22
+  81 002a FBE7     		b	.L1
+  82              	.L6:
+  83              		.align	2
+  84              	.L5:
+  85 002c 00000000 		.word	huart1
+  86 0030 00100140 		.word	1073811456
+  87              		.cfi_endproc
+  88              	.LFE134:
+  90              		.section	.text.MX_USART6_UART_Init,"ax",%progbits
+  91              		.align	1
+  92              		.global	MX_USART6_UART_Init
+  93              		.syntax unified
+  94              		.thumb
+  95              		.thumb_func
+  97              	MX_USART6_UART_Init:
+  98              	.LFB135:
+  62:Core/Src/usart.c **** /* USART6 init function */
+  63:Core/Src/usart.c **** 
+  64:Core/Src/usart.c **** void MX_USART6_UART_Init(void)
+  65:Core/Src/usart.c **** {
+  99              		.loc 1 65 1 is_stmt 1 view -0
+ 100              		.cfi_startproc
+ 101              		@ args = 0, pretend = 0, frame = 0
+ 102              		@ frame_needed = 0, uses_anonymous_args = 0
+ 103 0000 08B5     		push	{r3, lr}
+ 104              	.LCFI1:
+ 105              		.cfi_def_cfa_offset 8
+ 106              		.cfi_offset 3, -8
+ 107              		.cfi_offset 14, -4
+  66:Core/Src/usart.c **** 
+ARM GAS  /tmp/ccZrEEaW.s 			page 4
+
+
+  67:Core/Src/usart.c ****   /* USER CODE BEGIN USART6_Init 0 */
+  68:Core/Src/usart.c **** 
+  69:Core/Src/usart.c ****   /* USER CODE END USART6_Init 0 */
+  70:Core/Src/usart.c **** 
+  71:Core/Src/usart.c ****   /* USER CODE BEGIN USART6_Init 1 */
+  72:Core/Src/usart.c **** 
+  73:Core/Src/usart.c ****   /* USER CODE END USART6_Init 1 */
+  74:Core/Src/usart.c ****   huart6.Instance = USART6;
+ 108              		.loc 1 74 3 view .LVU24
+ 109              		.loc 1 74 19 is_stmt 0 view .LVU25
+ 110 0002 0A48     		ldr	r0, .L11
+ 111 0004 0A4B     		ldr	r3, .L11+4
+ 112 0006 0360     		str	r3, [r0]
+  75:Core/Src/usart.c ****   huart6.Init.BaudRate = 115200;
+ 113              		.loc 1 75 3 is_stmt 1 view .LVU26
+ 114              		.loc 1 75 24 is_stmt 0 view .LVU27
+ 115 0008 4FF4E133 		mov	r3, #115200
+ 116 000c 4360     		str	r3, [r0, #4]
+  76:Core/Src/usart.c ****   huart6.Init.WordLength = UART_WORDLENGTH_8B;
+ 117              		.loc 1 76 3 is_stmt 1 view .LVU28
+ 118              		.loc 1 76 26 is_stmt 0 view .LVU29
+ 119 000e 0023     		movs	r3, #0
+ 120 0010 8360     		str	r3, [r0, #8]
+  77:Core/Src/usart.c ****   huart6.Init.StopBits = UART_STOPBITS_1;
+ 121              		.loc 1 77 3 is_stmt 1 view .LVU30
+ 122              		.loc 1 77 24 is_stmt 0 view .LVU31
+ 123 0012 C360     		str	r3, [r0, #12]
+  78:Core/Src/usart.c ****   huart6.Init.Parity = UART_PARITY_NONE;
+ 124              		.loc 1 78 3 is_stmt 1 view .LVU32
+ 125              		.loc 1 78 22 is_stmt 0 view .LVU33
+ 126 0014 0361     		str	r3, [r0, #16]
+  79:Core/Src/usart.c ****   huart6.Init.Mode = UART_MODE_TX_RX;
+ 127              		.loc 1 79 3 is_stmt 1 view .LVU34
+ 128              		.loc 1 79 20 is_stmt 0 view .LVU35
+ 129 0016 0C22     		movs	r2, #12
+ 130 0018 4261     		str	r2, [r0, #20]
+  80:Core/Src/usart.c ****   huart6.Init.HwFlowCtl = UART_HWCONTROL_NONE;
+ 131              		.loc 1 80 3 is_stmt 1 view .LVU36
+ 132              		.loc 1 80 25 is_stmt 0 view .LVU37
+ 133 001a 8361     		str	r3, [r0, #24]
+  81:Core/Src/usart.c ****   huart6.Init.OverSampling = UART_OVERSAMPLING_16;
+ 134              		.loc 1 81 3 is_stmt 1 view .LVU38
+ 135              		.loc 1 81 28 is_stmt 0 view .LVU39
+ 136 001c C361     		str	r3, [r0, #28]
+  82:Core/Src/usart.c ****   if (HAL_UART_Init(&huart6) != HAL_OK)
+ 137              		.loc 1 82 3 is_stmt 1 view .LVU40
+ 138              		.loc 1 82 7 is_stmt 0 view .LVU41
+ 139 001e FFF7FEFF 		bl	HAL_UART_Init
+ 140              	.LVL2:
+ 141              		.loc 1 82 6 discriminator 1 view .LVU42
+ 142 0022 00B9     		cbnz	r0, .L10
+ 143              	.L7:
+  83:Core/Src/usart.c ****   {
+  84:Core/Src/usart.c ****     Error_Handler();
+  85:Core/Src/usart.c ****   }
+  86:Core/Src/usart.c ****   /* USER CODE BEGIN USART6_Init 2 */
+  87:Core/Src/usart.c **** 
+ARM GAS  /tmp/ccZrEEaW.s 			page 5
+
+
+  88:Core/Src/usart.c ****   /* USER CODE END USART6_Init 2 */
+  89:Core/Src/usart.c **** 
+  90:Core/Src/usart.c **** }
+ 144              		.loc 1 90 1 view .LVU43
+ 145 0024 08BD     		pop	{r3, pc}
+ 146              	.L10:
+  84:Core/Src/usart.c ****   }
+ 147              		.loc 1 84 5 is_stmt 1 view .LVU44
+ 148 0026 FFF7FEFF 		bl	Error_Handler
+ 149              	.LVL3:
+ 150              		.loc 1 90 1 is_stmt 0 view .LVU45
+ 151 002a FBE7     		b	.L7
+ 152              	.L12:
+ 153              		.align	2
+ 154              	.L11:
+ 155 002c 00000000 		.word	huart6
+ 156 0030 00140140 		.word	1073812480
+ 157              		.cfi_endproc
+ 158              	.LFE135:
+ 160              		.section	.text.HAL_UART_MspInit,"ax",%progbits
+ 161              		.align	1
+ 162              		.global	HAL_UART_MspInit
+ 163              		.syntax unified
+ 164              		.thumb
+ 165              		.thumb_func
+ 167              	HAL_UART_MspInit:
+ 168              	.LVL4:
+ 169              	.LFB136:
+  91:Core/Src/usart.c **** 
+  92:Core/Src/usart.c **** void HAL_UART_MspInit(UART_HandleTypeDef* uartHandle)
+  93:Core/Src/usart.c **** {
+ 170              		.loc 1 93 1 is_stmt 1 view -0
+ 171              		.cfi_startproc
+ 172              		@ args = 0, pretend = 0, frame = 40
+ 173              		@ frame_needed = 0, uses_anonymous_args = 0
+ 174              		.loc 1 93 1 is_stmt 0 view .LVU47
+ 175 0000 2DE9F041 		push	{r4, r5, r6, r7, r8, lr}
+ 176              	.LCFI2:
+ 177              		.cfi_def_cfa_offset 24
+ 178              		.cfi_offset 4, -24
+ 179              		.cfi_offset 5, -20
+ 180              		.cfi_offset 6, -16
+ 181              		.cfi_offset 7, -12
+ 182              		.cfi_offset 8, -8
+ 183              		.cfi_offset 14, -4
+ 184 0004 8AB0     		sub	sp, sp, #40
+ 185              	.LCFI3:
+ 186              		.cfi_def_cfa_offset 64
+ 187 0006 0446     		mov	r4, r0
+  94:Core/Src/usart.c **** 
+  95:Core/Src/usart.c ****   GPIO_InitTypeDef GPIO_InitStruct = {0};
+ 188              		.loc 1 95 3 is_stmt 1 view .LVU48
+ 189              		.loc 1 95 20 is_stmt 0 view .LVU49
+ 190 0008 0023     		movs	r3, #0
+ 191 000a 0593     		str	r3, [sp, #20]
+ 192 000c 0693     		str	r3, [sp, #24]
+ 193 000e 0793     		str	r3, [sp, #28]
+ARM GAS  /tmp/ccZrEEaW.s 			page 6
+
+
+ 194 0010 0893     		str	r3, [sp, #32]
+ 195 0012 0993     		str	r3, [sp, #36]
+  96:Core/Src/usart.c ****   if(uartHandle->Instance==USART1)
+ 196              		.loc 1 96 3 is_stmt 1 view .LVU50
+ 197              		.loc 1 96 16 is_stmt 0 view .LVU51
+ 198 0014 0368     		ldr	r3, [r0]
+ 199              		.loc 1 96 5 view .LVU52
+ 200 0016 5F4A     		ldr	r2, .L25
+ 201 0018 9342     		cmp	r3, r2
+ 202 001a 05D0     		beq	.L20
+  97:Core/Src/usart.c ****   {
+  98:Core/Src/usart.c ****   /* USER CODE BEGIN USART1_MspInit 0 */
+  99:Core/Src/usart.c **** 
+ 100:Core/Src/usart.c ****   /* USER CODE END USART1_MspInit 0 */
+ 101:Core/Src/usart.c ****     /* USART1 clock enable */
+ 102:Core/Src/usart.c ****     __HAL_RCC_USART1_CLK_ENABLE();
+ 103:Core/Src/usart.c **** 
+ 104:Core/Src/usart.c ****     __HAL_RCC_GPIOB_CLK_ENABLE();
+ 105:Core/Src/usart.c ****     __HAL_RCC_GPIOA_CLK_ENABLE();
+ 106:Core/Src/usart.c ****     /**USART1 GPIO Configuration
+ 107:Core/Src/usart.c ****     PB7     ------> USART1_RX
+ 108:Core/Src/usart.c ****     PA9     ------> USART1_TX
+ 109:Core/Src/usart.c ****     */
+ 110:Core/Src/usart.c ****     GPIO_InitStruct.Pin = GPIO_PIN_7;
+ 111:Core/Src/usart.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 112:Core/Src/usart.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 113:Core/Src/usart.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 114:Core/Src/usart.c ****     GPIO_InitStruct.Alternate = GPIO_AF7_USART1;
+ 115:Core/Src/usart.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 116:Core/Src/usart.c **** 
+ 117:Core/Src/usart.c ****     GPIO_InitStruct.Pin = GPIO_PIN_9;
+ 118:Core/Src/usart.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 119:Core/Src/usart.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 120:Core/Src/usart.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 121:Core/Src/usart.c ****     GPIO_InitStruct.Alternate = GPIO_AF7_USART1;
+ 122:Core/Src/usart.c ****     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 123:Core/Src/usart.c **** 
+ 124:Core/Src/usart.c ****     /* USART1 DMA Init */
+ 125:Core/Src/usart.c ****     /* USART1_RX Init */
+ 126:Core/Src/usart.c ****     hdma_usart1_rx.Instance = DMA2_Stream2;
+ 127:Core/Src/usart.c ****     hdma_usart1_rx.Init.Channel = DMA_CHANNEL_4;
+ 128:Core/Src/usart.c ****     hdma_usart1_rx.Init.Direction = DMA_PERIPH_TO_MEMORY;
+ 129:Core/Src/usart.c ****     hdma_usart1_rx.Init.PeriphInc = DMA_PINC_DISABLE;
+ 130:Core/Src/usart.c ****     hdma_usart1_rx.Init.MemInc = DMA_MINC_ENABLE;
+ 131:Core/Src/usart.c ****     hdma_usart1_rx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+ 132:Core/Src/usart.c ****     hdma_usart1_rx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+ 133:Core/Src/usart.c ****     hdma_usart1_rx.Init.Mode = DMA_NORMAL;
+ 134:Core/Src/usart.c ****     hdma_usart1_rx.Init.Priority = DMA_PRIORITY_LOW;
+ 135:Core/Src/usart.c ****     hdma_usart1_rx.Init.FIFOMode = DMA_FIFOMODE_DISABLE;
+ 136:Core/Src/usart.c ****     if (HAL_DMA_Init(&hdma_usart1_rx) != HAL_OK)
+ 137:Core/Src/usart.c ****     {
+ 138:Core/Src/usart.c ****       Error_Handler();
+ 139:Core/Src/usart.c ****     }
+ 140:Core/Src/usart.c **** 
+ 141:Core/Src/usart.c ****     __HAL_LINKDMA(uartHandle,hdmarx,hdma_usart1_rx);
+ 142:Core/Src/usart.c **** 
+ 143:Core/Src/usart.c ****     /* USART1_TX Init */
+ARM GAS  /tmp/ccZrEEaW.s 			page 7
+
+
+ 144:Core/Src/usart.c ****     hdma_usart1_tx.Instance = DMA2_Stream7;
+ 145:Core/Src/usart.c ****     hdma_usart1_tx.Init.Channel = DMA_CHANNEL_4;
+ 146:Core/Src/usart.c ****     hdma_usart1_tx.Init.Direction = DMA_MEMORY_TO_PERIPH;
+ 147:Core/Src/usart.c ****     hdma_usart1_tx.Init.PeriphInc = DMA_PINC_DISABLE;
+ 148:Core/Src/usart.c ****     hdma_usart1_tx.Init.MemInc = DMA_MINC_ENABLE;
+ 149:Core/Src/usart.c ****     hdma_usart1_tx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+ 150:Core/Src/usart.c ****     hdma_usart1_tx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+ 151:Core/Src/usart.c ****     hdma_usart1_tx.Init.Mode = DMA_NORMAL;
+ 152:Core/Src/usart.c ****     hdma_usart1_tx.Init.Priority = DMA_PRIORITY_LOW;
+ 153:Core/Src/usart.c ****     hdma_usart1_tx.Init.FIFOMode = DMA_FIFOMODE_DISABLE;
+ 154:Core/Src/usart.c ****     if (HAL_DMA_Init(&hdma_usart1_tx) != HAL_OK)
+ 155:Core/Src/usart.c ****     {
+ 156:Core/Src/usart.c ****       Error_Handler();
+ 157:Core/Src/usart.c ****     }
+ 158:Core/Src/usart.c **** 
+ 159:Core/Src/usart.c ****     __HAL_LINKDMA(uartHandle,hdmatx,hdma_usart1_tx);
+ 160:Core/Src/usart.c **** 
+ 161:Core/Src/usart.c ****     /* USART1 interrupt Init */
+ 162:Core/Src/usart.c ****     HAL_NVIC_SetPriority(USART1_IRQn, 0, 0);
+ 163:Core/Src/usart.c ****     HAL_NVIC_EnableIRQ(USART1_IRQn);
+ 164:Core/Src/usart.c ****   /* USER CODE BEGIN USART1_MspInit 1 */
+ 165:Core/Src/usart.c **** 
+ 166:Core/Src/usart.c ****   /* USER CODE END USART1_MspInit 1 */
+ 167:Core/Src/usart.c ****   }
+ 168:Core/Src/usart.c ****   else if(uartHandle->Instance==USART6)
+ 203              		.loc 1 168 8 is_stmt 1 view .LVU53
+ 204              		.loc 1 168 10 is_stmt 0 view .LVU54
+ 205 001c 5E4A     		ldr	r2, .L25+4
+ 206 001e 9342     		cmp	r3, r2
+ 207 0020 79D0     		beq	.L21
+ 208              	.LVL5:
+ 209              	.L13:
+ 169:Core/Src/usart.c ****   {
+ 170:Core/Src/usart.c ****   /* USER CODE BEGIN USART6_MspInit 0 */
+ 171:Core/Src/usart.c **** 
+ 172:Core/Src/usart.c ****   /* USER CODE END USART6_MspInit 0 */
+ 173:Core/Src/usart.c ****     /* USART6 clock enable */
+ 174:Core/Src/usart.c ****     __HAL_RCC_USART6_CLK_ENABLE();
+ 175:Core/Src/usart.c **** 
+ 176:Core/Src/usart.c ****     __HAL_RCC_GPIOG_CLK_ENABLE();
+ 177:Core/Src/usart.c ****     /**USART6 GPIO Configuration
+ 178:Core/Src/usart.c ****     PG14     ------> USART6_TX
+ 179:Core/Src/usart.c ****     PG9     ------> USART6_RX
+ 180:Core/Src/usart.c ****     */
+ 181:Core/Src/usart.c ****     GPIO_InitStruct.Pin = GPIO_PIN_14|GPIO_PIN_9;
+ 182:Core/Src/usart.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 183:Core/Src/usart.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 184:Core/Src/usart.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 185:Core/Src/usart.c ****     GPIO_InitStruct.Alternate = GPIO_AF8_USART6;
+ 186:Core/Src/usart.c ****     HAL_GPIO_Init(GPIOG, &GPIO_InitStruct);
+ 187:Core/Src/usart.c **** 
+ 188:Core/Src/usart.c ****     /* USART6 DMA Init */
+ 189:Core/Src/usart.c ****     /* USART6_TX Init */
+ 190:Core/Src/usart.c ****     hdma_usart6_tx.Instance = DMA2_Stream6;
+ 191:Core/Src/usart.c ****     hdma_usart6_tx.Init.Channel = DMA_CHANNEL_5;
+ 192:Core/Src/usart.c ****     hdma_usart6_tx.Init.Direction = DMA_MEMORY_TO_PERIPH;
+ 193:Core/Src/usart.c ****     hdma_usart6_tx.Init.PeriphInc = DMA_PINC_DISABLE;
+ARM GAS  /tmp/ccZrEEaW.s 			page 8
+
+
+ 194:Core/Src/usart.c ****     hdma_usart6_tx.Init.MemInc = DMA_MINC_ENABLE;
+ 195:Core/Src/usart.c ****     hdma_usart6_tx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+ 196:Core/Src/usart.c ****     hdma_usart6_tx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+ 197:Core/Src/usart.c ****     hdma_usart6_tx.Init.Mode = DMA_NORMAL;
+ 198:Core/Src/usart.c ****     hdma_usart6_tx.Init.Priority = DMA_PRIORITY_LOW;
+ 199:Core/Src/usart.c ****     hdma_usart6_tx.Init.FIFOMode = DMA_FIFOMODE_DISABLE;
+ 200:Core/Src/usart.c ****     if (HAL_DMA_Init(&hdma_usart6_tx) != HAL_OK)
+ 201:Core/Src/usart.c ****     {
+ 202:Core/Src/usart.c ****       Error_Handler();
+ 203:Core/Src/usart.c ****     }
+ 204:Core/Src/usart.c **** 
+ 205:Core/Src/usart.c ****     __HAL_LINKDMA(uartHandle,hdmatx,hdma_usart6_tx);
+ 206:Core/Src/usart.c **** 
+ 207:Core/Src/usart.c ****   /* USER CODE BEGIN USART6_MspInit 1 */
+ 208:Core/Src/usart.c **** 
+ 209:Core/Src/usart.c ****   /* USER CODE END USART6_MspInit 1 */
+ 210:Core/Src/usart.c ****   }
+ 211:Core/Src/usart.c **** }
+ 210              		.loc 1 211 1 view .LVU55
+ 211 0022 0AB0     		add	sp, sp, #40
+ 212              	.LCFI4:
+ 213              		.cfi_remember_state
+ 214              		.cfi_def_cfa_offset 24
+ 215              		@ sp needed
+ 216 0024 BDE8F081 		pop	{r4, r5, r6, r7, r8, pc}
+ 217              	.LVL6:
+ 218              	.L20:
+ 219              	.LCFI5:
+ 220              		.cfi_restore_state
+ 102:Core/Src/usart.c **** 
+ 221              		.loc 1 102 5 is_stmt 1 view .LVU56
+ 222              	.LBB2:
+ 102:Core/Src/usart.c **** 
+ 223              		.loc 1 102 5 view .LVU57
+ 224 0028 0025     		movs	r5, #0
+ 225 002a 0095     		str	r5, [sp]
+ 102:Core/Src/usart.c **** 
+ 226              		.loc 1 102 5 view .LVU58
+ 227 002c 5B4B     		ldr	r3, .L25+8
+ 228 002e 5A6C     		ldr	r2, [r3, #68]
+ 229 0030 42F01002 		orr	r2, r2, #16
+ 230 0034 5A64     		str	r2, [r3, #68]
+ 102:Core/Src/usart.c **** 
+ 231              		.loc 1 102 5 view .LVU59
+ 232 0036 5A6C     		ldr	r2, [r3, #68]
+ 233 0038 02F01002 		and	r2, r2, #16
+ 234 003c 0092     		str	r2, [sp]
+ 102:Core/Src/usart.c **** 
+ 235              		.loc 1 102 5 view .LVU60
+ 236 003e 009A     		ldr	r2, [sp]
+ 237              	.LBE2:
+ 102:Core/Src/usart.c **** 
+ 238              		.loc 1 102 5 view .LVU61
+ 104:Core/Src/usart.c ****     __HAL_RCC_GPIOA_CLK_ENABLE();
+ 239              		.loc 1 104 5 view .LVU62
+ 240              	.LBB3:
+ 104:Core/Src/usart.c ****     __HAL_RCC_GPIOA_CLK_ENABLE();
+ARM GAS  /tmp/ccZrEEaW.s 			page 9
+
+
+ 241              		.loc 1 104 5 view .LVU63
+ 242 0040 0195     		str	r5, [sp, #4]
+ 104:Core/Src/usart.c ****     __HAL_RCC_GPIOA_CLK_ENABLE();
+ 243              		.loc 1 104 5 view .LVU64
+ 244 0042 1A6B     		ldr	r2, [r3, #48]
+ 245 0044 42F00202 		orr	r2, r2, #2
+ 246 0048 1A63     		str	r2, [r3, #48]
+ 104:Core/Src/usart.c ****     __HAL_RCC_GPIOA_CLK_ENABLE();
+ 247              		.loc 1 104 5 view .LVU65
+ 248 004a 1A6B     		ldr	r2, [r3, #48]
+ 249 004c 02F00202 		and	r2, r2, #2
+ 250 0050 0192     		str	r2, [sp, #4]
+ 104:Core/Src/usart.c ****     __HAL_RCC_GPIOA_CLK_ENABLE();
+ 251              		.loc 1 104 5 view .LVU66
+ 252 0052 019A     		ldr	r2, [sp, #4]
+ 253              	.LBE3:
+ 104:Core/Src/usart.c ****     __HAL_RCC_GPIOA_CLK_ENABLE();
+ 254              		.loc 1 104 5 view .LVU67
+ 105:Core/Src/usart.c ****     /**USART1 GPIO Configuration
+ 255              		.loc 1 105 5 view .LVU68
+ 256              	.LBB4:
+ 105:Core/Src/usart.c ****     /**USART1 GPIO Configuration
+ 257              		.loc 1 105 5 view .LVU69
+ 258 0054 0295     		str	r5, [sp, #8]
+ 105:Core/Src/usart.c ****     /**USART1 GPIO Configuration
+ 259              		.loc 1 105 5 view .LVU70
+ 260 0056 1A6B     		ldr	r2, [r3, #48]
+ 261 0058 42F00102 		orr	r2, r2, #1
+ 262 005c 1A63     		str	r2, [r3, #48]
+ 105:Core/Src/usart.c ****     /**USART1 GPIO Configuration
+ 263              		.loc 1 105 5 view .LVU71
+ 264 005e 1B6B     		ldr	r3, [r3, #48]
+ 265 0060 03F00103 		and	r3, r3, #1
+ 266 0064 0293     		str	r3, [sp, #8]
+ 105:Core/Src/usart.c ****     /**USART1 GPIO Configuration
+ 267              		.loc 1 105 5 view .LVU72
+ 268 0066 029B     		ldr	r3, [sp, #8]
+ 269              	.LBE4:
+ 105:Core/Src/usart.c ****     /**USART1 GPIO Configuration
+ 270              		.loc 1 105 5 view .LVU73
+ 110:Core/Src/usart.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 271              		.loc 1 110 5 view .LVU74
+ 110:Core/Src/usart.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 272              		.loc 1 110 25 is_stmt 0 view .LVU75
+ 273 0068 8023     		movs	r3, #128
+ 274 006a 0593     		str	r3, [sp, #20]
+ 111:Core/Src/usart.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 275              		.loc 1 111 5 is_stmt 1 view .LVU76
+ 111:Core/Src/usart.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 276              		.loc 1 111 26 is_stmt 0 view .LVU77
+ 277 006c 4FF00208 		mov	r8, #2
+ 278 0070 CDF81880 		str	r8, [sp, #24]
+ 112:Core/Src/usart.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 279              		.loc 1 112 5 is_stmt 1 view .LVU78
+ 113:Core/Src/usart.c ****     GPIO_InitStruct.Alternate = GPIO_AF7_USART1;
+ 280              		.loc 1 113 5 view .LVU79
+ 113:Core/Src/usart.c ****     GPIO_InitStruct.Alternate = GPIO_AF7_USART1;
+ARM GAS  /tmp/ccZrEEaW.s 			page 10
+
+
+ 281              		.loc 1 113 27 is_stmt 0 view .LVU80
+ 282 0074 0327     		movs	r7, #3
+ 283 0076 0897     		str	r7, [sp, #32]
+ 114:Core/Src/usart.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 284              		.loc 1 114 5 is_stmt 1 view .LVU81
+ 114:Core/Src/usart.c ****     HAL_GPIO_Init(GPIOB, &GPIO_InitStruct);
+ 285              		.loc 1 114 31 is_stmt 0 view .LVU82
+ 286 0078 0726     		movs	r6, #7
+ 287 007a 0996     		str	r6, [sp, #36]
+ 115:Core/Src/usart.c **** 
+ 288              		.loc 1 115 5 is_stmt 1 view .LVU83
+ 289 007c 05A9     		add	r1, sp, #20
+ 290 007e 4848     		ldr	r0, .L25+12
+ 291              	.LVL7:
+ 115:Core/Src/usart.c **** 
+ 292              		.loc 1 115 5 is_stmt 0 view .LVU84
+ 293 0080 FFF7FEFF 		bl	HAL_GPIO_Init
+ 294              	.LVL8:
+ 117:Core/Src/usart.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 295              		.loc 1 117 5 is_stmt 1 view .LVU85
+ 117:Core/Src/usart.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 296              		.loc 1 117 25 is_stmt 0 view .LVU86
+ 297 0084 4FF40073 		mov	r3, #512
+ 298 0088 0593     		str	r3, [sp, #20]
+ 118:Core/Src/usart.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 299              		.loc 1 118 5 is_stmt 1 view .LVU87
+ 118:Core/Src/usart.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 300              		.loc 1 118 26 is_stmt 0 view .LVU88
+ 301 008a CDF81880 		str	r8, [sp, #24]
+ 119:Core/Src/usart.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 302              		.loc 1 119 5 is_stmt 1 view .LVU89
+ 119:Core/Src/usart.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 303              		.loc 1 119 26 is_stmt 0 view .LVU90
+ 304 008e 0795     		str	r5, [sp, #28]
+ 120:Core/Src/usart.c ****     GPIO_InitStruct.Alternate = GPIO_AF7_USART1;
+ 305              		.loc 1 120 5 is_stmt 1 view .LVU91
+ 120:Core/Src/usart.c ****     GPIO_InitStruct.Alternate = GPIO_AF7_USART1;
+ 306              		.loc 1 120 27 is_stmt 0 view .LVU92
+ 307 0090 0897     		str	r7, [sp, #32]
+ 121:Core/Src/usart.c ****     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 308              		.loc 1 121 5 is_stmt 1 view .LVU93
+ 121:Core/Src/usart.c ****     HAL_GPIO_Init(GPIOA, &GPIO_InitStruct);
+ 309              		.loc 1 121 31 is_stmt 0 view .LVU94
+ 310 0092 0996     		str	r6, [sp, #36]
+ 122:Core/Src/usart.c **** 
+ 311              		.loc 1 122 5 is_stmt 1 view .LVU95
+ 312 0094 05A9     		add	r1, sp, #20
+ 313 0096 4348     		ldr	r0, .L25+16
+ 314 0098 FFF7FEFF 		bl	HAL_GPIO_Init
+ 315              	.LVL9:
+ 126:Core/Src/usart.c ****     hdma_usart1_rx.Init.Channel = DMA_CHANNEL_4;
+ 316              		.loc 1 126 5 view .LVU96
+ 126:Core/Src/usart.c ****     hdma_usart1_rx.Init.Channel = DMA_CHANNEL_4;
+ 317              		.loc 1 126 29 is_stmt 0 view .LVU97
+ 318 009c 4248     		ldr	r0, .L25+20
+ 319 009e 434B     		ldr	r3, .L25+24
+ 320 00a0 0360     		str	r3, [r0]
+ARM GAS  /tmp/ccZrEEaW.s 			page 11
+
+
+ 127:Core/Src/usart.c ****     hdma_usart1_rx.Init.Direction = DMA_PERIPH_TO_MEMORY;
+ 321              		.loc 1 127 5 is_stmt 1 view .LVU98
+ 127:Core/Src/usart.c ****     hdma_usart1_rx.Init.Direction = DMA_PERIPH_TO_MEMORY;
+ 322              		.loc 1 127 33 is_stmt 0 view .LVU99
+ 323 00a2 4FF00063 		mov	r3, #134217728
+ 324 00a6 4360     		str	r3, [r0, #4]
+ 128:Core/Src/usart.c ****     hdma_usart1_rx.Init.PeriphInc = DMA_PINC_DISABLE;
+ 325              		.loc 1 128 5 is_stmt 1 view .LVU100
+ 128:Core/Src/usart.c ****     hdma_usart1_rx.Init.PeriphInc = DMA_PINC_DISABLE;
+ 326              		.loc 1 128 35 is_stmt 0 view .LVU101
+ 327 00a8 8560     		str	r5, [r0, #8]
+ 129:Core/Src/usart.c ****     hdma_usart1_rx.Init.MemInc = DMA_MINC_ENABLE;
+ 328              		.loc 1 129 5 is_stmt 1 view .LVU102
+ 129:Core/Src/usart.c ****     hdma_usart1_rx.Init.MemInc = DMA_MINC_ENABLE;
+ 329              		.loc 1 129 35 is_stmt 0 view .LVU103
+ 330 00aa C560     		str	r5, [r0, #12]
+ 130:Core/Src/usart.c ****     hdma_usart1_rx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+ 331              		.loc 1 130 5 is_stmt 1 view .LVU104
+ 130:Core/Src/usart.c ****     hdma_usart1_rx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+ 332              		.loc 1 130 32 is_stmt 0 view .LVU105
+ 333 00ac 4FF48063 		mov	r3, #1024
+ 334 00b0 0361     		str	r3, [r0, #16]
+ 131:Core/Src/usart.c ****     hdma_usart1_rx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+ 335              		.loc 1 131 5 is_stmt 1 view .LVU106
+ 131:Core/Src/usart.c ****     hdma_usart1_rx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+ 336              		.loc 1 131 45 is_stmt 0 view .LVU107
+ 337 00b2 4561     		str	r5, [r0, #20]
+ 132:Core/Src/usart.c ****     hdma_usart1_rx.Init.Mode = DMA_NORMAL;
+ 338              		.loc 1 132 5 is_stmt 1 view .LVU108
+ 132:Core/Src/usart.c ****     hdma_usart1_rx.Init.Mode = DMA_NORMAL;
+ 339              		.loc 1 132 42 is_stmt 0 view .LVU109
+ 340 00b4 8561     		str	r5, [r0, #24]
+ 133:Core/Src/usart.c ****     hdma_usart1_rx.Init.Priority = DMA_PRIORITY_LOW;
+ 341              		.loc 1 133 5 is_stmt 1 view .LVU110
+ 133:Core/Src/usart.c ****     hdma_usart1_rx.Init.Priority = DMA_PRIORITY_LOW;
+ 342              		.loc 1 133 30 is_stmt 0 view .LVU111
+ 343 00b6 C561     		str	r5, [r0, #28]
+ 134:Core/Src/usart.c ****     hdma_usart1_rx.Init.FIFOMode = DMA_FIFOMODE_DISABLE;
+ 344              		.loc 1 134 5 is_stmt 1 view .LVU112
+ 134:Core/Src/usart.c ****     hdma_usart1_rx.Init.FIFOMode = DMA_FIFOMODE_DISABLE;
+ 345              		.loc 1 134 34 is_stmt 0 view .LVU113
+ 346 00b8 0562     		str	r5, [r0, #32]
+ 135:Core/Src/usart.c ****     if (HAL_DMA_Init(&hdma_usart1_rx) != HAL_OK)
+ 347              		.loc 1 135 5 is_stmt 1 view .LVU114
+ 135:Core/Src/usart.c ****     if (HAL_DMA_Init(&hdma_usart1_rx) != HAL_OK)
+ 348              		.loc 1 135 34 is_stmt 0 view .LVU115
+ 349 00ba 4562     		str	r5, [r0, #36]
+ 136:Core/Src/usart.c ****     {
+ 350              		.loc 1 136 5 is_stmt 1 view .LVU116
+ 136:Core/Src/usart.c ****     {
+ 351              		.loc 1 136 9 is_stmt 0 view .LVU117
+ 352 00bc FFF7FEFF 		bl	HAL_DMA_Init
+ 353              	.LVL10:
+ 136:Core/Src/usart.c ****     {
+ 354              		.loc 1 136 8 discriminator 1 view .LVU118
+ 355 00c0 18BB     		cbnz	r0, .L22
+ 356              	.L15:
+ARM GAS  /tmp/ccZrEEaW.s 			page 12
+
+
+ 141:Core/Src/usart.c **** 
+ 357              		.loc 1 141 5 is_stmt 1 view .LVU119
+ 141:Core/Src/usart.c **** 
+ 358              		.loc 1 141 5 view .LVU120
+ 359 00c2 394B     		ldr	r3, .L25+20
+ 360 00c4 E363     		str	r3, [r4, #60]
+ 141:Core/Src/usart.c **** 
+ 361              		.loc 1 141 5 view .LVU121
+ 362 00c6 9C63     		str	r4, [r3, #56]
+ 141:Core/Src/usart.c **** 
+ 363              		.loc 1 141 5 view .LVU122
+ 144:Core/Src/usart.c ****     hdma_usart1_tx.Init.Channel = DMA_CHANNEL_4;
+ 364              		.loc 1 144 5 view .LVU123
+ 144:Core/Src/usart.c ****     hdma_usart1_tx.Init.Channel = DMA_CHANNEL_4;
+ 365              		.loc 1 144 29 is_stmt 0 view .LVU124
+ 366 00c8 3948     		ldr	r0, .L25+28
+ 367 00ca 3A4B     		ldr	r3, .L25+32
+ 368 00cc 0360     		str	r3, [r0]
+ 145:Core/Src/usart.c ****     hdma_usart1_tx.Init.Direction = DMA_MEMORY_TO_PERIPH;
+ 369              		.loc 1 145 5 is_stmt 1 view .LVU125
+ 145:Core/Src/usart.c ****     hdma_usart1_tx.Init.Direction = DMA_MEMORY_TO_PERIPH;
+ 370              		.loc 1 145 33 is_stmt 0 view .LVU126
+ 371 00ce 4FF00063 		mov	r3, #134217728
+ 372 00d2 4360     		str	r3, [r0, #4]
+ 146:Core/Src/usart.c ****     hdma_usart1_tx.Init.PeriphInc = DMA_PINC_DISABLE;
+ 373              		.loc 1 146 5 is_stmt 1 view .LVU127
+ 146:Core/Src/usart.c ****     hdma_usart1_tx.Init.PeriphInc = DMA_PINC_DISABLE;
+ 374              		.loc 1 146 35 is_stmt 0 view .LVU128
+ 375 00d4 4023     		movs	r3, #64
+ 376 00d6 8360     		str	r3, [r0, #8]
+ 147:Core/Src/usart.c ****     hdma_usart1_tx.Init.MemInc = DMA_MINC_ENABLE;
+ 377              		.loc 1 147 5 is_stmt 1 view .LVU129
+ 147:Core/Src/usart.c ****     hdma_usart1_tx.Init.MemInc = DMA_MINC_ENABLE;
+ 378              		.loc 1 147 35 is_stmt 0 view .LVU130
+ 379 00d8 0023     		movs	r3, #0
+ 380 00da C360     		str	r3, [r0, #12]
+ 148:Core/Src/usart.c ****     hdma_usart1_tx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+ 381              		.loc 1 148 5 is_stmt 1 view .LVU131
+ 148:Core/Src/usart.c ****     hdma_usart1_tx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+ 382              		.loc 1 148 32 is_stmt 0 view .LVU132
+ 383 00dc 4FF48062 		mov	r2, #1024
+ 384 00e0 0261     		str	r2, [r0, #16]
+ 149:Core/Src/usart.c ****     hdma_usart1_tx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+ 385              		.loc 1 149 5 is_stmt 1 view .LVU133
+ 149:Core/Src/usart.c ****     hdma_usart1_tx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+ 386              		.loc 1 149 45 is_stmt 0 view .LVU134
+ 387 00e2 4361     		str	r3, [r0, #20]
+ 150:Core/Src/usart.c ****     hdma_usart1_tx.Init.Mode = DMA_NORMAL;
+ 388              		.loc 1 150 5 is_stmt 1 view .LVU135
+ 150:Core/Src/usart.c ****     hdma_usart1_tx.Init.Mode = DMA_NORMAL;
+ 389              		.loc 1 150 42 is_stmt 0 view .LVU136
+ 390 00e4 8361     		str	r3, [r0, #24]
+ 151:Core/Src/usart.c ****     hdma_usart1_tx.Init.Priority = DMA_PRIORITY_LOW;
+ 391              		.loc 1 151 5 is_stmt 1 view .LVU137
+ 151:Core/Src/usart.c ****     hdma_usart1_tx.Init.Priority = DMA_PRIORITY_LOW;
+ 392              		.loc 1 151 30 is_stmt 0 view .LVU138
+ 393 00e6 C361     		str	r3, [r0, #28]
+ARM GAS  /tmp/ccZrEEaW.s 			page 13
+
+
+ 152:Core/Src/usart.c ****     hdma_usart1_tx.Init.FIFOMode = DMA_FIFOMODE_DISABLE;
+ 394              		.loc 1 152 5 is_stmt 1 view .LVU139
+ 152:Core/Src/usart.c ****     hdma_usart1_tx.Init.FIFOMode = DMA_FIFOMODE_DISABLE;
+ 395              		.loc 1 152 34 is_stmt 0 view .LVU140
+ 396 00e8 0362     		str	r3, [r0, #32]
+ 153:Core/Src/usart.c ****     if (HAL_DMA_Init(&hdma_usart1_tx) != HAL_OK)
+ 397              		.loc 1 153 5 is_stmt 1 view .LVU141
+ 153:Core/Src/usart.c ****     if (HAL_DMA_Init(&hdma_usart1_tx) != HAL_OK)
+ 398              		.loc 1 153 34 is_stmt 0 view .LVU142
+ 399 00ea 4362     		str	r3, [r0, #36]
+ 154:Core/Src/usart.c ****     {
+ 400              		.loc 1 154 5 is_stmt 1 view .LVU143
+ 154:Core/Src/usart.c ****     {
+ 401              		.loc 1 154 9 is_stmt 0 view .LVU144
+ 402 00ec FFF7FEFF 		bl	HAL_DMA_Init
+ 403              	.LVL11:
+ 154:Core/Src/usart.c ****     {
+ 404              		.loc 1 154 8 discriminator 1 view .LVU145
+ 405 00f0 70B9     		cbnz	r0, .L23
+ 406              	.L16:
+ 159:Core/Src/usart.c **** 
+ 407              		.loc 1 159 5 is_stmt 1 view .LVU146
+ 159:Core/Src/usart.c **** 
+ 408              		.loc 1 159 5 view .LVU147
+ 409 00f2 2F4B     		ldr	r3, .L25+28
+ 410 00f4 A363     		str	r3, [r4, #56]
+ 159:Core/Src/usart.c **** 
+ 411              		.loc 1 159 5 view .LVU148
+ 412 00f6 9C63     		str	r4, [r3, #56]
+ 159:Core/Src/usart.c **** 
+ 413              		.loc 1 159 5 view .LVU149
+ 162:Core/Src/usart.c ****     HAL_NVIC_EnableIRQ(USART1_IRQn);
+ 414              		.loc 1 162 5 view .LVU150
+ 415 00f8 0022     		movs	r2, #0
+ 416 00fa 1146     		mov	r1, r2
+ 417 00fc 2520     		movs	r0, #37
+ 418 00fe FFF7FEFF 		bl	HAL_NVIC_SetPriority
+ 419              	.LVL12:
+ 163:Core/Src/usart.c ****   /* USER CODE BEGIN USART1_MspInit 1 */
+ 420              		.loc 1 163 5 view .LVU151
+ 421 0102 2520     		movs	r0, #37
+ 422 0104 FFF7FEFF 		bl	HAL_NVIC_EnableIRQ
+ 423              	.LVL13:
+ 424 0108 8BE7     		b	.L13
+ 425              	.L22:
+ 138:Core/Src/usart.c ****     }
+ 426              		.loc 1 138 7 view .LVU152
+ 427 010a FFF7FEFF 		bl	Error_Handler
+ 428              	.LVL14:
+ 429 010e D8E7     		b	.L15
+ 430              	.L23:
+ 156:Core/Src/usart.c ****     }
+ 431              		.loc 1 156 7 view .LVU153
+ 432 0110 FFF7FEFF 		bl	Error_Handler
+ 433              	.LVL15:
+ 434 0114 EDE7     		b	.L16
+ 435              	.LVL16:
+ARM GAS  /tmp/ccZrEEaW.s 			page 14
+
+
+ 436              	.L21:
+ 174:Core/Src/usart.c **** 
+ 437              		.loc 1 174 5 view .LVU154
+ 438              	.LBB5:
+ 174:Core/Src/usart.c **** 
+ 439              		.loc 1 174 5 view .LVU155
+ 440 0116 0025     		movs	r5, #0
+ 441 0118 0395     		str	r5, [sp, #12]
+ 174:Core/Src/usart.c **** 
+ 442              		.loc 1 174 5 view .LVU156
+ 443 011a 204B     		ldr	r3, .L25+8
+ 444 011c 5A6C     		ldr	r2, [r3, #68]
+ 445 011e 42F02002 		orr	r2, r2, #32
+ 446 0122 5A64     		str	r2, [r3, #68]
+ 174:Core/Src/usart.c **** 
+ 447              		.loc 1 174 5 view .LVU157
+ 448 0124 5A6C     		ldr	r2, [r3, #68]
+ 449 0126 02F02002 		and	r2, r2, #32
+ 450 012a 0392     		str	r2, [sp, #12]
+ 174:Core/Src/usart.c **** 
+ 451              		.loc 1 174 5 view .LVU158
+ 452 012c 039A     		ldr	r2, [sp, #12]
+ 453              	.LBE5:
+ 174:Core/Src/usart.c **** 
+ 454              		.loc 1 174 5 view .LVU159
+ 176:Core/Src/usart.c ****     /**USART6 GPIO Configuration
+ 455              		.loc 1 176 5 view .LVU160
+ 456              	.LBB6:
+ 176:Core/Src/usart.c ****     /**USART6 GPIO Configuration
+ 457              		.loc 1 176 5 view .LVU161
+ 458 012e 0495     		str	r5, [sp, #16]
+ 176:Core/Src/usart.c ****     /**USART6 GPIO Configuration
+ 459              		.loc 1 176 5 view .LVU162
+ 460 0130 1A6B     		ldr	r2, [r3, #48]
+ 461 0132 42F04002 		orr	r2, r2, #64
+ 462 0136 1A63     		str	r2, [r3, #48]
+ 176:Core/Src/usart.c ****     /**USART6 GPIO Configuration
+ 463              		.loc 1 176 5 view .LVU163
+ 464 0138 1B6B     		ldr	r3, [r3, #48]
+ 465 013a 03F04003 		and	r3, r3, #64
+ 466 013e 0493     		str	r3, [sp, #16]
+ 176:Core/Src/usart.c ****     /**USART6 GPIO Configuration
+ 467              		.loc 1 176 5 view .LVU164
+ 468 0140 049B     		ldr	r3, [sp, #16]
+ 469              	.LBE6:
+ 176:Core/Src/usart.c ****     /**USART6 GPIO Configuration
+ 470              		.loc 1 176 5 view .LVU165
+ 181:Core/Src/usart.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 471              		.loc 1 181 5 view .LVU166
+ 181:Core/Src/usart.c ****     GPIO_InitStruct.Mode = GPIO_MODE_AF_PP;
+ 472              		.loc 1 181 25 is_stmt 0 view .LVU167
+ 473 0142 4FF48443 		mov	r3, #16896
+ 474 0146 0593     		str	r3, [sp, #20]
+ 182:Core/Src/usart.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 475              		.loc 1 182 5 is_stmt 1 view .LVU168
+ 182:Core/Src/usart.c ****     GPIO_InitStruct.Pull = GPIO_NOPULL;
+ 476              		.loc 1 182 26 is_stmt 0 view .LVU169
+ARM GAS  /tmp/ccZrEEaW.s 			page 15
+
+
+ 477 0148 0223     		movs	r3, #2
+ 478 014a 0693     		str	r3, [sp, #24]
+ 183:Core/Src/usart.c ****     GPIO_InitStruct.Speed = GPIO_SPEED_FREQ_VERY_HIGH;
+ 479              		.loc 1 183 5 is_stmt 1 view .LVU170
+ 184:Core/Src/usart.c ****     GPIO_InitStruct.Alternate = GPIO_AF8_USART6;
+ 480              		.loc 1 184 5 view .LVU171
+ 184:Core/Src/usart.c ****     GPIO_InitStruct.Alternate = GPIO_AF8_USART6;
+ 481              		.loc 1 184 27 is_stmt 0 view .LVU172
+ 482 014c 0323     		movs	r3, #3
+ 483 014e 0893     		str	r3, [sp, #32]
+ 185:Core/Src/usart.c ****     HAL_GPIO_Init(GPIOG, &GPIO_InitStruct);
+ 484              		.loc 1 185 5 is_stmt 1 view .LVU173
+ 185:Core/Src/usart.c ****     HAL_GPIO_Init(GPIOG, &GPIO_InitStruct);
+ 485              		.loc 1 185 31 is_stmt 0 view .LVU174
+ 486 0150 0823     		movs	r3, #8
+ 487 0152 0993     		str	r3, [sp, #36]
+ 186:Core/Src/usart.c **** 
+ 488              		.loc 1 186 5 is_stmt 1 view .LVU175
+ 489 0154 05A9     		add	r1, sp, #20
+ 490 0156 1848     		ldr	r0, .L25+36
+ 491              	.LVL17:
+ 186:Core/Src/usart.c **** 
+ 492              		.loc 1 186 5 is_stmt 0 view .LVU176
+ 493 0158 FFF7FEFF 		bl	HAL_GPIO_Init
+ 494              	.LVL18:
+ 190:Core/Src/usart.c ****     hdma_usart6_tx.Init.Channel = DMA_CHANNEL_5;
+ 495              		.loc 1 190 5 is_stmt 1 view .LVU177
+ 190:Core/Src/usart.c ****     hdma_usart6_tx.Init.Channel = DMA_CHANNEL_5;
+ 496              		.loc 1 190 29 is_stmt 0 view .LVU178
+ 497 015c 1748     		ldr	r0, .L25+40
+ 498 015e 184B     		ldr	r3, .L25+44
+ 499 0160 0360     		str	r3, [r0]
+ 191:Core/Src/usart.c ****     hdma_usart6_tx.Init.Direction = DMA_MEMORY_TO_PERIPH;
+ 500              		.loc 1 191 5 is_stmt 1 view .LVU179
+ 191:Core/Src/usart.c ****     hdma_usart6_tx.Init.Direction = DMA_MEMORY_TO_PERIPH;
+ 501              		.loc 1 191 33 is_stmt 0 view .LVU180
+ 502 0162 4FF02063 		mov	r3, #167772160
+ 503 0166 4360     		str	r3, [r0, #4]
+ 192:Core/Src/usart.c ****     hdma_usart6_tx.Init.PeriphInc = DMA_PINC_DISABLE;
+ 504              		.loc 1 192 5 is_stmt 1 view .LVU181
+ 192:Core/Src/usart.c ****     hdma_usart6_tx.Init.PeriphInc = DMA_PINC_DISABLE;
+ 505              		.loc 1 192 35 is_stmt 0 view .LVU182
+ 506 0168 4023     		movs	r3, #64
+ 507 016a 8360     		str	r3, [r0, #8]
+ 193:Core/Src/usart.c ****     hdma_usart6_tx.Init.MemInc = DMA_MINC_ENABLE;
+ 508              		.loc 1 193 5 is_stmt 1 view .LVU183
+ 193:Core/Src/usart.c ****     hdma_usart6_tx.Init.MemInc = DMA_MINC_ENABLE;
+ 509              		.loc 1 193 35 is_stmt 0 view .LVU184
+ 510 016c C560     		str	r5, [r0, #12]
+ 194:Core/Src/usart.c ****     hdma_usart6_tx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+ 511              		.loc 1 194 5 is_stmt 1 view .LVU185
+ 194:Core/Src/usart.c ****     hdma_usart6_tx.Init.PeriphDataAlignment = DMA_PDATAALIGN_BYTE;
+ 512              		.loc 1 194 32 is_stmt 0 view .LVU186
+ 513 016e 4FF48063 		mov	r3, #1024
+ 514 0172 0361     		str	r3, [r0, #16]
+ 195:Core/Src/usart.c ****     hdma_usart6_tx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+ 515              		.loc 1 195 5 is_stmt 1 view .LVU187
+ARM GAS  /tmp/ccZrEEaW.s 			page 16
+
+
+ 195:Core/Src/usart.c ****     hdma_usart6_tx.Init.MemDataAlignment = DMA_MDATAALIGN_BYTE;
+ 516              		.loc 1 195 45 is_stmt 0 view .LVU188
+ 517 0174 4561     		str	r5, [r0, #20]
+ 196:Core/Src/usart.c ****     hdma_usart6_tx.Init.Mode = DMA_NORMAL;
+ 518              		.loc 1 196 5 is_stmt 1 view .LVU189
+ 196:Core/Src/usart.c ****     hdma_usart6_tx.Init.Mode = DMA_NORMAL;
+ 519              		.loc 1 196 42 is_stmt 0 view .LVU190
+ 520 0176 8561     		str	r5, [r0, #24]
+ 197:Core/Src/usart.c ****     hdma_usart6_tx.Init.Priority = DMA_PRIORITY_LOW;
+ 521              		.loc 1 197 5 is_stmt 1 view .LVU191
+ 197:Core/Src/usart.c ****     hdma_usart6_tx.Init.Priority = DMA_PRIORITY_LOW;
+ 522              		.loc 1 197 30 is_stmt 0 view .LVU192
+ 523 0178 C561     		str	r5, [r0, #28]
+ 198:Core/Src/usart.c ****     hdma_usart6_tx.Init.FIFOMode = DMA_FIFOMODE_DISABLE;
+ 524              		.loc 1 198 5 is_stmt 1 view .LVU193
+ 198:Core/Src/usart.c ****     hdma_usart6_tx.Init.FIFOMode = DMA_FIFOMODE_DISABLE;
+ 525              		.loc 1 198 34 is_stmt 0 view .LVU194
+ 526 017a 0562     		str	r5, [r0, #32]
+ 199:Core/Src/usart.c ****     if (HAL_DMA_Init(&hdma_usart6_tx) != HAL_OK)
+ 527              		.loc 1 199 5 is_stmt 1 view .LVU195
+ 199:Core/Src/usart.c ****     if (HAL_DMA_Init(&hdma_usart6_tx) != HAL_OK)
+ 528              		.loc 1 199 34 is_stmt 0 view .LVU196
+ 529 017c 4562     		str	r5, [r0, #36]
+ 200:Core/Src/usart.c ****     {
+ 530              		.loc 1 200 5 is_stmt 1 view .LVU197
+ 200:Core/Src/usart.c ****     {
+ 531              		.loc 1 200 9 is_stmt 0 view .LVU198
+ 532 017e FFF7FEFF 		bl	HAL_DMA_Init
+ 533              	.LVL19:
+ 200:Core/Src/usart.c ****     {
+ 534              		.loc 1 200 8 discriminator 1 view .LVU199
+ 535 0182 18B9     		cbnz	r0, .L24
+ 536              	.L18:
+ 205:Core/Src/usart.c **** 
+ 537              		.loc 1 205 5 is_stmt 1 view .LVU200
+ 205:Core/Src/usart.c **** 
+ 538              		.loc 1 205 5 view .LVU201
+ 539 0184 0D4B     		ldr	r3, .L25+40
+ 540 0186 A363     		str	r3, [r4, #56]
+ 205:Core/Src/usart.c **** 
+ 541              		.loc 1 205 5 view .LVU202
+ 542 0188 9C63     		str	r4, [r3, #56]
+ 205:Core/Src/usart.c **** 
+ 543              		.loc 1 205 5 discriminator 1 view .LVU203
+ 544              		.loc 1 211 1 is_stmt 0 view .LVU204
+ 545 018a 4AE7     		b	.L13
+ 546              	.L24:
+ 202:Core/Src/usart.c ****     }
+ 547              		.loc 1 202 7 is_stmt 1 view .LVU205
+ 548 018c FFF7FEFF 		bl	Error_Handler
+ 549              	.LVL20:
+ 550 0190 F8E7     		b	.L18
+ 551              	.L26:
+ 552 0192 00BF     		.align	2
+ 553              	.L25:
+ 554 0194 00100140 		.word	1073811456
+ 555 0198 00140140 		.word	1073812480
+ARM GAS  /tmp/ccZrEEaW.s 			page 17
+
+
+ 556 019c 00380240 		.word	1073887232
+ 557 01a0 00040240 		.word	1073873920
+ 558 01a4 00000240 		.word	1073872896
+ 559 01a8 00000000 		.word	hdma_usart1_rx
+ 560 01ac 40640240 		.word	1073898560
+ 561 01b0 00000000 		.word	hdma_usart1_tx
+ 562 01b4 B8640240 		.word	1073898680
+ 563 01b8 00180240 		.word	1073879040
+ 564 01bc 00000000 		.word	hdma_usart6_tx
+ 565 01c0 A0640240 		.word	1073898656
+ 566              		.cfi_endproc
+ 567              	.LFE136:
+ 569              		.section	.text.HAL_UART_MspDeInit,"ax",%progbits
+ 570              		.align	1
+ 571              		.global	HAL_UART_MspDeInit
+ 572              		.syntax unified
+ 573              		.thumb
+ 574              		.thumb_func
+ 576              	HAL_UART_MspDeInit:
+ 577              	.LVL21:
+ 578              	.LFB137:
+ 212:Core/Src/usart.c **** 
+ 213:Core/Src/usart.c **** void HAL_UART_MspDeInit(UART_HandleTypeDef* uartHandle)
+ 214:Core/Src/usart.c **** {
+ 579              		.loc 1 214 1 view -0
+ 580              		.cfi_startproc
+ 581              		@ args = 0, pretend = 0, frame = 0
+ 582              		@ frame_needed = 0, uses_anonymous_args = 0
+ 583              		.loc 1 214 1 is_stmt 0 view .LVU207
+ 584 0000 10B5     		push	{r4, lr}
+ 585              	.LCFI6:
+ 586              		.cfi_def_cfa_offset 8
+ 587              		.cfi_offset 4, -8
+ 588              		.cfi_offset 14, -4
+ 589 0002 0446     		mov	r4, r0
+ 215:Core/Src/usart.c **** 
+ 216:Core/Src/usart.c ****   if(uartHandle->Instance==USART1)
+ 590              		.loc 1 216 3 is_stmt 1 view .LVU208
+ 591              		.loc 1 216 16 is_stmt 0 view .LVU209
+ 592 0004 0368     		ldr	r3, [r0]
+ 593              		.loc 1 216 5 view .LVU210
+ 594 0006 174A     		ldr	r2, .L33
+ 595 0008 9342     		cmp	r3, r2
+ 596 000a 03D0     		beq	.L31
+ 217:Core/Src/usart.c ****   {
+ 218:Core/Src/usart.c ****   /* USER CODE BEGIN USART1_MspDeInit 0 */
+ 219:Core/Src/usart.c **** 
+ 220:Core/Src/usart.c ****   /* USER CODE END USART1_MspDeInit 0 */
+ 221:Core/Src/usart.c ****     /* Peripheral clock disable */
+ 222:Core/Src/usart.c ****     __HAL_RCC_USART1_CLK_DISABLE();
+ 223:Core/Src/usart.c **** 
+ 224:Core/Src/usart.c ****     /**USART1 GPIO Configuration
+ 225:Core/Src/usart.c ****     PB7     ------> USART1_RX
+ 226:Core/Src/usart.c ****     PA9     ------> USART1_TX
+ 227:Core/Src/usart.c ****     */
+ 228:Core/Src/usart.c ****     HAL_GPIO_DeInit(GPIOB, GPIO_PIN_7);
+ 229:Core/Src/usart.c **** 
+ARM GAS  /tmp/ccZrEEaW.s 			page 18
+
+
+ 230:Core/Src/usart.c ****     HAL_GPIO_DeInit(GPIOA, GPIO_PIN_9);
+ 231:Core/Src/usart.c **** 
+ 232:Core/Src/usart.c ****     /* USART1 DMA DeInit */
+ 233:Core/Src/usart.c ****     HAL_DMA_DeInit(uartHandle->hdmarx);
+ 234:Core/Src/usart.c ****     HAL_DMA_DeInit(uartHandle->hdmatx);
+ 235:Core/Src/usart.c **** 
+ 236:Core/Src/usart.c ****     /* USART1 interrupt Deinit */
+ 237:Core/Src/usart.c ****     HAL_NVIC_DisableIRQ(USART1_IRQn);
+ 238:Core/Src/usart.c ****   /* USER CODE BEGIN USART1_MspDeInit 1 */
+ 239:Core/Src/usart.c **** 
+ 240:Core/Src/usart.c ****   /* USER CODE END USART1_MspDeInit 1 */
+ 241:Core/Src/usart.c ****   }
+ 242:Core/Src/usart.c ****   else if(uartHandle->Instance==USART6)
+ 597              		.loc 1 242 8 is_stmt 1 view .LVU211
+ 598              		.loc 1 242 10 is_stmt 0 view .LVU212
+ 599 000c 164A     		ldr	r2, .L33+4
+ 600 000e 9342     		cmp	r3, r2
+ 601 0010 19D0     		beq	.L32
+ 602              	.LVL22:
+ 603              	.L27:
+ 243:Core/Src/usart.c ****   {
+ 244:Core/Src/usart.c ****   /* USER CODE BEGIN USART6_MspDeInit 0 */
+ 245:Core/Src/usart.c **** 
+ 246:Core/Src/usart.c ****   /* USER CODE END USART6_MspDeInit 0 */
+ 247:Core/Src/usart.c ****     /* Peripheral clock disable */
+ 248:Core/Src/usart.c ****     __HAL_RCC_USART6_CLK_DISABLE();
+ 249:Core/Src/usart.c **** 
+ 250:Core/Src/usart.c ****     /**USART6 GPIO Configuration
+ 251:Core/Src/usart.c ****     PG14     ------> USART6_TX
+ 252:Core/Src/usart.c ****     PG9     ------> USART6_RX
+ 253:Core/Src/usart.c ****     */
+ 254:Core/Src/usart.c ****     HAL_GPIO_DeInit(GPIOG, GPIO_PIN_14|GPIO_PIN_9);
+ 255:Core/Src/usart.c **** 
+ 256:Core/Src/usart.c ****     /* USART6 DMA DeInit */
+ 257:Core/Src/usart.c ****     HAL_DMA_DeInit(uartHandle->hdmatx);
+ 258:Core/Src/usart.c ****   /* USER CODE BEGIN USART6_MspDeInit 1 */
+ 259:Core/Src/usart.c **** 
+ 260:Core/Src/usart.c ****   /* USER CODE END USART6_MspDeInit 1 */
+ 261:Core/Src/usart.c ****   }
+ 262:Core/Src/usart.c **** }
+ 604              		.loc 1 262 1 view .LVU213
+ 605 0012 10BD     		pop	{r4, pc}
+ 606              	.LVL23:
+ 607              	.L31:
+ 222:Core/Src/usart.c **** 
+ 608              		.loc 1 222 5 is_stmt 1 view .LVU214
+ 609 0014 02F59432 		add	r2, r2, #75776
+ 610 0018 536C     		ldr	r3, [r2, #68]
+ 611 001a 23F01003 		bic	r3, r3, #16
+ 612 001e 5364     		str	r3, [r2, #68]
+ 228:Core/Src/usart.c **** 
+ 613              		.loc 1 228 5 view .LVU215
+ 614 0020 8021     		movs	r1, #128
+ 615 0022 1248     		ldr	r0, .L33+8
+ 616              	.LVL24:
+ 228:Core/Src/usart.c **** 
+ 617              		.loc 1 228 5 is_stmt 0 view .LVU216
+ARM GAS  /tmp/ccZrEEaW.s 			page 19
+
+
+ 618 0024 FFF7FEFF 		bl	HAL_GPIO_DeInit
+ 619              	.LVL25:
+ 230:Core/Src/usart.c **** 
+ 620              		.loc 1 230 5 is_stmt 1 view .LVU217
+ 621 0028 4FF40071 		mov	r1, #512
+ 622 002c 1048     		ldr	r0, .L33+12
+ 623 002e FFF7FEFF 		bl	HAL_GPIO_DeInit
+ 624              	.LVL26:
+ 233:Core/Src/usart.c ****     HAL_DMA_DeInit(uartHandle->hdmatx);
+ 625              		.loc 1 233 5 view .LVU218
+ 626 0032 E06B     		ldr	r0, [r4, #60]
+ 627 0034 FFF7FEFF 		bl	HAL_DMA_DeInit
+ 628              	.LVL27:
+ 234:Core/Src/usart.c **** 
+ 629              		.loc 1 234 5 view .LVU219
+ 630 0038 A06B     		ldr	r0, [r4, #56]
+ 631 003a FFF7FEFF 		bl	HAL_DMA_DeInit
+ 632              	.LVL28:
+ 237:Core/Src/usart.c ****   /* USER CODE BEGIN USART1_MspDeInit 1 */
+ 633              		.loc 1 237 5 view .LVU220
+ 634 003e 2520     		movs	r0, #37
+ 635 0040 FFF7FEFF 		bl	HAL_NVIC_DisableIRQ
+ 636              	.LVL29:
+ 637 0044 E5E7     		b	.L27
+ 638              	.LVL30:
+ 639              	.L32:
+ 248:Core/Src/usart.c **** 
+ 640              		.loc 1 248 5 view .LVU221
+ 641 0046 02F59232 		add	r2, r2, #74752
+ 642 004a 536C     		ldr	r3, [r2, #68]
+ 643 004c 23F02003 		bic	r3, r3, #32
+ 644 0050 5364     		str	r3, [r2, #68]
+ 254:Core/Src/usart.c **** 
+ 645              		.loc 1 254 5 view .LVU222
+ 646 0052 4FF48441 		mov	r1, #16896
+ 647 0056 0748     		ldr	r0, .L33+16
+ 648              	.LVL31:
+ 254:Core/Src/usart.c **** 
+ 649              		.loc 1 254 5 is_stmt 0 view .LVU223
+ 650 0058 FFF7FEFF 		bl	HAL_GPIO_DeInit
+ 651              	.LVL32:
+ 257:Core/Src/usart.c ****   /* USER CODE BEGIN USART6_MspDeInit 1 */
+ 652              		.loc 1 257 5 is_stmt 1 view .LVU224
+ 653 005c A06B     		ldr	r0, [r4, #56]
+ 654 005e FFF7FEFF 		bl	HAL_DMA_DeInit
+ 655              	.LVL33:
+ 656              		.loc 1 262 1 is_stmt 0 view .LVU225
+ 657 0062 D6E7     		b	.L27
+ 658              	.L34:
+ 659              		.align	2
+ 660              	.L33:
+ 661 0064 00100140 		.word	1073811456
+ 662 0068 00140140 		.word	1073812480
+ 663 006c 00040240 		.word	1073873920
+ 664 0070 00000240 		.word	1073872896
+ 665 0074 00180240 		.word	1073879040
+ 666              		.cfi_endproc
+ARM GAS  /tmp/ccZrEEaW.s 			page 20
+
+
+ 667              	.LFE137:
+ 669              		.global	hdma_usart6_tx
+ 670              		.section	.bss.hdma_usart6_tx,"aw",%nobits
+ 671              		.align	2
+ 674              	hdma_usart6_tx:
+ 675 0000 00000000 		.space	96
+ 675      00000000 
+ 675      00000000 
+ 675      00000000 
+ 675      00000000 
+ 676              		.global	hdma_usart1_tx
+ 677              		.section	.bss.hdma_usart1_tx,"aw",%nobits
+ 678              		.align	2
+ 681              	hdma_usart1_tx:
+ 682 0000 00000000 		.space	96
+ 682      00000000 
+ 682      00000000 
+ 682      00000000 
+ 682      00000000 
+ 683              		.global	hdma_usart1_rx
+ 684              		.section	.bss.hdma_usart1_rx,"aw",%nobits
+ 685              		.align	2
+ 688              	hdma_usart1_rx:
+ 689 0000 00000000 		.space	96
+ 689      00000000 
+ 689      00000000 
+ 689      00000000 
+ 689      00000000 
+ 690              		.global	huart6
+ 691              		.section	.bss.huart6,"aw",%nobits
+ 692              		.align	2
+ 695              	huart6:
+ 696 0000 00000000 		.space	72
+ 696      00000000 
+ 696      00000000 
+ 696      00000000 
+ 696      00000000 
+ 697              		.global	huart1
+ 698              		.section	.bss.huart1,"aw",%nobits
+ 699              		.align	2
+ 702              	huart1:
+ 703 0000 00000000 		.space	72
+ 703      00000000 
+ 703      00000000 
+ 703      00000000 
+ 703      00000000 
+ 704              		.text
+ 705              	.Letext0:
+ 706              		.file 2 "Drivers/CMSIS/Device/ST/STM32F4xx/Include/stm32f407xx.h"
+ 707              		.file 3 "/usr/lib/gcc/arm-none-eabi/13.2.1/include/stdint.h"
+ 708              		.file 4 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_def.h"
+ 709              		.file 5 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_gpio.h"
+ 710              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_dma.h"
+ 711              		.file 7 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h"
+ 712              		.file 8 "Core/Inc/usart.h"
+ 713              		.file 9 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_cortex.h"
+ 714              		.file 10 "Core/Inc/main.h"
+ARM GAS  /tmp/ccZrEEaW.s 			page 21
+
+
+ARM GAS  /tmp/ccZrEEaW.s 			page 22
+
+
+DEFINED SYMBOLS
+                            *ABS*:00000000 usart.c
+     /tmp/ccZrEEaW.s:21     .text.MX_USART1_UART_Init:00000000 $t
+     /tmp/ccZrEEaW.s:27     .text.MX_USART1_UART_Init:00000000 MX_USART1_UART_Init
+     /tmp/ccZrEEaW.s:85     .text.MX_USART1_UART_Init:0000002c $d
+     /tmp/ccZrEEaW.s:702    .bss.huart1:00000000 huart1
+     /tmp/ccZrEEaW.s:91     .text.MX_USART6_UART_Init:00000000 $t
+     /tmp/ccZrEEaW.s:97     .text.MX_USART6_UART_Init:00000000 MX_USART6_UART_Init
+     /tmp/ccZrEEaW.s:155    .text.MX_USART6_UART_Init:0000002c $d
+     /tmp/ccZrEEaW.s:695    .bss.huart6:00000000 huart6
+     /tmp/ccZrEEaW.s:161    .text.HAL_UART_MspInit:00000000 $t
+     /tmp/ccZrEEaW.s:167    .text.HAL_UART_MspInit:00000000 HAL_UART_MspInit
+     /tmp/ccZrEEaW.s:554    .text.HAL_UART_MspInit:00000194 $d
+     /tmp/ccZrEEaW.s:688    .bss.hdma_usart1_rx:00000000 hdma_usart1_rx
+     /tmp/ccZrEEaW.s:681    .bss.hdma_usart1_tx:00000000 hdma_usart1_tx
+     /tmp/ccZrEEaW.s:674    .bss.hdma_usart6_tx:00000000 hdma_usart6_tx
+     /tmp/ccZrEEaW.s:570    .text.HAL_UART_MspDeInit:00000000 $t
+     /tmp/ccZrEEaW.s:576    .text.HAL_UART_MspDeInit:00000000 HAL_UART_MspDeInit
+     /tmp/ccZrEEaW.s:661    .text.HAL_UART_MspDeInit:00000064 $d
+     /tmp/ccZrEEaW.s:671    .bss.hdma_usart6_tx:00000000 $d
+     /tmp/ccZrEEaW.s:678    .bss.hdma_usart1_tx:00000000 $d
+     /tmp/ccZrEEaW.s:685    .bss.hdma_usart1_rx:00000000 $d
+     /tmp/ccZrEEaW.s:692    .bss.huart6:00000000 $d
+     /tmp/ccZrEEaW.s:699    .bss.huart1:00000000 $d
+
+UNDEFINED SYMBOLS
+HAL_UART_Init
+Error_Handler
+HAL_GPIO_Init
+HAL_DMA_Init
+HAL_NVIC_SetPriority
+HAL_NVIC_EnableIRQ
+HAL_GPIO_DeInit
+HAL_DMA_DeInit
+HAL_NVIC_DisableIRQ

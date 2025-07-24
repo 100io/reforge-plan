@@ -31,6 +31,7 @@
 #include "bsp_led.h"
 #include "bsp_delay.h"
 #include "bsp_buzzer.h"
+#include "user_print.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -103,23 +104,24 @@ int main(void)
   MX_CAN2_Init();
   MX_TIM8_Init();
   MX_USART6_UART_Init();
+  MX_USART1_UART_Init();
   /* USER CODE BEGIN 2 */
 
   /* USER CODE END 2 */
 
   /* Infinite loop */
   /* USER CODE BEGIN WHILE */
-  delay_init();
-  
+//   delay_init();
+  uint8_t buf[] = {0xAA, 0x0C, 0x00, 0x00, 0x80, 0x3F, 0x00, 0x00, 0xC8, 0x42, 0x00, 0x00, 0x00, 0x00, 0x6D, 0x91, 0xDD};
   while (1)
   {
-        
+      HAL_UART_Transmit(&huart1, buf, sizeof(buf), HAL_MAX_DELAY);
       // buzzer_set(1089, 50);
       // Music_Select(2);
 
-    /* USER CODE END WHILE */
+      /* USER CODE END WHILE */
 
-    /* USER CODE BEGIN 3 */
+      /* USER CODE BEGIN 3 */
   }
   /* USER CODE END 3 */
 }

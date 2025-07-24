@@ -1,0 +1,24 @@
+{
+    "configurations": [
+        {
+            "name": "Linux",
+            "includePath": [
+                "${workspaceFolder}/**",
+                "${workspaceFolder}/bsp/boards/Inc ",
+                "${workspaceFolder}/bsp/devices/Inc ",
+                "${workspaceFolder}/components/AHRS ",
+                "${workspaceFolder}/components/controller ",
+                "${workspaceFolder}/components/math ",
+                "${workspaceFolder}/components/surpport ",
+                "${workspaceFolder}/app/Inc "
+            ],
+            "defines": [],
+            "compilerPath": "/usr/bin/gcc",
+            "cStandard": "c17",
+            "cppStandard": "gnu++17",
+            "intelliSenseMode": "linux-gcc-x64",
+            "configurationProvider": "ms-vscode.makefile-tools"
+        }
+    ],
+    "version": 4
+}

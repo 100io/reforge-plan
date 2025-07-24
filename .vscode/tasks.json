@@ -1,0 +1,28 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Download",
+			"type": "shell",
+			"command": "openocd",
+			"args": [
+				"-f",
+				"/usr/local/share/openocd/scripts/interface/stlink.cfg",
+				// "D:/Toolchain/openocd-20240916/OpenOCD-20240916-0.12.0/share/openocd/scripts/interface/stlink-v1.cfg",
+				"-f", //选择下载器
+				"/usr/local/share/openocd/scripts/target/stm32f4x.cfg",
+				// "D:/Toolchain/openocd-20240916/OpenOCD-20240916-0.12.0/share/openocd/scripts/target/stm32f1x.cfg",
+				"-c", //选择芯片型号
+				"program build/reforge-plan.hex verify reset exit"
+				//build文件夹下的XXX.hex文件
+			],
+			"problemMatcher": [
+				"$gcc"
+			],
+			"group": {
+				"kind": "build",
+				"isDefault": true
+			}
+		}
+	]
+}

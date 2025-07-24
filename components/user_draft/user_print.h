@@ -21,7 +21,7 @@
 @brief:
 */
 #define USART_DMA_MODE  1
-#define USB_CDC_MODE 1   
+#define USB_CDC_MODE 0   
 /*-----------------settings
 --------------------------------------------------------
 @brief:

@@ -1,4 +1,4 @@
-ARM GAS  /tmp/cc9W92qu.s 			page 1
+ARM GAS  /tmp/cc8Lv4Oe.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  /tmp/cc9W92qu.s 			page 1
   27:app/Src/can_receive.c **** //获得电机数据
   28:app/Src/can_receive.c **** #define get_motor_measure(ptr, data)                                   \
   29:app/Src/can_receive.c ****     {                                                                  \
-ARM GAS  /tmp/cc9W92qu.s 			page 2
+ARM GAS  /tmp/cc8Lv4Oe.s 			page 2
 
 
   30:app/Src/can_receive.c ****         (ptr)->last_ecd = (ptr)->ecd;                                  \
@@ -69,7 +69,7 @@ ARM GAS  /tmp/cc9W92qu.s 			page 1
   35:app/Src/can_receive.c ****     }
   36:app/Src/can_receive.c **** /*-----------------app functions
   37:app/Src/can_receive.c **** --------------------------------------------------------
-  38:app/Src/can_receive.c **** @brief:下面的电机控制函数为基础的电机电流控制，范围在
+  38:app/Src/can_receive.c **** @brief:下面的电机控制函数为基础的电机电流控制，范围在(-16384,16384)
   39:app/Src/can_receive.c **** */
   40:app/Src/can_receive.c **** //
   41:app/Src/can_receive.c **** void CAN_cmd_chassis(int16_t motor1, int16_t motor2, int16_t motor3, int16_t motor4)
@@ -118,7 +118,7 @@ ARM GAS  /tmp/cc9W92qu.s 			page 1
   48:app/Src/can_receive.c ****     chassis_can_send_data[0] = motor1 >> 8;
   66              		.loc 1 48 5 is_stmt 1 view .LVU13
   67              		.loc 1 48 30 is_stmt 0 view .LVU14
-ARM GAS  /tmp/cc9W92qu.s 			page 3
+ARM GAS  /tmp/cc8Lv4Oe.s 			page 3
 
 
   68 001a 0C4A     		ldr	r2, .L3+4
@@ -178,7 +178,7 @@ ARM GAS  /tmp/cc9W92qu.s 			page 1
  112              	.L3:
  113 0048 00000000 		.word	chassis_tx_message
  114 004c 00000000 		.word	chassis_can_send_data
-ARM GAS  /tmp/cc9W92qu.s 			page 4
+ARM GAS  /tmp/cc8Lv4Oe.s 			page 4
 
 
  115 0050 00000000 		.word	hcan1
@@ -238,7 +238,7 @@ ARM GAS  /tmp/cc9W92qu.s 			page 1
  162              		.loc 1 67 27 is_stmt 0 view .LVU45
  163 0016 0822     		movs	r2, #8
  164 0018 0A61     		str	r2, [r1, #16]
-ARM GAS  /tmp/cc9W92qu.s 			page 5
+ARM GAS  /tmp/cc8Lv4Oe.s 			page 5
 
 
   68:app/Src/can_receive.c ****     gimbal_can_send_data[0] = (yaw >> 8);
@@ -298,7 +298,7 @@ ARM GAS  /tmp/cc9W92qu.s 			page 1
  209              	.L8:
  210              		.align	2
  211              	.L7:
-ARM GAS  /tmp/cc9W92qu.s 			page 6
+ARM GAS  /tmp/cc8Lv4Oe.s 			page 6
 
 
  212 0048 00000000 		.word	gimbal_tx_message
@@ -358,7 +358,7 @@ ARM GAS  /tmp/cc9W92qu.s 			page 1
   90:app/Src/can_receive.c ****     case CAN_3508_M2_ID:
   91:app/Src/can_receive.c ****     case CAN_3508_M3_ID:
   92:app/Src/can_receive.c ****     case CAN_3508_M4_ID:
-ARM GAS  /tmp/cc9W92qu.s 			page 7
+ARM GAS  /tmp/cc8Lv4Oe.s 			page 7
 
 
   93:app/Src/can_receive.c ****     case CAN_YAW_MOTOR_ID:
@@ -418,7 +418,7 @@ ARM GAS  /tmp/cc9W92qu.s 			page 1
  103:app/Src/can_receive.c **** 
  104:app/Src/can_receive.c ****     default:
  105:app/Src/can_receive.c ****     {
-ARM GAS  /tmp/cc9W92qu.s 			page 8
+ARM GAS  /tmp/cc8Lv4Oe.s 			page 8
 
 
  106:app/Src/can_receive.c ****         break;
@@ -478,7 +478,7 @@ ARM GAS  /tmp/cc9W92qu.s 			page 1
  344              		.loc 1 117 5 is_stmt 1 view .LVU92
  345              		.loc 1 117 28 is_stmt 0 view .LVU93
  346 0010 CB60     		str	r3, [r1, #12]
-ARM GAS  /tmp/cc9W92qu.s 			page 9
+ARM GAS  /tmp/cc8Lv4Oe.s 			page 9
 
 
  118:app/Src/can_receive.c ****     chassis_tx_message.DLC = 0x08;
@@ -538,24 +538,24 @@ ARM GAS  /tmp/cc9W92qu.s 			page 1
  389              	.L16:
  390 0038 00000000 		.word	chassis_tx_message
  391 003c 00000000 		.word	chassis_can_send_data
-ARM GAS  /tmp/cc9W92qu.s 			page 10
+ARM GAS  /tmp/cc8Lv4Oe.s 			page 10
 
 
  392 0040 00000000 		.word	hcan1
  393              		.cfi_endproc
  394              	.LFE137:
- 396              		.section	.text.get_yaw_motor_point,"ax",%progbits
+ 396              		.section	.text.p_get_yaw_motor_point,"ax",%progbits
  397              		.align	1
- 398              		.global	get_yaw_motor_point
+ 398              		.global	p_get_yaw_motor_point
  399              		.syntax unified
  400              		.thumb
  401              		.thumb_func
- 403              	get_yaw_motor_point:
+ 403              	p_get_yaw_motor_point:
  404              	.LFB138:
  130:app/Src/can_receive.c **** 
  131:app/Src/can_receive.c **** //获得电机数据指针
  132:app/Src/can_receive.c **** /* 只读 返回yaw轴电机数据指针 */
- 133:app/Src/can_receive.c **** const motor_measure_t *get_yaw_motor_point(void)
+ 133:app/Src/can_receive.c **** const motor_measure_t *p_get_yaw_motor_point(void)
  134:app/Src/can_receive.c **** {
  405              		.loc 1 134 1 is_stmt 1 view -0
  406              		.cfi_startproc
@@ -574,16 +574,16 @@ ARM GAS  /tmp/cc9W92qu.s 			page 1
  417 0004 28000000 		.word	motor_measure+40
  418              		.cfi_endproc
  419              	.LFE138:
- 421              		.section	.text.get_pitch_motor_point,"ax",%progbits
+ 421              		.section	.text.p_get_pitch_motor_point,"ax",%progbits
  422              		.align	1
- 423              		.global	get_pitch_motor_point
+ 423              		.global	p_get_pitch_motor_point
  424              		.syntax unified
  425              		.thumb
  426              		.thumb_func
- 428              	get_pitch_motor_point:
+ 428              	p_get_pitch_motor_point:
  429              	.LFB139:
  137:app/Src/can_receive.c **** /* 只读 返回pitch轴电机数据指针 */
- 138:app/Src/can_receive.c **** const motor_measure_t *get_pitch_motor_point(void)
+ 138:app/Src/can_receive.c **** const motor_measure_t *p_get_pitch_motor_point(void)
  139:app/Src/can_receive.c **** {
  430              		.loc 1 139 1 is_stmt 1 view -0
  431              		.cfi_startproc
@@ -598,23 +598,23 @@ ARM GAS  /tmp/cc9W92qu.s 			page 1
  438 0002 7047     		bx	lr
  439              	.L23:
  440              		.align	2
-ARM GAS  /tmp/cc9W92qu.s 			page 11
+ARM GAS  /tmp/cc8Lv4Oe.s 			page 11
 
 
  441              	.L22:
  442 0004 32000000 		.word	motor_measure+50
  443              		.cfi_endproc
  444              	.LFE139:
- 446              		.section	.text.get_trigger_motor_point,"ax",%progbits
+ 446              		.section	.text.p_get_trigger_motor_point,"ax",%progbits
  447              		.align	1
- 448              		.global	get_trigger_motor_point
+ 448              		.global	p_get_trigger_motor_point
  449              		.syntax unified
  450              		.thumb
  451              		.thumb_func
- 453              	get_trigger_motor_point:
+ 453              	p_get_trigger_motor_point:
  454              	.LFB140:
  142:app/Src/can_receive.c **** /* 只读 返回拨弹电机数据指针 */
- 143:app/Src/can_receive.c **** const motor_measure_t *get_trigger_motor_point(void)
+ 143:app/Src/can_receive.c **** const motor_measure_t *p_get_trigger_motor_point(void)
  144:app/Src/can_receive.c **** {
  455              		.loc 1 144 1 is_stmt 1 view -0
  456              		.cfi_startproc
@@ -633,17 +633,17 @@ ARM GAS  /tmp/cc9W92qu.s 			page 1
  467 0004 3C000000 		.word	motor_measure+60
  468              		.cfi_endproc
  469              	.LFE140:
- 471              		.section	.text.get_chassis_motor_point,"ax",%progbits
+ 471              		.section	.text.p_get_chassis_motor_point,"ax",%progbits
  472              		.align	1
- 473              		.global	get_chassis_motor_point
+ 473              		.global	p_get_chassis_motor_point
  474              		.syntax unified
  475              		.thumb
  476              		.thumb_func
- 478              	get_chassis_motor_point:
+ 478              	p_get_chassis_motor_point:
  479              	.LVL15:
  480              	.LFB141:
  147:app/Src/can_receive.c **** /* 只读 返回底盘电机数据指针 用i进行索引*/
- 148:app/Src/can_receive.c **** const motor_measure_t *get_chassis_motor_point(uint8_t i)
+ 148:app/Src/can_receive.c **** const motor_measure_t *p_get_chassis_motor_point(uint8_t i)
  149:app/Src/can_receive.c **** {
  481              		.loc 1 149 1 is_stmt 1 view -0
  482              		.cfi_startproc
@@ -658,7 +658,7 @@ ARM GAS  /tmp/cc9W92qu.s 			page 1
  490              		.loc 1 150 12 view .LVU126
  491 0004 00EB8000 		add	r0, r0, r0, lsl #2
  151:app/Src/can_receive.c **** }
-ARM GAS  /tmp/cc9W92qu.s 			page 12
+ARM GAS  /tmp/cc8Lv4Oe.s 			page 12
 
 
  492              		.loc 1 151 1 view .LVU127
@@ -717,47 +717,47 @@ ARM GAS  /tmp/cc9W92qu.s 			page 1
  544              		.file 6 "Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_can.h"
  545              		.file 7 "Core/Inc/can.h"
  546              		.file 8 "app/Inc/can_receive.h"
-ARM GAS  /tmp/cc9W92qu.s 			page 13
+ARM GAS  /tmp/cc8Lv4Oe.s 			page 13
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 can_receive.c
-     /tmp/cc9W92qu.s:21     .text.CAN_cmd_chassis:00000000 $t
-     /tmp/cc9W92qu.s:27     .text.CAN_cmd_chassis:00000000 CAN_cmd_chassis
-     /tmp/cc9W92qu.s:113    .text.CAN_cmd_chassis:00000048 $d
-     /tmp/cc9W92qu.s:530    .bss.chassis_tx_message:00000000 chassis_tx_message
-     /tmp/cc9W92qu.s:518    .bss.chassis_can_send_data:00000000 chassis_can_send_data
-     /tmp/cc9W92qu.s:120    .text.CAN_cmd_gimbal:00000000 $t
-     /tmp/cc9W92qu.s:126    .text.CAN_cmd_gimbal:00000000 CAN_cmd_gimbal
-     /tmp/cc9W92qu.s:212    .text.CAN_cmd_gimbal:00000048 $d
-     /tmp/cc9W92qu.s:524    .bss.gimbal_tx_message:00000000 gimbal_tx_message
-     /tmp/cc9W92qu.s:512    .bss.gimbal_can_send_data:00000000 gimbal_can_send_data
-     /tmp/cc9W92qu.s:219    .text.HAL_CAN_RxFifo0MsgPendingCallback:00000000 $t
-     /tmp/cc9W92qu.s:225    .text.HAL_CAN_RxFifo0MsgPendingCallback:00000000 HAL_CAN_RxFifo0MsgPendingCallback
-     /tmp/cc9W92qu.s:309    .text.HAL_CAN_RxFifo0MsgPendingCallback:0000007c $d
-     /tmp/cc9W92qu.s:506    .bss.i.0:00000000 i.0
-     /tmp/cc9W92qu.s:536    .bss.motor_measure:00000000 motor_measure
-     /tmp/cc9W92qu.s:315    .text.CAN_cmd_chassis_reset_ID:00000000 $t
-     /tmp/cc9W92qu.s:321    .text.CAN_cmd_chassis_reset_ID:00000000 CAN_cmd_chassis_reset_ID
-     /tmp/cc9W92qu.s:390    .text.CAN_cmd_chassis_reset_ID:00000038 $d
-     /tmp/cc9W92qu.s:397    .text.get_yaw_motor_point:00000000 $t
-     /tmp/cc9W92qu.s:403    .text.get_yaw_motor_point:00000000 get_yaw_motor_point
-     /tmp/cc9W92qu.s:417    .text.get_yaw_motor_point:00000004 $d
-     /tmp/cc9W92qu.s:422    .text.get_pitch_motor_point:00000000 $t
-     /tmp/cc9W92qu.s:428    .text.get_pitch_motor_point:00000000 get_pitch_motor_point
-     /tmp/cc9W92qu.s:442    .text.get_pitch_motor_point:00000004 $d
-     /tmp/cc9W92qu.s:447    .text.get_trigger_motor_point:00000000 $t
-     /tmp/cc9W92qu.s:453    .text.get_trigger_motor_point:00000000 get_trigger_motor_point
-     /tmp/cc9W92qu.s:467    .text.get_trigger_motor_point:00000004 $d
-     /tmp/cc9W92qu.s:472    .text.get_chassis_motor_point:00000000 $t
-     /tmp/cc9W92qu.s:478    .text.get_chassis_motor_point:00000000 get_chassis_motor_point
-     /tmp/cc9W92qu.s:499    .text.get_chassis_motor_point:00000010 $d
-     /tmp/cc9W92qu.s:507    .bss.i.0:00000000 $d
-     /tmp/cc9W92qu.s:509    .bss.gimbal_can_send_data:00000000 $d
-     /tmp/cc9W92qu.s:515    .bss.chassis_can_send_data:00000000 $d
-     /tmp/cc9W92qu.s:521    .bss.gimbal_tx_message:00000000 $d
-     /tmp/cc9W92qu.s:527    .bss.chassis_tx_message:00000000 $d
-     /tmp/cc9W92qu.s:533    .bss.motor_measure:00000000 $d
+     /tmp/cc8Lv4Oe.s:21     .text.CAN_cmd_chassis:00000000 $t
+     /tmp/cc8Lv4Oe.s:27     .text.CAN_cmd_chassis:00000000 CAN_cmd_chassis
+     /tmp/cc8Lv4Oe.s:113    .text.CAN_cmd_chassis:00000048 $d
+     /tmp/cc8Lv4Oe.s:530    .bss.chassis_tx_message:00000000 chassis_tx_message
+     /tmp/cc8Lv4Oe.s:518    .bss.chassis_can_send_data:00000000 chassis_can_send_data
+     /tmp/cc8Lv4Oe.s:120    .text.CAN_cmd_gimbal:00000000 $t
+     /tmp/cc8Lv4Oe.s:126    .text.CAN_cmd_gimbal:00000000 CAN_cmd_gimbal
+     /tmp/cc8Lv4Oe.s:212    .text.CAN_cmd_gimbal:00000048 $d
+     /tmp/cc8Lv4Oe.s:524    .bss.gimbal_tx_message:00000000 gimbal_tx_message
+     /tmp/cc8Lv4Oe.s:512    .bss.gimbal_can_send_data:00000000 gimbal_can_send_data
+     /tmp/cc8Lv4Oe.s:219    .text.HAL_CAN_RxFifo0MsgPendingCallback:00000000 $t
+     /tmp/cc8Lv4Oe.s:225    .text.HAL_CAN_RxFifo0MsgPendingCallback:00000000 HAL_CAN_RxFifo0MsgPendingCallback
+     /tmp/cc8Lv4Oe.s:309    .text.HAL_CAN_RxFifo0MsgPendingCallback:0000007c $d
+     /tmp/cc8Lv4Oe.s:506    .bss.i.0:00000000 i.0
+     /tmp/cc8Lv4Oe.s:536    .bss.motor_measure:00000000 motor_measure
+     /tmp/cc8Lv4Oe.s:315    .text.CAN_cmd_chassis_reset_ID:00000000 $t
+     /tmp/cc8Lv4Oe.s:321    .text.CAN_cmd_chassis_reset_ID:00000000 CAN_cmd_chassis_reset_ID
+     /tmp/cc8Lv4Oe.s:390    .text.CAN_cmd_chassis_reset_ID:00000038 $d
+     /tmp/cc8Lv4Oe.s:397    .text.p_get_yaw_motor_point:00000000 $t
+     /tmp/cc8Lv4Oe.s:403    .text.p_get_yaw_motor_point:00000000 p_get_yaw_motor_point
+     /tmp/cc8Lv4Oe.s:417    .text.p_get_yaw_motor_point:00000004 $d
+     /tmp/cc8Lv4Oe.s:422    .text.p_get_pitch_motor_point:00000000 $t
+     /tmp/cc8Lv4Oe.s:428    .text.p_get_pitch_motor_point:00000000 p_get_pitch_motor_point
+     /tmp/cc8Lv4Oe.s:442    .text.p_get_pitch_motor_point:00000004 $d
+     /tmp/cc8Lv4Oe.s:447    .text.p_get_trigger_motor_point:00000000 $t
+     /tmp/cc8Lv4Oe.s:453    .text.p_get_trigger_motor_point:00000000 p_get_trigger_motor_point
+     /tmp/cc8Lv4Oe.s:467    .text.p_get_trigger_motor_point:00000004 $d
+     /tmp/cc8Lv4Oe.s:472    .text.p_get_chassis_motor_point:00000000 $t
+     /tmp/cc8Lv4Oe.s:478    .text.p_get_chassis_motor_point:00000000 p_get_chassis_motor_point
+     /tmp/cc8Lv4Oe.s:499    .text.p_get_chassis_motor_point:00000010 $d
+     /tmp/cc8Lv4Oe.s:507    .bss.i.0:00000000 $d
+     /tmp/cc8Lv4Oe.s:509    .bss.gimbal_can_send_data:00000000 $d
+     /tmp/cc8Lv4Oe.s:515    .bss.chassis_can_send_data:00000000 $d
+     /tmp/cc8Lv4Oe.s:521    .bss.gimbal_tx_message:00000000 $d
+     /tmp/cc8Lv4Oe.s:527    .bss.chassis_tx_message:00000000 $d
+     /tmp/cc8Lv4Oe.s:533    .bss.motor_measure:00000000 $d
 
 UNDEFINED SYMBOLS
 HAL_CAN_AddTxMessage

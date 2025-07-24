@@ -27,11 +27,13 @@ build/main.o: Core/Src/main.c Core/Inc/main.h \
  Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr_ex.h \
  Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_spi.h \
  Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h \
- Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h Core/Inc/can.h \
- Core/Inc/main.h Core/Inc/i2c.h Core/Inc/spi.h Core/Inc/tim.h \
- Core/Inc/gpio.h bsp/devices/Inc/bsp_led.h \
- components/surpport/struct_typedef.h bsp/boards/Inc/bsp_delay.h \
- bsp/devices/Inc/bsp_buzzer.h
+ Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h \
+ Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h Core/Inc/can.h \
+ Core/Inc/main.h Core/Inc/dma.h Core/Inc/i2c.h Core/Inc/spi.h \
+ Core/Inc/tim.h Core/Inc/usart.h Core/Inc/gpio.h \
+ bsp/devices/Inc/bsp_led.h components/surpport/struct_typedef.h \
+ bsp/boards/Inc/bsp_delay.h bsp/devices/Inc/bsp_buzzer.h \
+ components/user_draft/user_print.h
 Core/Inc/main.h:
 Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal.h:
 Core/Inc/stm32f4xx_hal_conf.h:
@@ -64,13 +66,17 @@ Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_pwr_ex.h:
 Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_spi.h:
 Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim.h:
 Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_tim_ex.h:
+Drivers/STM32F4xx_HAL_Driver/Inc/stm32f4xx_hal_uart.h:
 Core/Inc/can.h:
 Core/Inc/main.h:
+Core/Inc/dma.h:
 Core/Inc/i2c.h:
 Core/Inc/spi.h:
 Core/Inc/tim.h:
+Core/Inc/usart.h:
 Core/Inc/gpio.h:
 bsp/devices/Inc/bsp_led.h:
 components/surpport/struct_typedef.h:
 bsp/boards/Inc/bsp_delay.h:
 bsp/devices/Inc/bsp_buzzer.h:
+components/user_draft/user_print.h:

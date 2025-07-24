@@ -1,4 +1,4 @@
-ARM GAS  /tmp/ccSq1xni.s 			page 1
+ARM GAS  /tmp/ccYz1lGO.s 			page 1
 
 
    1              		.cpu cortex-m4
@@ -58,7 +58,7 @@ ARM GAS  /tmp/ccSq1xni.s 			page 1
   27:bsp/devices/Src/bsp_ist8310.c **** #if RTOS_MODE == 0
   28:bsp/devices/Src/bsp_ist8310.c **** #define ist8310_delay_ms(ms) \
   29:bsp/devices/Src/bsp_ist8310.c ****     delay_ms(ms)
-ARM GAS  /tmp/ccSq1xni.s 			page 2
+ARM GAS  /tmp/ccYz1lGO.s 			page 2
 
 
   30:bsp/devices/Src/bsp_ist8310.c **** #else
@@ -118,7 +118,7 @@ ARM GAS  /tmp/ccSq1xni.s 			page 1
   58              		.loc 1 55 1 is_stmt 0 view .LVU6
   59 001c 9DF81700 		ldrb	r0, [sp, #23]	@ zero_extendqisi2
   60 0020 07B0     		add	sp, sp, #28
-ARM GAS  /tmp/ccSq1xni.s 			page 3
+ARM GAS  /tmp/ccYz1lGO.s 			page 3
 
 
   61              	.LCFI2:
@@ -178,7 +178,7 @@ ARM GAS  /tmp/ccSq1xni.s 			page 1
  112              	.LVL7:
   61:bsp/devices/Src/bsp_ist8310.c **** }
  113              		.loc 1 61 1 view .LVU13
-ARM GAS  /tmp/ccSq1xni.s 			page 4
+ARM GAS  /tmp/ccYz1lGO.s 			page 4
 
 
  114 0020 07B0     		add	sp, sp, #28
@@ -238,7 +238,7 @@ ARM GAS  /tmp/ccSq1xni.s 			page 1
   67:bsp/devices/Src/bsp_ist8310.c **** }
  165              		.loc 1 67 1 view .LVU20
  166 0018 05B0     		add	sp, sp, #20
-ARM GAS  /tmp/ccSq1xni.s 			page 5
+ARM GAS  /tmp/ccYz1lGO.s 			page 5
 
 
  167              	.LCFI8:
@@ -298,7 +298,7 @@ ARM GAS  /tmp/ccSq1xni.s 			page 1
  217              		.loc 1 73 1 view .LVU27
  218 0018 05B0     		add	sp, sp, #20
  219              	.LCFI11:
-ARM GAS  /tmp/ccSq1xni.s 			page 6
+ARM GAS  /tmp/ccYz1lGO.s 			page 6
 
 
  220              		.cfi_def_cfa_offset 4
@@ -358,7 +358,7 @@ ARM GAS  /tmp/ccSq1xni.s 			page 1
  257              	.LVL19:
   93:bsp/devices/Src/bsp_ist8310.c ****     ist8310_com_init();
  258              		.loc 1 93 5 view .LVU34
-ARM GAS  /tmp/ccSq1xni.s 			page 7
+ARM GAS  /tmp/ccYz1lGO.s 			page 7
 
 
  259 0006 FFF7FEFF 		bl	ist8310_com_init
@@ -418,7 +418,7 @@ ARM GAS  /tmp/ccSq1xni.s 			page 1
  110:bsp/devices/Src/bsp_ist8310.c ****     for (writeNum = 0; writeNum < IST8310_WRITE_REG_NUM; writeNum++)
  111:bsp/devices/Src/bsp_ist8310.c ****     {
  112:bsp/devices/Src/bsp_ist8310.c ****         ist8310_IIC_write_single_reg(ist8310_write_reg_data_error[writeNum][0], ist8310_write_reg_d
-ARM GAS  /tmp/ccSq1xni.s 			page 8
+ARM GAS  /tmp/ccYz1lGO.s 			page 8
 
 
  113:bsp/devices/Src/bsp_ist8310.c ****         ist8310_delay_ms(wait_time);
@@ -478,7 +478,7 @@ ARM GAS  /tmp/ccSq1xni.s 			page 1
  330 005c FFF7FEFF 		bl	delay_ms
  331              	.LVL32:
  114:bsp/devices/Src/bsp_ist8310.c ****         ist8310_delay_ms(wait_time);
-ARM GAS  /tmp/ccSq1xni.s 			page 9
+ARM GAS  /tmp/ccYz1lGO.s 			page 9
 
 
  332              		.loc 1 114 9 view .LVU57
@@ -538,7 +538,7 @@ ARM GAS  /tmp/ccSq1xni.s 			page 1
  375              		.cfi_endproc
  376              	.LFE138:
  378              		.section	.text.ist8310_read_over,"ax",%progbits
-ARM GAS  /tmp/ccSq1xni.s 			page 10
+ARM GAS  /tmp/ccYz1lGO.s 			page 10
 
 
  379              		.align	1
@@ -598,7 +598,7 @@ ARM GAS  /tmp/ccSq1xni.s 			page 1
  422 001e F8EEE77A 		vcvt.f32.s32	s15, s15
  423              	.LVL43:
  424              		.loc 1 135 45 view .LVU84
-ARM GAS  /tmp/ccSq1xni.s 			page 11
+ARM GAS  /tmp/ccYz1lGO.s 			page 11
 
 
  425 0022 9FED137A 		vldr.32	s14, .L32
@@ -658,7 +658,7 @@ ARM GAS  /tmp/ccSq1xni.s 			page 1
  140:bsp/devices/Src/bsp_ist8310.c ****     }
  141:bsp/devices/Src/bsp_ist8310.c ****     else
  142:bsp/devices/Src/bsp_ist8310.c ****     {
-ARM GAS  /tmp/ccSq1xni.s 			page 12
+ARM GAS  /tmp/ccYz1lGO.s 			page 12
 
 
  143:bsp/devices/Src/bsp_ist8310.c ****         ist8310_real_data->status &= ~(1 << IST8310_DATA_READY_BIT);
@@ -718,7 +718,7 @@ ARM GAS  /tmp/ccSq1xni.s 			page 1
  521              	.LVL53:
  522              		.loc 1 152 5 is_stmt 0 view .LVU113
  523 000c FFF7FEFF 		bl	ist8310_IIC_read_muli_reg
-ARM GAS  /tmp/ccSq1xni.s 			page 13
+ARM GAS  /tmp/ccYz1lGO.s 			page 13
 
 
  524              	.LVL54:
@@ -778,7 +778,7 @@ ARM GAS  /tmp/ccSq1xni.s 			page 1
  572 0054 1B02     		lsls	r3, r3, #8
  573 0056 1BB2     		sxth	r3, r3
  574              		.loc 1 158 54 view .LVU135
-ARM GAS  /tmp/ccSq1xni.s 			page 14
+ARM GAS  /tmp/ccYz1lGO.s 			page 14
 
 
  575 0058 9DF80420 		ldrb	r2, [sp, #4]	@ zero_extendqisi2
@@ -830,34 +830,34 @@ ARM GAS  /tmp/ccSq1xni.s 			page 1
  622              		.file 9 "bsp/devices/Inc/bsp_ist8310.h"
  623              		.file 10 "bsp/boards/Inc/bsp_delay.h"
  624              		.file 11 "Core/Inc/i2c.h"
-ARM GAS  /tmp/ccSq1xni.s 			page 15
+ARM GAS  /tmp/ccYz1lGO.s 			page 15
 
 
 DEFINED SYMBOLS
                             *ABS*:00000000 bsp_ist8310.c
-     /tmp/ccSq1xni.s:21     .text.ist8310_IIC_read_single_reg:00000000 $t
-     /tmp/ccSq1xni.s:27     .text.ist8310_IIC_read_single_reg:00000000 ist8310_IIC_read_single_reg
-     /tmp/ccSq1xni.s:68     .text.ist8310_IIC_read_single_reg:00000028 $d
-     /tmp/ccSq1xni.s:73     .text.ist8310_IIC_write_single_reg:00000000 $t
-     /tmp/ccSq1xni.s:79     .text.ist8310_IIC_write_single_reg:00000000 ist8310_IIC_write_single_reg
-     /tmp/ccSq1xni.s:122    .text.ist8310_IIC_write_single_reg:00000028 $d
-     /tmp/ccSq1xni.s:127    .text.ist8310_IIC_read_muli_reg:00000000 $t
-     /tmp/ccSq1xni.s:133    .text.ist8310_IIC_read_muli_reg:00000000 ist8310_IIC_read_muli_reg
-     /tmp/ccSq1xni.s:174    .text.ist8310_IIC_read_muli_reg:00000020 $d
-     /tmp/ccSq1xni.s:179    .text.ist8310_IIC_write_muli_reg:00000000 $t
-     /tmp/ccSq1xni.s:185    .text.ist8310_IIC_write_muli_reg:00000000 ist8310_IIC_write_muli_reg
-     /tmp/ccSq1xni.s:226    .text.ist8310_IIC_write_muli_reg:00000020 $d
-     /tmp/ccSq1xni.s:231    .text.ist8310_init:00000000 $t
-     /tmp/ccSq1xni.s:237    .text.ist8310_init:00000000 ist8310_init
-     /tmp/ccSq1xni.s:373    .text.ist8310_init:00000088 $d
-     /tmp/ccSq1xni.s:608    .rodata.ist8310_write_reg_data_error:00000000 ist8310_write_reg_data_error
-     /tmp/ccSq1xni.s:379    .text.ist8310_read_over:00000000 $t
-     /tmp/ccSq1xni.s:385    .text.ist8310_read_over:00000000 ist8310_read_over
-     /tmp/ccSq1xni.s:486    .text.ist8310_read_over:00000070 $d
-     /tmp/ccSq1xni.s:491    .text.ist8310_read_mag:00000000 $t
-     /tmp/ccSq1xni.s:497    .text.ist8310_read_mag:00000000 ist8310_read_mag
-     /tmp/ccSq1xni.s:600    .text.ist8310_read_mag:00000074 $d
-     /tmp/ccSq1xni.s:605    .rodata.ist8310_write_reg_data_error:00000000 $d
+     /tmp/ccYz1lGO.s:21     .text.ist8310_IIC_read_single_reg:00000000 $t
+     /tmp/ccYz1lGO.s:27     .text.ist8310_IIC_read_single_reg:00000000 ist8310_IIC_read_single_reg
+     /tmp/ccYz1lGO.s:68     .text.ist8310_IIC_read_single_reg:00000028 $d
+     /tmp/ccYz1lGO.s:73     .text.ist8310_IIC_write_single_reg:00000000 $t
+     /tmp/ccYz1lGO.s:79     .text.ist8310_IIC_write_single_reg:00000000 ist8310_IIC_write_single_reg
+     /tmp/ccYz1lGO.s:122    .text.ist8310_IIC_write_single_reg:00000028 $d
+     /tmp/ccYz1lGO.s:127    .text.ist8310_IIC_read_muli_reg:00000000 $t
+     /tmp/ccYz1lGO.s:133    .text.ist8310_IIC_read_muli_reg:00000000 ist8310_IIC_read_muli_reg
+     /tmp/ccYz1lGO.s:174    .text.ist8310_IIC_read_muli_reg:00000020 $d
+     /tmp/ccYz1lGO.s:179    .text.ist8310_IIC_write_muli_reg:00000000 $t
+     /tmp/ccYz1lGO.s:185    .text.ist8310_IIC_write_muli_reg:00000000 ist8310_IIC_write_muli_reg
+     /tmp/ccYz1lGO.s:226    .text.ist8310_IIC_write_muli_reg:00000020 $d
+     /tmp/ccYz1lGO.s:231    .text.ist8310_init:00000000 $t
+     /tmp/ccYz1lGO.s:237    .text.ist8310_init:00000000 ist8310_init
+     /tmp/ccYz1lGO.s:373    .text.ist8310_init:00000088 $d
+     /tmp/ccYz1lGO.s:608    .rodata.ist8310_write_reg_data_error:00000000 ist8310_write_reg_data_error
+     /tmp/ccYz1lGO.s:379    .text.ist8310_read_over:00000000 $t
+     /tmp/ccYz1lGO.s:385    .text.ist8310_read_over:00000000 ist8310_read_over
+     /tmp/ccYz1lGO.s:486    .text.ist8310_read_over:00000070 $d
+     /tmp/ccYz1lGO.s:491    .text.ist8310_read_mag:00000000 $t
+     /tmp/ccYz1lGO.s:497    .text.ist8310_read_mag:00000000 ist8310_read_mag
+     /tmp/ccYz1lGO.s:600    .text.ist8310_read_mag:00000074 $d
+     /tmp/ccYz1lGO.s:605    .rodata.ist8310_write_reg_data_error:00000000 $d
 
 UNDEFINED SYMBOLS
 HAL_I2C_Mem_Read
